@@ -10,7 +10,7 @@ import { engine, wagon } from '@/locations/norway/nordland/narvik/parts'
 import { reindeer } from '@/locations/norway/trondelag/parts'
 import { eaves } from '../../eaves'
 import { flag, home } from '../../shared'
-import { turns } from '../../vehicles'
+import { bus, turns } from '../../vehicles'
 import { AWAY, INFLOW, R, birch, makeLand, type Site } from './land'
 import place from './location'
 import { hiker, lab } from './models'
@@ -102,7 +102,8 @@ export default defineScene(place, {
     const TURIST = rail.near(3.5, 7.5) + 0.4, OSTRA = rail.near(1.25, 5.6) + 0.4
     every((t) => { const u = t + 16; pass(full, u, 2, 0.85, 1); pass(blue, u, 52, 1.1, -1, [TURIST - 0.8, OSTRA - 0.8].sort((a, b) => b - a)); pass(empty, u, 98, 0.95, -1) })
     const inn = net.lane([e10, 0, 1]), out = net.lane([e10, 1, 0]), EVERY = 88, cars = ([[inn, '#d8573c', 0], [inn, '#e9ebec', 22], [inn, '', 47], [inn, '#3b4a5c', 70], [out, '#4f7fa8', 9], [out, '', 31], [out, '#6f9a6b', 52], [out, '#c9ccd0', 76]] as [Lane, string, number][]).map(([l, c, from]) => ({ g: c ? smallCar(kit, root, c, 0.4) : camper(kit, root), l, from, size: c ? 0.86 : 0.66 }))
-    const coach = kit.live(root); coach.name = 'vehicle bus'; kit.box(coach, '#d8402f', 0.46, 0.16, 0.13, 0, 0.04, 0); kit.box(coach, '#2f3a4a', 0.465, 0.06, 0.134, 0.005, 0.11, 0); kit.box(coach, '#eceff1', 0.44, 0.015, 0.12, 0, 0.2, 0); for (const x of [-0.14, 0.15]) kit.box(coach, '#22202b', 0.06, 0.06, 0.135, x, 0, 0); cars.push({ g: coach, l: inn, from: 60, size: 0.74 })
+    // Kiruna Buss, line 950 from Kiruna to Narvik (the timetable of January 2027).
+    const coach = kit.live(root); bus(kit, coach, 'kirunabuss', { len: 0.46, h: 0.16, w: 0.13, y: 0.035, to: '950 Narvik' }); cars.push({ g: coach, l: inn, from: 60, size: 0.74 })
     every((t) => { for (const { g, l, from, size } of cars) { const s = ((t + from) % EVERY) * 0.55, end = l.at(-1)!.s; g.visible = s < end && !past.on; if (g.visible) { drive(g, l, s); g.scale.setScalar(Math.max(0.001, size * ramp(Math.min(s, end - s), 0, 0.3))) } } })
     // The boat over the lake.
     { const b = kit.boat(root, 0, 0, { color: '#f2efe6', len: 0.6, cabin: '#a8402f' }), c = new T.CatmullRomCurve3([[2.35, 9.7], [1, 11.4], [-2, 12.4], [-6, 11.2], [-9.4, 8.6], [-10, 7.4], [-8, 8.2], [-4.5, 9.6], [-1.6, 10.6], [0.8, 10.5]].map(([x, z]) => V(x, 0.02, z)), true, 'centripetal'); every((t) => { const k = (t * 0.0085) % 1, p = c.getPointAt(k), d = c.getTangentAt(k); b.position.set(p.x, 0.02 + 0.01 * Math.sin(t * 2), p.z); b.rotation.set(0.04 * Math.sin(t * 1.4), -Math.atan2(d.z, d.x), 0) }) }

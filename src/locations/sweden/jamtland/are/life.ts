@@ -44,7 +44,7 @@ export function life({ kit, root, every, ground }: Stage) {
 
   // ---------- roads and rails ----------
   const rail = journey(ways.way('rail').dots), day = train(kit, root, 'norrtag', 3, { len: 0.62, h: 0.2, w: 0.17, to: 'Sundsvall C' }).map((g) => carries(g, 'jamtland')), e14 = journey(ways.way('e14').dots), loop = journey([...ways.way('olav').dots, ...ways.way('kurort').dots.slice(1, 9)]), cars = ['#c8402f', '#f0ead8', '#3f78b5', '#4f8a5a', '#8b93a8', '#e2a93a', '#2f3440'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.36); return g }), coach = kit.live(root)
-  bus(kit, coach, { body: '#eef0f2', front: '#d8dce2', roof: '#ffffff' }, { len: 0.5, h: 0.17, w: 0.14, y: 0.03, to: ['702 Åre Sadeln', '702 Duved'] }); kit.box(coach, '#d8402f', 0.3, 0.05, 0.05, -0.05, 0.21, 0.03); kit.box(coach, '#2f6fae', 0.28, 0.03, 0.03, -0.03, 0.21, -0.04) // skis on the roof
+  bus(kit, coach, { body: '#eef0f2', front: '#d8dce2', roof: '#ffffff' }, { len: 0.5, h: 0.17, w: 0.14, y: 0.03, to: ['702 Åre Sadeln', '702 Duved'] }); kit.box(coach, '#d8402f', 0.3, 0.05, 0.05, -0.05, 0.21, 0.03); kit.box(coach, '#2f6fae', 0.28, 0.03, 0.03, -0.03, 0.21, -0.04) // skis on the roof. The white is a guess: no photograph of the ski bus was found
   const sled = [0, 0.62].map((s, i) => { const g = kicksled(kit, root, COATS[(i * 4 + 1) % 9], { hat: '#f4f1ea', trousers: '#333a52' }); g.scale.setScalar(0.45); return { g, j: journey(ways.way('tott').dots.slice(5, -6)), s } })
 
   // ---------- on the ice ----------

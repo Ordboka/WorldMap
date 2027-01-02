@@ -37,6 +37,7 @@ Shapes are approximate: right kind of front, window band, stripes, number of cab
 | Valdres | a red car | a bus: white with green |
 | Bergen | red | Skyss: orange front and roof, light sides |
 | Åndalsnes | yellow | FRAM: white with a blue rear |
+| Geiranger, the Eagle Road | yellow | FRAM, line 211 to Ålesund |
 | Trondheim (Bakklandet, Midtbyen, Gløshaugen) | grey and green / green | AtB: lime and dark grey |
 | Narvik | blue-green | lime with a dark roof |
 | Kvaløya, Senja | green / a yellow car | Svipper: white with an orange-red mark |
@@ -103,6 +104,7 @@ No good source was found for these, so they keep their old look: the Trondheim t
 Less certain than the rest:
 - The ships between Moss and Horten say TORGHATTEN, the [new name of Bastø Fosen](https://www.shippax.com/en/news/basto-fosen-becomes-torghatten-.aspx). The photographs that were found still have the old one.
 - The car ferries of Torghatten Nord, and the name on the side of Boreal's, are drawn without a photograph of that very ship.
+- The red sightseeing bus on Dalsnibba and the white ski bus in Åre (line 702, run by Connect Bus for Länstrafiken Jämtland) have the right shape, but no photograph of the real ones was found.
 - Narvik's bus uses the colours seen on the buses in Bodø, in the same county.
 
 ## Sweden
@@ -113,6 +115,9 @@ The shapes follow the types too, after the lead photographs in the [list of Swed
 - [Upptåget](https://sv.wikipedia.org/wiki/Uppt%C3%A5get) has been a part of Mälartåg since 2022, so it is the same blue train.
 - In the west the new [X80](https://sv.wikipedia.org/wiki/Avelia_Stream_Nordic) takes turns with the older trains.
 - The buses of Dalarna, Gävleborg, Östersund, Kalmar and Luleå were drawn after the photographs in the articles on [Dalatrafik](https://sv.wikipedia.org/wiki/Dalatrafik), [X-trafik](https://sv.wikipedia.org/wiki/X-trafik), [Länstrafiken i Jämtlands län](https://sv.wikipedia.org/wiki/L%C3%A4nstrafiken_i_J%C3%A4mtlands_l%C3%A4n), [Kalmar länstrafik](https://sv.wikipedia.org/wiki/Kalmar_l%C3%A4nstrafik) and [Luleå Lokaltrafik](https://sv.wikipedia.org/wiki/Lule%C3%A5_Lokaltrafik).
+- The X on the buses of Gävleborg is from X-trafik's own [manual](https://regiongavleborg.se/globalassets/regional-utveckling/samhallsplanering-och-infrastruktur/kollektivtrafik/manualer/fordonsmanual_bussar_2020.pdf).
+- In the north: [Din Tur](https://commons.wikimedia.org/wiki/File:Nobina_7863-Din_Tur.jpg) in Sundsvall, [Ultra](https://www.tabussen.nu/ultra) in Umeå, [Skellefteå buss](https://www.tabussen.nu/media/3q4bxhjz/buss-skea.jpg), and in Kiruna the [white electric buses](https://kiruna.se/arkiv/nyhetsarkiv/nyheter/2026-07-01-ny-trafikutovare-fran-1-juli.html) that came in July 2026. Line 950 to Abisko is [Kiruna Buss](https://kirunabuss.se/). Line 26 from Skellefteå is [Granbergs Buss](https://granbergsgruppen.se/linjetrafik), at least as far as Arvidsjaur.
+- Örebro's are white with a [blue wave](https://www.svt.se/nyheter/lokalt/orebro/exklusiva-bilder-har-ar-de-nya-orebrobussarna). Only lines 1 and 2 have the [green ones](https://www.lanstrafiken.se/en/travel-planning/our-traffic/electric-buses-in-orebro-city2/) of 2026, and they are not in the book. Line 900 from Karlstad is [Värmlandstrafik](https://commons.wikimedia.org/wiki/File:%C3%96rebro%2BV%C3%A4rmland_buss_i_Karlskoga,_20220902.jpg), yellow, while the town's own are red.
 
 Every county has its own bus stop signs, and they stand by the roads on its map: [src/locations/sweden/busstops.ts](src/locations/sweden/busstops.ts), after the photographs at [GeoHints](https://geohints.com/meta/signs/busStop). `dress()` puts them up by itself.
 

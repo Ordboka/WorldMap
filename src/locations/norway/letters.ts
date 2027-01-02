@@ -24,6 +24,10 @@ const MARKS: Record<string, (c: CanvasRenderingContext2D, ink: string, bg: strin
   dala(c) { c.beginPath(); for (const [x, y] of [[12, 58], [14, 34], [12, 26], [20, 24], [36, 26], [40, 10], [46, 5], [48, 10], [57, 17], [54, 23], [48, 22], [50, 34], [49, 58], [40, 58], [38, 42], [24, 42], [22, 58]]) c.lineTo(x, y); c.fill() },
   /** AtB in Trondheim: the letters in a square with round corners, under a wave. */
   atb(c) { c.lineWidth = 4; c.beginPath(); c.roundRect(6, 6, 52, 52, 9); c.stroke(); c.beginPath(); c.moveTo(6, 28); c.bezierCurveTo(24, 14, 42, 28, 58, 12); c.stroke(); c.font = '900 22px Helvetica, Arial, sans-serif'; c.fillText('AtB', 32, 44) },
+  /** Din Tur: two yellow arrows that pass each other on a green ball. */
+  dintur(c) { c.beginPath(); c.arc(32, 32, 27, 0, 7); c.fill(); c.strokeStyle = '#f6d631'; c.lineWidth = 6; for (const a of [0, Math.PI]) { c.save(); c.translate(32, 32); c.rotate(a); c.beginPath(); c.moveTo(-15, 3); c.bezierCurveTo(-15, -12, 0, -14, 14, -10); c.moveTo(6, -18); c.lineTo(15, -10); c.lineTo(7, -2); c.stroke(); c.restore() } },
+  /** The knot of squares on the buses in Kiruna. */
+  kiruna(c) { c.lineWidth = 5; c.translate(32, 32); c.rotate(Math.PI / 4); c.lineJoin = 'miter'; for (const [x, y] of [[0, 0], [14, 0], [-14, 0], [0, 14], [0, -14]]) c.strokeRect(x - 5, y - 5, 10, 10) },
   /** Tåg i Bergslagen: an arrow that runs around a wheel. */
   tib(c) { c.lineWidth = 7; c.beginPath(); c.arc(38, 34, 14, 3.3, 1.9); c.stroke(); c.beginPath(); c.moveTo(4, 33); c.lineTo(36, 33); c.lineTo(58, 11); c.moveTo(18, 50); c.lineTo(40, 48); c.stroke() },
 }

@@ -70,6 +70,8 @@ export const train = (kit: Kit, root: T.Object3D, name: Rail, n: number, { len =
 /** Different trains that take turns on one line (see `turns` in Norway): `'sj'`, or `['vy', 'gothenburg']` for one that takes people on a journey. Only a train that really looks like that on the journey gets it. `to` says where each of them goes. */
 export const turns = (kit: Kit, root: T.Object3D, every: Parameters<typeof anyTurns>[2], n: number, names: (Rail | [name: Rail, ...voyages: string[]])[], { len = 0.44, h = 0.17, w = 0.16, to, ...look }: Partial<Omit<Look, 'to'>> & { to?: Partial<Record<Rail, To>> } = {}) => anyTurns(kit, root, every, n, names.map((what) => { const [name, ...ids] = [what].flat() as [Rail, ...string[]]; return Object.assign<Draw, { hauled: boolean }>((g, i, n) => { wagon(kit, g, name, i, n, { len, h, w, to: to?.[name], ...look }); if (ids.length) carries(g, ...ids) }, { hauled: !!ENGINES[name] }) }))
 
+/** The sides between the windows, black on most new buses. */
+const GLASS: [string, [number, number][]] = ['#23272e', [[-1, 0.46], [1, 0.46], [1, 0.9], [-1, 0.9]]]
 const BUS = {
   /** SL in Stockholm: the ordinary red ones. */
   sl: { body: '#d3222c', text: { say: '@sl', ink: '#ffffff', up: 0.22, high: 0.17, at: -0.3 }, name: { say: '@sl', ink: '#ffffff', up: 0.3, high: 0.1 } },
@@ -84,11 +86,29 @@ const BUS = {
   blekinge: { body: '#c3c7cb', front: '#b5202e', roof: '#dfe2e4', art: [['#b5202e', [[-1, 0.9], [1, 0.9], [1, 1], [-1, 1]]], ['#b5202e', [[-0.62, 0.1], [-0.5, 0.26], [-0.62, 0.42], [-0.74, 0.42], [-0.74, 0.1]]]], text: { say: 'Blekingetrafiken', ink: '#a01f2c', high: 0.12 }, name: { say: 'Blekingetrafiken', ink: '#ffffff', up: 0.3, high: 0.07 } },
   // After the photographs in the article on each company at https://sv.wikipedia.org: Dalatrafik, X-trafik, Länstrafiken i Jämtlands län, Kalmar länstrafik, Luleå Lokaltrafik.
   dala: { body: '#eef0f0', text: [{ say: '@dala', ink: '#cf2f2f', up: 0.26, high: 0.26, at: 0.34 }, { say: 'DALATRAFIK', ink: '#b3262a', high: 0.07, up: 0.38, at: -0.1 }], art: [['#2a2f3a', [[-0.98, 0.42], [0.2, 0.42], [0.2, 0.46], [-0.98, 0.46]]]], name: { say: 'DALATRAFIK', ink: '#b3262a', up: 0.31, high: 0.065 } },
-  xtrafik: { body: '#f2c51f', front: '#d62a2a', art: [['#e8765a', [[-0.5, 0.02], [-0.34, 0.02], [-0.2, 0.46], [-0.36, 0.46]]]], name: { say: 'Xtrafik', ink: '#33261a', on: '#f2c51f', up: 0.27, at: -0.5, high: 0.08 } },
+  /** Yellow, with a red front and a red X as high as the bus (X-trafik's manual for buses: https://regiongavleborg.se/globalassets/regional-utveckling/samhallsplanering-och-infrastruktur/kollektivtrafik/manualer/fordonsmanual_bussar_2020.pdf, and one in Gävle: https://commons.wikimedia.org/wiki/File:Vy71501-01.jpg). */
+  xtrafik: { body: '#f2c51f', front: '#d62a2a', art: [['#d62a2a', [[-0.86, 0], [-0.64, 0], [-0.1, 1], [-0.32, 1]]], ['#d62a2a', [[-0.1, 0], [-0.32, 0], [-0.86, 1], [-0.64, 1]]]], text: { say: 'Xtrafik', ink: '#33261a', up: 0.3, high: 0.11, at: -0.04 }, name: { say: 'Xtrafik', ink: '#33261a', on: '#f2c51f', up: 0.27, at: -0.5, high: 0.08 } },
   /** The town buses of Östersund. */
   ostersund: { body: '#efc23a', art: [['#e8702a', [[-0.99, 0.02], [-0.4, 0.02], [-0.6, 0.5], [-0.99, 0.97]]], ['#efc23a', oval(-0.86, 0.36, 0.1, 0.24)]], text: { say: 'stadsbussarna', ink: '#d85a1c', up: 0.15, high: 0.17 } },
   kalmar: { body: '#f0c323', front: '#d32f2c', rear: '#d32f2c', text: { say: 'Kalmar länstrafik', ink: '#7c6413', high: 0.09 } },
-  lulea: { body: '#d0281f', roof: '#c02018' },
+  /** Luleå Lokaltrafik: red all over (https://commons.wikimedia.org/wiki/File:LLT_bus_line_4_at_Luleå_tingsrätt.jpg). */
+  lulea: { body: '#d0281f', roof: '#c02018', text: { say: 'LLT', ink: '#ffffff', up: 0.24, high: 0.11, at: -0.3 } },
+  /** Din Tur in Västernorrland: white, with a thin green line under dark glass (line 4 in Sundsvall: https://commons.wikimedia.org/wiki/File:Nobina_7863-Din_Tur.jpg). */
+  dintur: { body: '#f3f4f2', art: [GLASS, ['#9ccb3b', [[-1, 0.41], [1, 0.41], [1, 0.45], [-1, 0.45]]]], text: { say: '@dintur', ink: '#3f9a3c', up: 0.22, high: 0.2, at: -0.3 }, name: [{ say: '@dintur', ink: '#3f9a3c', up: 0.3, at: -0.22, high: 0.12 }, { say: 'DIN TUR', ink: '#22252b', up: 0.3, at: 0.2, high: 0.08 }] },
+  /** Länstrafiken Örebro: white, with a blue wave under dark glass (the town's in 2019: https://www.svt.se/nyheter/lokalt/orebro/exklusiva-bilder-har-ar-de-nya-orebrobussarna, a new one: https://svealandstrafiken.se). Lines 1 and 2 have green ones since 2026. */
+  orebro: { body: '#f4f4ef', art: [GLASS, ['#2468d8', [[-1, 0.47], [1, 0.47], [1, 0.22], [0.88, 0.22], [0.74, 0.28], [0.56, 0.37], [0.4, 0.38], [0.2, 0.32], [-0.05, 0.24], [-0.3, 0.2], [-0.5, 0.24], [-0.74, 0.34], [-1, 0.3]]]] },
+  /** Värmlandstrafik, outside Karlstad: yellow (one in Karlskoga: https://commons.wikimedia.org/wiki/File:Örebro+Värmland_buss_i_Karlskoga,_20220902.jpg). */
+  varmland: { body: '#f2ae22', art: [GLASS], text: { say: 'Värmlandstrafik', ink: '#2f6b3f', up: 0.3, high: 0.1, at: -0.2 } },
+  /** The electric Yutongs in Kiruna since July 2026: white, with the name and a Sami pattern (https://kiruna.se/arkiv/nyhetsarkiv/nyheter/2026-07-01-ny-trafikutovare-fran-1-juli.html). */
+  kiruna: { body: '#eef0f2', art: [GLASS], text: [{ say: 'KIRUNA', ink: '#1f3843', up: 0.27, high: 0.2, at: -0.16 }, { say: '@kiruna', ink: '#1f3843', up: 0.26, high: 0.19, at: -0.84 }], face: { eyes: [[0.86, 0.22, 0.036, 0.095]] } },
+  /** Kiruna Buss, line 950 to Abisko and Narvik: a white coach (https://kirunabuss.se). */
+  kirunabuss: { body: '#f1f3f4', art: [GLASS], text: { say: 'KIRUNABUSS', ink: '#2b3540', up: 0.38, high: 0.11, at: -0.64 } },
+  /** Skellefteå buss: white, with plum in sharp facets at the front (https://www.tabussen.nu/media/3q4bxhjz/buss-skea.jpg). */
+  skelleftea: { body: '#f1eeea', front: '#8a2a66', roof: '#f1eeea', art: [['#23272e', [[-1, 0.46], [1, 0.46], [1, 0.985], [-1, 0.985]]], ['#8a2a66', [[1, 0], [0.34, 0], [0.12, 0.47], [1, 0.47]]], ['#b46a9c', [[0.5, 0.47], [0.3, 0.1], [0.06, 0.47]]], ['#8a2a66', [[0.16, 0.14], [-0.14, 0.22], [-0.22, 0.47], [0.1, 0.47]]]], text: { say: 'skellefteå buss', ink: '#ffffff', on: '#23272e', up: 0.94, high: 0.09, at: 0.5 } },
+  /** Granbergs Buss, line 26 between Arvidsjaur and Skellefteå: a white coach with dark red arcs (https://granbergsgruppen.se, and its lines: https://granbergsgruppen.se/linjetrafik). */
+  granberg: { body: '#f1f2f4', art: [GLASS, ['#a3262a', [[0.68, 0.16], [0.56, 0.3], [0.4, 0.37], [0.2, 0.36], [0.02, 0.27], [-0.1, 0.16], [0.02, 0.2], [0.06, 0.02], [0.22, 0.02], [0.26, 0.14], [0.34, 0.02], [0.44, 0.02], [0.32, 0.22], [0.44, 0.27]]], ['#a3262a', [[-0.14, 0.34], [-0.34, 0.34], [-0.46, 0.22], [-0.44, 0.14], [-0.3, 0.28]]]], text: { say: 'GRANBERGS BUSS', ink: '#a3262a', up: 0.36, high: 0.1, at: -0.68 }, name: { say: 'GRANBERGS BUSS', ink: '#e04a40', up: 0.31, high: 0.07 }, mask: true },
+  /** Ultra in Umeå: green, and dark under the windscreen (https://www.tabussen.nu/ultra, and one of June 2026 at https://commons.wikimedia.org/wiki/File:Nobina_Sverige_5174_Umeå_VDL_Citea_2_SLFA-180_Electric_AAK_23W_2026-06-27.jpg). */
+  ultra: { body: '#46b035', name: { say: 'ultra', ink: '#ffffff', up: 0.3, at: -0.35, high: 0.09 }, mask: true },
   /** Västtrafik in Göteborg: blue all over, in two shades (line 18 and the electric buses: https://commons.wikimedia.org/wiki/Category:Västtrafik_buses). */
   vast: { body: '#1f8fd6', art: [['#54b9e6', [[-0.9, 0.02], [-0.6, 0.02], [-0.5, 0.46], [-0.8, 0.46]]], ['#3fc6cf', [[-0.5, 0.02], [-0.3, 0.02], [-0.2, 0.46], [-0.4, 0.46]]]], name: { say: '@vast', ink: '#ffffff', up: 0.29, at: 0.4, high: 0.11 } },
   /** Hallandstrafiken: blue, with pale squares along the bottom and an H. */

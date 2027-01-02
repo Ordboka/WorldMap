@@ -2,7 +2,7 @@
 import * as T from 'three'
 import { TAU, dice } from '@/engine/ease'
 import type { Kit, P2, P3, Paint } from '@/engine/kit'
-import { bus as anyBus } from '@/locations/norway/vehicles'
+import { bus as anyBus } from '../../vehicles'
 
 type P = T.Object3D
 export const TRIM = '#f6ecd6', SLATE = '#4a525c', COPPER = '#5f9a86', BRICK = '#a8503c', GOLD = '#e2b04a', LOG = '#7a5236'
@@ -116,8 +116,8 @@ export function station(kit: Kit, p: P) {
 export function fountain(kit: Kit, p: P) {
   const g = kit.group(p), iron = '#4d6a5e', sea = kit.water('#4f9ab8', '#dff4f6'); kit.disk(g, '#b9b0a0', 0.2, 0.045, 0, 0, 0, 0.2, 24); kit.disk(g, sea, 0.175, 0.012, 0, 0.036, 0, 0.175, 24); kit.disk(g, iron, 0.03, 0.3, 0, 0.03, 0, 0.014, 10); for (const [r, y] of [[0.1, 0.14], [0.065, 0.23], [0.035, 0.3]]) { kit.lathe(g, iron, [[0.01, -0.02], [r, 0.008], [r * 1.04, 0.014], [r * 0.9, 0.012], [0, 0.006]], 0, y, 0, 16); kit.disk(g, sea, r * 0.88, 0.006, 0, y + 0.007, 0, r * 0.88, 16) } return g
 }
-/** The buses of the town: a plain light colour, since a bus should not pretend to more than is known about its paint. */
-export const townBus = (kit: Kit, p: P, to?: string, len = 0.56) => { const g = kit.live(p); anyBus(kit, g, { body: '#f1f3f2', skirt: '#2f7fb8' }, { len, h: 0.16, w: 0.14, y: 0.035, to }); return g }
+/** The buses of the town and around it: Din Tur. */
+export const townBus = (kit: Kit, p: P, to?: string, len = 0.56) => { const g = kit.live(p); anyBus(kit, g, 'dintur', { len, h: 0.16, w: 0.14, y: 0.035, to }); return g }
 /** A sailing boat that leans over, looking along +x. */
 export function sloop(kit: Kit, p: P, hull: Paint = '#ffffff', mast = 0.62) {
   const g = kit.live(p), lean = kit.live(g), o = new T.Shape([[-0.2, -0.045], [0.05, -0.055], [0.23, 0], [0.05, 0.055], [-0.2, 0.045]].map(([u, v]) => new T.Vector2(u, v))); kit.mesh(lean, new T.ExtrudeGeometry(o, { depth: 0.07, bevelEnabled: false }).rotateX(-Math.PI / 2), hull, 0, -0.025, 0); kit.box(lean, '#b98a55', 0.2, 0.012, 0.06, -0.06, 0.045, 0); kit.box(lean, '#ffffff', 0.09, 0.03, 0.05, 0.03, 0.045, 0); kit.rod(lean, '#e9e4d8', [0.04, 0.04, 0], [0.04, mast, 0], 0.006); kit.rod(lean, '#e9e4d8', [0.04, 0.1, 0], [-0.17, 0.1, 0.012], 0.005)

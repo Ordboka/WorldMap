@@ -4,7 +4,7 @@ import type { Roof } from '@/engine/cars'
 import { TAU, dice, lerp } from '@/engine/ease'
 import type { P2 } from '@/engine/kit'
 import { drive } from '@/locations/norway/finnmark/alta/ways'
-import { bus as anyBus } from '@/locations/norway/vehicles'
+import { bus as anyBus } from '../../vehicles'
 import { apart, manners } from '../../manners'
 import { doll, limb } from '../../shared'
 import { PATH, POOL, R, SPAN, at, dry, floor, ground, net, pave, terrain, ways } from './land'
@@ -37,8 +37,8 @@ export default defineScene(place, {
     // ---------- traffic ----------
     const lanes = [net.lane([ways.e4, 0, 1]), net.lane([ways.e4, 1, 0]), net.lane([ways.r95, 0, 1]), net.lane([ways.r95, 1, 0]), net.lane([ways.skram, 0, 1]), net.lane([ways.skram, 1, 0])].map((l) => { const on = l.filter((p) => Math.hypot(p.x, p.z) < R - 0.1); return on.map((p) => ({ ...p, s: p.s - on[0].s })) })
     const fleet = [['#d9574a', 0, 0], ['#e8edf8', 0, 0.5], ['#8fa7c9', 1, 0.2], ['#3f7fae', 1, 0.7], ['truck', 2, 0.1], ['#e3b04a', 2, 0.6], ['#7a8fc4', 3, 0.35], ['bus', 4, 0.05], ['#4d9a7e', 4, 0.55], ['#c9d3ea', 5, 0.3], ['#a8483a', 5, 0.8]].map(([kind, lane, at]) => {
-      const g = kit.live(root); g.name = 'vehicle'
-      if (kind === 'bus') anyBus(kit, g, { body: '#eef2f8', roof: '#d3dcee' }, { len: 0.48, h: 0.17, w: 0.115, to: '1 Fäbodgatan' })
+      const g = kit.live(root); g.name = kind === 'bus' ? 'vehicle skelleftea' : 'vehicle'
+      if (kind === 'bus') anyBus(kit, g, 'skelleftea', { len: 0.48, h: 0.17, w: 0.115, to: '1 Fäbodgatan' })
       else if (kind === 'truck') { kit.box(g, '#4f6fb0', 0.13, 0.17, 0.115, 0.27, 0.03, 0); kit.box(g, '#e9edf7', 0.42, 0.18, 0.115, -0.03, 0.05, 0); for (const x of [0.26, -0.14]) for (const z of [-0.06, 0.06]) kit.disk(g, '#1d1f2a', 0.035, 0.03, x, 0.035, z - 0.015, 0.035, 10).rotation.x = Math.PI / 2 }
       else { const c = kit.car(g, kind as string); c.scale.set(0.46, 0.46, 0.38); const { y, x, long } = c.userData.roof as Roof; kit.box(c, SNOW, long - 0.01, 0.026, 0.19, x, y - 0.005, 0) }
       kit.halo(g, '#ffe6a8', 0.42, 0.36, 0.07, 0, { always: true, strength: 0.4 }); return { g, l: lanes[lane as number], at: at as number, v: 0.56, half: kind === 'bus' ? 0.26 : kind === 'truck' ? 0.33 : 0.13 }

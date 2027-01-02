@@ -5,11 +5,10 @@ import { TAU, dice, lerp, part, ramp } from '@/engine/ease'
 import { journey } from '@/locations/norway/buskerud/kongsberg/ways'
 import { skier } from '@/locations/norway/telemark/cast'
 import { reindeer } from '@/locations/norway/trondelag/parts'
-import { bus } from '@/locations/norway/vehicles'
 import { snowmobile } from '../../gavleborg/models'
 import { doll, limb } from '../../shared'
 import { manners } from '../../manners'
-import { turns } from '../../vehicles'
+import { bus, turns } from '../../vehicles'
 import { HALL, ICE, LUOSSA, SQUARE, STATION, leg, level, ways } from './land'
 import { kicksled, ore, oval } from './models'
 import type { Stage } from './sights'
@@ -22,7 +21,7 @@ export function life({ kit, root, every, ground, waters }: Stage) {
   { const e = ways.way('iron').dots.at(-1)!, d = ways.way('iron').dots.at(-14)!, g = kit.group(root, d.x, d.y - 0.03, d.z); g.rotation.y = Math.atan2(-(e.z - d.z), e.x - d.x); for (const s of [-1, 1]) kit.box(g, '#8b8a9a', 1.5, 0.4, 0.1, 0.6, 0, s * 0.2); kit.box(g, '#8b8a9a', 1.5, 0.08, 0.5, 0.6, 0.4, 0); kit.box(g, '#e6ecfa', 1.52, 0.05, 0.54, 0.6, 0.48, 0); kit.box(g, '#23222a', 0.02, 0.4, 0.3, 0.5, 0, 0) }
   // ---------- roads ----------
   const e10 = journey(ways.way('e10').dots), rim = journey([...leg('soder').reverse(), ...leg('e10', [12.65, 2.96])]), round = journey([...leg('kurra', [5.57, -3.39], [5.05, 0.95]), ...leg('rak'), ...leg('e10', [12.1, 0.95], [5.57, -3.39])], true), line = journey([...leg('brom'), ...leg('hl', [-7.38, -3.56], [-10.4, -6.1]), ...leg('malm', [-10.4, -6.1], [-11.7, -11.2]), ...leg('e10', [-11.7, -11.2], [-7.16, -8.98])], true)
-  const cars = ['#c8402f', '#f0ead8', '#3f78b5', '#4f8a5a', '#8b93a8', '#e2a93a', '#2f3440'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.37); return g }), coach = kit.live(root); bus(kit, coach, { body: '#d8402f', front: '#e9ecee', roof: '#e9eefa' }, { len: 0.5, h: 0.16, w: 0.14, y: 0.03, to: 'Lila Raketen' })
+  const cars = ['#c8402f', '#f0ead8', '#3f78b5', '#4f8a5a', '#8b93a8', '#e2a93a', '#2f3440'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.37); return g }), coach = kit.live(root); bus(kit, coach, 'kiruna', { len: 0.5, h: 0.16, w: 0.14, y: 0.03, to: 'Lila Raketen' })
   // ---------- people ----------
   const COATS = ['#d8402f', '#2f6fae', '#e8b63e', '#3f7a5c', '#7a4a94', '#e0679a'], hall = level(SQUARE) + 0.02, walkers = COATS.slice(0, 3).map((c, i) => { const d = doll(kit, root, c, { hat: ['#f4f1ea', '#d8402f', '#2f5a86'][i % 3], trousers: '#333a52' }); d.scale.setScalar(0.46); return d })
   const sleds = [['jag', 0], ['berg', 3], ['lomb', 9]].map(([n, s], i) => { const g = kicksled(kit, root, COATS[(i * 2 + 1) % 6], { hat: ['#f4f1ea', '#e8b63e', '#d8402f'][i], trousers: '#333a52' }); g.scale.setScalar(0.5); const w = ways.way(n as string), d = n === 'lomb' ? w.dots.slice(20, 68) : w.dots.slice(5, -5); return { g, j: journey(d), s: s as number } })

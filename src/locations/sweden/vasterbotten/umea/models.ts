@@ -2,7 +2,7 @@
 import * as T from 'three'
 import { TAU, dice } from '@/engine/ease'
 import type { Kit, P2 } from '@/engine/kit'
-import { bus as anyBus } from '@/locations/norway/vehicles'
+import { bus as anyBus } from '../../vehicles'
 
 type P = T.Object3D
 export const LEAF = ['#a9d65a', '#bade6a', '#9ccc50'], BRICK = '#a9452f', STONE = '#ead9b8', COPPER = '#5f9a86', SLATE = '#3f454d', LARCH = '#c08a55'
@@ -77,8 +77,8 @@ export function bildmuseet(kit: Kit, p: P) {
   for (const [x, z, w, h, d] of [[-0.62, -0.05, 0.6, 0.36, 0.36], [0.6, -0.12, 0.6, 0.3, 0.38]]) { kit.box(g, LARCH, w, h, d, x, 0, z); for (let i = 0; i < 6; i++) for (const y of h > 0.33 ? [0.05, 0.15, 0.25] : [0.05, 0.17]) for (const s of [-1, 1]) kit.box(g, dice(i, y * 7) > 0.4 ? glass : kit.windowOff, w / 11, 0.055, 0.012, x + ((i + 0.5) / 6 - 0.5) * w, y, z + (s * d) / 2) }
   return g
 }
-/** Ultra's electric buses, bright green (photo in the Barents Observer, 2017). Points along +x. */
-export const greenBus = (kit: Kit, p: P, to?: string, len = 0.62) => { const g = kit.live(p); anyBus(kit, g, { body: '#46b035' }, { len, h: 0.17, w: 0.13, y: 0.035, to }); return g }
+/** Ultra's electric buses. Points along +x. */
+export const greenBus = (kit: Kit, p: P, to?: string, len = 0.62) => { const g = kit.live(p); anyBus(kit, g, 'ultra', { len, h: 0.17, w: 0.13, y: 0.035, to }); return g }
 /** Where they charge: a green arm that reaches over the roof. The bus stands under it along +x, and the arm comes from -z. */
 export function charger(kit: Kit, p: P) { const g = kit.group(p), c = '#3f9f38'; kit.box(g, c, 0.09, 0.44, 0.06, 0.02, 0, -0.16); kit.box(g, c, 0.09, 0.05, 0.26, 0.02, 0.4, -0.05); kit.box(g, c, 0.2, 0.05, 0.16, 0, 0.36, 0.03); for (const x of [-0.05, 0, 0.05]) kit.rod(g, '#33394a', [x, 0.37, 0.03], [x * 0.7, 0.23, 0.03], 0.006); return g }
 /** The puma of Listen: she has just jumped onto the roof of her cage. Looks along +x. */

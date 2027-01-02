@@ -1,10 +1,9 @@
 import { defineScene } from '@/core/types'
 import { dice } from '@/engine/ease'
-import { bus } from '@/locations/norway/vehicles'
 import { reindeer } from '@/locations/norway/trondelag/parts'
 import { dress, journey, nearest, shuttle } from '../land'
 import { home } from '../shared'
-import { train, turns } from '../vehicles'
+import { bus, train, turns } from '../vehicles'
 import { april, ground, wet } from './ground'
 import place from './location'
 import { birch } from './models'
@@ -50,7 +49,7 @@ export default defineScene(place, {
       else { kit.box(g, '#2f3138', 0.4, 0.09, 0.14, 0, 0.05, 0); kit.box(g, '#5d4a48', 0.36, 0.025, 0.11, 0, 0.13, 0) }
       for (const x of [-0.14, 0.14]) kit.box(g, '#23222a', 0.1, 0.045, 0.12, x, 0.008, 0); return g
     })
-    const cars = ['#c8402f', '#f0ead8', '#3f78b5', '#4f8a5a', '#2f3440', '#e2a93a'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.42); return g }), coach = kit.live(root); bus(kit, coach, { body: '#d8402f', front: '#e9ecee', roof: '#e9ecee' }, { len: 0.42, h: 0.15, w: 0.13, y: 0.03, to: ['26 Skellefteå', '26 Arjeplog'] })
+    const cars = ['#c8402f', '#f0ead8', '#3f78b5', '#4f8a5a', '#2f3440', '#e2a93a'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.42); return g }), coach = kit.live(root); bus(kit, coach, 'granberg', { len: 0.42, h: 0.15, w: 0.13, y: 0.03, to: ['26 Skellefteå', '26 Arjeplog'] })
     const iron = lines.malmbanan, mine = nearest(iron.way, land.locate(67.95, 20.3))
     const herd = Array.from({ length: 13 }, (_, i) => reindeer(kit, root, 0.42 + 0.08 * dice(i, 2), ['#a3917c', '#8f7a66', '#d9d0c2', '#7d6b5a'][i % 4]))
     /** A slow round over one marsh, 0 to 1. */

@@ -109,7 +109,7 @@ const DRIVES: [string[], string, number][] = [[['vast'], '#d8432f', 3], [['vast'
 const RIDES: [string[], number][] = [[['strand'], 14], [['-strand'], 41], [['kung'], 30], [['-ring'], 9], [['apel'], 33]]
 function traffic({ kit, root, every }: Env) {
   const ROUND = 66, cars = DRIVES.map(([names, what, from]) => { const way = journey(route(...names)); let g: T.Object3D, size = 0.36, axle = 0.055
-    // White and blue is a guess: no source for the colours of the buses here was found.
+    // Blue, as in the photo from the bus station here at https://www.hallandstrafiken.se/
     if (what.startsWith('bus')) { g = kit.live(root); bus(kit, g, 'halland', { len: 0.46, h: 0.15, w: 0.12, y: 0.03, to: what.slice(4) }); size = 1; axle = 0.12 } else if (what.startsWith('van')) { g = kit.live(root); van(kit, g, ['#ef7f5a', '#58b7c4'][+what[3]], +what[3]); g.name = 'vehicle van'; size = 0.6; axle = 0.08 } else g = kit.car(root, what)
     return { way, g, from, size, axle, speed: Math.max(0.5, (way.long + 1) / ROUND), side: 0.056 } })
   const bikes = RIDES.map(([names, from], i) => { const way = journey(route(...names)), g = cyclist(kit, root, COATS[(i * 4) % 9], { cap: ['#e9e4d8', '#c8402f', '#2f4a66', '#e9b63e'][i % 4], legs: '#3a4660' }); return { way, g, from, i } })

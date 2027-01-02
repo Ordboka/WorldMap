@@ -3,7 +3,7 @@ import * as T from 'three'
 import { TAU, dice } from '@/engine/ease'
 import type { Kit, P2, P3, Paint } from '@/engine/kit'
 import { FALU, WHITE, doll } from '../../shared'
-import { bus as anyBus } from '@/locations/norway/vehicles'
+import { bus as anyBus } from '../../vehicles'
 export { mushroom } from '../models'
 
 type P = T.Object3D
@@ -163,7 +163,7 @@ export function townhouse(kit: Kit, p: P, wall: string, w: number, h: number, d:
   if (i % 4 === 1) kit.cut(g, wall, [[-0.09, 0], [0.09, 0], [0.09, 0.05], [0, 0.13], [-0.09, 0.05]], 0.05, 0, h - 0.01, d / 2 - 0.02); for (const s of i % 2 ? [-1, 1] : [1]) kit.box(g, '#a4594a', 0.045, 0.15, 0.045, s * w * 0.24, h + 0.05, -0.03); return g
 }
 /** The town's buses: white and blue, https://www.svt.se/nyheter/lokalt/orebro/lanstrafiken-svarar-darfor-blir-de-nya-bussarna-vita-och-bla */
-export const townBus = (kit: Kit, p: P, to?: string, len = 0.5) => { const g = kit.live(p); g.name = 'vehicle orebro'; anyBus(kit, g, { body: '#f3f5f5', skirt: '#2a7fc0' }, { len, h: 0.15, w: 0.11, y: 0.03, to }); return g }
+export const townBus = (kit: Kit, p: P, to?: string, len = 0.5) => { const g = kit.live(p); g.name = 'vehicle orebro'; anyBus(kit, g, 'orebro', { len, h: 0.15, w: 0.11, y: 0.03, to }); return g }
 /** A lapwing or something like it, .16 tall, along +x. `wing` lets it fly. */
 export function wader(kit: Kit, p: P, coat = '#8a7a66', legs = '#d8482f', crest = false) {
   const g = kit.live(p), leg = kit.live(g), body = kit.live(g, 0, 0.09, 0); for (const s of [-1, 1]) kit.rod(leg, legs, [0, 0, s * 0.012], [0, 0.075, s * 0.012], 0.004); kit.ball(body, coat, 0.048, 0, 0, 0, 0.027, 0.026).rotation.z = 0.2; kit.ball(body, '#fbf8ef', 0.038, 0.004, -0.009, 0, 0.022, 0.024)
