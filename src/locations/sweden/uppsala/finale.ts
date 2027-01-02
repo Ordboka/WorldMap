@@ -11,9 +11,10 @@ import { NAME, UP, along, county, gent, quiet, reachOf, stray } from './stage'
 const MID: [number, number] = [-1.7, 1.2], WIDE = 14, ex = V(1), v2 = V()
 
 export default defineFinale({
-  text: 'Seven people from the university spell the town: Ulvsson, who founded it in 1477, Pettersson, the first woman to study there, Pääbo, Svedberg, Arrhenius, Linnaeus and Ångström. The last one is also a unit: one Å is a ten-millionth of a millimetre.',
+  text: 'Ulvsson founded the university in 1477. Pettersson was its first female student. Pääbo read Neanderthal DNA. Svedberg spun molecules to tell them apart. Arrhenius found ions in salt water. Linnaeus named plants and animals. Ångström mapped sunlight; the unit Å is his.',
   source: 'https://www.uu.se/en/about-uu/history/prominent-people',
 
+  // That page is short. The rest is from en.wikipedia.org/wiki/: Jakob_Ulvsson, Betty_Pettersson, Svante_Pääbo, Theodor_Svedberg, Svante_Arrhenius, Anders_Jonas_Ångström.
   // U-P-P-S-A-L-A are seven initials. Each of them makes their own letter out of what they are known for: the letter from the Pope, students, DNA, a centrifuge, electric current, flowers, and the colours of sunlight. Only Ångström wants a ring on top. A jackdaw likes rings as well.
   show(stage) {
     const { kit, root, sound, sparks } = stage, land = ground(), GO = 0.8, BAR = 1.5, at = (bar: number) => GO + BAR * (bar - 1), THROW = at(8) + 0.1, RING = THROW + 0.8, STARE = RING + 0.25, GRAB = at(9) + 0.9, DROP = at(11), END = 19.7, back = 0.385 * (typeof innerWidth === 'undefined' ? 1 : Math.max(1, (1.38 * innerHeight) / innerWidth) ** 0.22)
