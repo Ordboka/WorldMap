@@ -504,12 +504,12 @@ div.frame { position: relative; overflow: hidden; background: color-mix(in srgb,
 .marks > div { display: flex; align-items: flex-end; gap: 7px; min-width: 0; padding: 0 16px; }
 .marks .after { justify-content: flex-end; padding-right: 48px; }
 /* All the same size, with the name and the pattern running along them. */
-.ribbon { --wide: 38px; position: relative; flex: none; width: var(--wide); height: 94px; overflow: hidden; border-radius: 5px 5px 0 0; box-shadow: 0 0 4px #0006; transition: height .2s; }
+.ribbon { --wide: min(38px, var(--closed, 38px)); position: relative; flex: none; width: var(--wide); height: 94px; overflow: hidden; border-radius: 5px 5px 0 0; box-shadow: 0 0 4px #0006; transition: height .2s; }
 .ribbon::before { content: ''; position: absolute; left: 0; top: 104px; width: 104px; height: var(--wide); background: var(--band) 0 0 / auto 100%; transform: rotate(-90deg); transform-origin: 0 0; }
 .ribbon.list::before { background: #a8322a; }
 .ribbon::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px #0003, inset 0 -9px 7px -5px #0008; pointer-events: none; }
 .ribbon .to { position: absolute; inset: 0; width: 100%; padding: 6px 0 0; display: grid; justify-items: center; align-items: start; border-radius: inherit; }
-.ribbon span { width: 28px; max-height: 76px; padding: 6px 0; display: grid; place-content: center; text-align: center; white-space: nowrap; writing-mode: vertical-rl; transform: rotate(180deg); overflow: hidden; border-radius: 3px; font: 600 12px/13px var(--text); word-spacing: 0; color: var(--pen); background: #fffdf6; box-shadow: 0 -1px 3px #0005; }
+.ribbon span { width: min(28px, var(--wide) - 2px); max-height: 76px; padding: 6px 0; display: grid; place-content: center; text-align: center; white-space: nowrap; writing-mode: vertical-rl; transform: rotate(180deg); overflow: hidden; border-radius: 3px; font: 600 12px/13px var(--text); word-spacing: 0; color: var(--pen); background: #fffdf6; box-shadow: 0 -1px 3px #0005; }
 .ribbon i { font-style: normal; }
 .ribbon[data-long] i { font-size: 10px; }
 .ribbon.list span { font-size: 14px; color: #fff; background: none; box-shadow: none; }
@@ -526,6 +526,7 @@ div.frame { position: relative; overflow: hidden; background: color-mix(in srgb,
 .marks { transition: opacity .3s; }
 /* A closed book is half as wide. */
 .marks[data-shut='front'], .marks[data-shut='back'] { left: 25%; right: 25%; bottom: calc(100% + 8px); }
+.marks:is([data-shut='front'], [data-shut='back']) { --closed: calc((50vw - 104px) / var(--ribbons, 1) - 7px); }
 .marks[data-shut='front'] { grid-template-columns: 0 1fr; }
 .marks[data-shut='back'] { grid-template-columns: 1fr 0; & .before { padding-right: 48px; } & .after { padding: 0; } }
 .logbook:has(.swinging, .swinging-back) .marks { opacity: 0; pointer-events: none; }
@@ -593,7 +594,7 @@ div.frame { position: relative; overflow: hidden; background: color-mix(in srgb,
   .ribbon:is(:hover, [data-here]) { height: 90px; }
   .ribbon.leaving { height: 0; }
   .ribbon .to { padding-top: 4px; }
-  .ribbon span { width: calc(var(--wide) - 6px); max-height: 72px; padding: 4px 0; font-size: 11.5px; line-height: 12px; }
+  .ribbon span { width: calc(var(--wide) - 4px); max-height: 72px; padding: 4px 0; font-size: 11.5px; line-height: 12px; }
   .close { right: -8px; }
 }
 
