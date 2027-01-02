@@ -5,7 +5,7 @@ import type { P2, P3 } from '@/engine/kit'
 import { doll, face, ground, limb, rowboat, show, type Dress } from '../parts'
 import { FARM, HS, N1, O1, P, R, T1, along, at, blom, brook, eagle as nest, fairway, farms, height, hellesylt, knivs, land, orn, r63, river, shore, skage, skin, slope, stor, summit, tarns } from './land'
 import place from './location'
-import { board, church, coach, eagle, fall, goat, liner, sheep, tourer, track } from './models'
+import { board, church, coach, eagle, fall, goat, liner, lineBus, sheep, tourer, track } from './models'
 import * as ships from '../../ships'
 
 type Cue = [number, () => void]
@@ -274,7 +274,7 @@ export default defineScene(place, {
     const eyrie = kit.live(root), lookout = hill(EL - 0.02, 1.0), LY = Math.max(height(...lookout), nest.y - 0.05), look = kit.group(eyrie, lookout[0], LY, lookout[1]); face(look, ...([eu[1], -eu[0]] as P2))
     kit.box(look, '#b9bfc2', 0.62, 0.05, 0.4, 0, 0, 0); for (const s of [-1, 1]) kit.rod(look, '#7d8790', [s * 0.24, -0.6, 0.1], [s * 0.24, 0, 0.1], 0.03); kit.box(look, kit.glass('#cdeaf2', 0.5), 0.62, 0.2, 0.02, 0, 0.05, 0.19); kit.box(look, '#e8f3f6', 0.62, 0.015, 0.03, 0, 0.25, 0.19); kit.box(look, silver, 0.2, 0.62, 0.03, 0.14, -0.57, 0.215)
     for (const [x, c] of [[-0.09, '#e2453a'], [0.13, '#2f7fc0']] as [number, string][]) { const d = doll(kit, look, c, {}); d.position.set(x, 0.05, 0.04); d.scale.setScalar(0.72) }
-    const bird = eagle(kit, eyrie), perch = W(look, -0.27, 0.34, 0.19), plough = kit.live(eyrie), bus = coach(kit, eyrie, '#e9b23b')
+    const bird = eagle(kit, eyrie), perch = W(look, -0.27, 0.34, 0.19), plough = kit.live(eyrie), bus = lineBus(kit, eyrie)
     kit.box(plough, '#e8772a', 0.4, 0.17, 0.22, -0.05, 0.07, 0); kit.box(plough, kit.window, 0.13, 0.1, 0.21, 0.06, 0.24, 0); kit.box(plough, '#e8772a', 0.15, 0.03, 0.22, 0.06, 0.34, 0); for (const x of [-0.17, 0.08]) for (const s of [-1, 1]) kit.disk(plough, '#22202b', 0.06, 0.03, x, 0.06, s * 0.11 - 0.015, 0.06, 10).rotation.x = Math.PI / 2; { const b = kit.box(plough, '#f2c14a', 0.05, 0.17, 0.36, 0.23, 0.01, 0); b.rotation.y = 0.35 } kit.ball(plough, kit.lit('#ffb02e'), 0.03, 0.06, 0.39, 0)
     // How far along the road each bend is.
     const roadLength = 600, turns = bends.map(({ u, v }) => { const [x, z] = hill(u, v); let best = 9, k = 0; for (let i = 0; i <= roadLength; i++) { const p = winding.getPointAt(i / roadLength), d = Math.hypot(p.x - x, p.z - z); if (d < best) { best = d; k = i / roadLength } } return k })

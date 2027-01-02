@@ -8,7 +8,7 @@ const found = (from: string, text: string) => mentions(at(from), text).map(({ na
 it('finds the places a text talks about, each once', () => {
   expect(found('norway/more-romsdal/alesund', 'The first, in Bergen, was a Swan. Oslo’s was too, and Bergen–Trondheim is far.')).toEqual(['Bergen → norway/vestland/bergen', 'Oslo → norway/oslo', 'Trondheim → norway/trondelag/trondheim'])
   expect(found('norway', 'Go to Nordkapp & Hammerfest, to Hammerfest, or to Skien.')).toEqual(['Nordkapp & Hammerfest → norway/finnmark/nordkapp', 'Skien → norway/telemark/skien'])
-  expect(found('norway', 'From Tromsø to Kirkenes')).toEqual(['Tromsø → norway/troms/tromso', 'Kirkenes → norway/finnmark/kirkenes'])
+  expect(found('norway', 'From Stockholm to Kirkenes')).toEqual(['Stockholm → sweden/stockholm/stockholm', 'Kirkenes → norway/finnmark/kirkenes'])
 })
 it('remembers what an earlier paragraph has mentioned', () => {
   const seen = new Set([at('norway/oslo')])

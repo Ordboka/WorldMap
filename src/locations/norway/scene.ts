@@ -50,8 +50,8 @@ export default defineScene(place, {
     /** The ground on either side of the border. */
     const ground = (x: number, z: number) => Math.max(land.height(x, z), abroad(x, z) ? PLAIN : 0)
     country((x, z) => (land.height(x, z) > 0 ? undefined : abroad(x, z)))
-    // Sweden and Finland have no page yet, so they lead back to Europe.
-    beyond({ height: ground, own: (x, z) => land.height(x, z) > 0 || !abroad(x, z), whose: () => PARENT })
+    // Sweden has a map of its own. Finland has no page yet, so it leads back to Europe.
+    beyond({ height: ground, own: (x, z) => land.height(x, z) > 0 || !abroad(x, z), whose: (x, z) => (abroad(x, z) === 'SE' ? 'sweden' : PARENT) })
     inland.draw(kit, root)
 
     // ---------- the coastal express ----------

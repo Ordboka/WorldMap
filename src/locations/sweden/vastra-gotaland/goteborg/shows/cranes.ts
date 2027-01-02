@@ -1,0 +1,108 @@
+import * as T from 'three'
+import { TAU, boing, dice, hold, hop, lerp, part, ramp } from '@/engine/ease'
+import { instruments } from '@/engine/instruments'
+import { defineFinale, type Cue } from '@/engine/party'
+import { V, beat, chord, crowd, follow, mould, steer } from '@/engine/stagecraft'
+import { journey } from '@/locations/norway/buskerud/kongsberg/ways'
+import { ways, wet } from '../land'
+import { DARK, WHITE, crane, tram } from '../models'
+import { NAME, QUAY, SLANT, along, floor, quiet, river, townsfolk, track, without } from '../revue'
+
+export const title = 'The cranes still have it in them'
+/** Letters of containers, four wide and seven high. A dot is none, and a number moves the one there by half a container. */
+const STACK: Record<string, string[]> = {
+  G: ['.XXX', 'X...', 'X...', 'X.XX', 'X..X', 'X..X', '.XXX'], O: ['.XX.', 'X..X', 'X..X', 'X..X', 'X..X', 'X..X', '.XX.'], T: ['XXXX', '.5..', '.5..', '.5..', '.5..', '.5..', '.5..'],
+  E: ['XXXX', 'X...', 'X...', 'XXX.', 'X...', 'X...', 'XXXX'], B: ['XXX.', 'X..X', 'X..X', 'XXX.', 'X..X', 'X..X', 'XXX.'], R: ['XXX.', 'X..X', 'X..X', 'XXX.', 'X.X.', 'X..X', 'X..X'],
+}
+const CW = 0.212, CH = 0.126, CD = 0.14, STEP = 1.06, V0 = -0.28, DECK = 0.11, PAINTS = ['#e2452f', '#d8408c', '#2f86d0', '#f2b52a', '#3fa35a', '#8a55c0', '#e8762c', '#2f86d0']
+
+export default defineFinale({
+  text: 'The port of Göteborg is the biggest in the Nordic countries. In December 2015 the Maya came in. She was 396 metres long, and just then no container ship in the world was bigger.',
+  source: 'https://en.wikipedia.org/wiki/Port_of_Gothenburg',
+
+  // Hisingsbron goes up for eight barges, and its warning bell has a good beat. A crane that has had nothing to do for years begins to tap one foot. Soon they all dance. They jump, they land, and every container on the river goes up in the air and comes down as the name. But somebody still has to hold the dots.
+  show(stage) {
+    const { kit, root, sound, sparks } = stage, B = 0.48, RISE = 0.7, TAP = 4.1, ALL = TAP + 5 * B, JUMP = TAP + 14 * B, LAND = JUMP + 0.62, DOWN = LAND + 1.25, DOT = [DOWN + 1.35, DOWN + 1.35 + 2 * B], BOW = DOT[1] + 1.3, END = 19.4, FACE = ((SLANT + 180) * Math.PI) / 180, SOUTH = ((SLANT + 90) * Math.PI) / 180
+    quiet(stage, (x, z, n) => n === 'train' || (n !== 'walker' && Math.hypot(x - 3, z - 6.2) < 6.5) || (n !== 'walker' && x < -5 && z > 6))
+
+    // ---------- the bridge: the deck between its towers is ours now ----------
+    const on = ways.way('this').dots, mid = on.reduce((b, p) => (Math.hypot(p.x + 5.62, p.z - 8.05) < Math.hypot(b.x + 5.62, b.z - 8.05) ? p : b)), turn = Math.atan2(-mid.dz, mid.dx), n2 = (v: number) => `(${v.toFixed(4)})`
+    without(stage, 'goteborg cranes', `(abs((w.x-${n2(mid.x)})*${n2(mid.dx)}+(w.z-${n2(mid.z)})*${n2(mid.dz)})<.215&&abs((w.x-${n2(mid.x)})*${n2(-mid.dz)}+(w.z-${n2(mid.z)})*${n2(mid.dx)})<.205&&w.y>${n2(mid.y - 0.13)})||(w.y>.345&&(length(w.xz-vec2(8.72,5.8))<.3||length(w.xz-vec2(9.75,6.1))<.3))||(w.y>.6&&(length(w.xz-vec2(8.72,5.8))<.56||length(w.xz-vec2(9.75,6.1))<.56))`)
+    const deck = kit.live(root, mid.x, mid.y, mid.z); deck.rotation.y = turn; kit.box(deck, '#b9b2a6', 0.42, 0.07, 0.31, 0, -0.075, 0); kit.box(deck, '#a9a59d', 0.42, 0.006, 0.28, 0, -0.005, 0); for (const z of [-0.104, -0.034, 0.034, 0.104]) kit.box(deck, '#d3d9dd', 0.42, 0.004, 0.012, 0, 0.001, z); for (const s of [-1, 1]) { kit.box(deck, '#46525c', 0.42, 0.01, 0.01, 0, 0.06, s * 0.15); for (let i = 0; i < 5; i++) kit.box(deck, '#46525c', 0.008, 0.06, 0.008, -0.2 + i * 0.1, 0, s * 0.15); kit.box(deck, '#e8b440', 0.42, 0.018, 0.006, 0, -0.045, s * 0.158) }
+    const bars = [-1, 1].map((s) => { const g = kit.live(deck.parent!, mid.x + mid.dx * s * 0.47 - mid.dz * 0.17, mid.y, mid.z + mid.dz * s * 0.47 + mid.dx * 0.17); g.rotation.y = turn + Math.PI / 2; const arm = kit.live(g, 0, 0.07, 0); for (let i = 0; i < 6; i++) kit.box(arm, i % 2 ? '#ffffff' : '#e2352a', 0.058, 0.018, 0.014, 0.03 + i * 0.058, 0, 0); kit.box(g, '#46525c', 0.03, 0.12, 0.03); const lamp = kit.live(g, 0, 0.145, 0); kit.ball(lamp, kit.lit('#ff4030'), 0.022); return { arm, lamp } })
+    const waiting = [on.slice(0, on.indexOf(mid) - 5), on.slice(on.indexOf(mid) + 6).reverse()].map((line) => { const way = journey(line.map((p) => V(p.x, p.y, p.z))), set = [1, 0, -1].map((n) => tram(kit, root, n as -1 | 0 | 1, false, '6 Varmfrontsgatan')); return { way, set } })
+
+    // ---------- barges, one for every letter, and a tug in front ----------
+    const path = new T.CatmullRomCurve3([V(-11.3, 0, 15), V(-12.5, 0, 12), V(-12.95, 0, 9.6), V(-12.2, 0, 7.6), V(-10.8, 0, 7.05), V(-9.2, 0, 7.55), V(-7.4, 0, 7.98), V(-6.3, 0, 8.06), V(-5.2, 0, 8.13), V(-3.7, 0, 8.37), V(-2.2, 0, 8.37), V(-1, 0, 8.2), V(0.1, 0, 7.9), river(-4.6, V0 + 0.04), river(-3.8, V0), river(-1, V0), river(2, V0), river(6.5, V0)], false, 'centripetal').getSpacedPoints(600), course = track(path), near = (x: number, z: number) => { let best = 9, at = 0; for (let d = 0; d < course.long; d += 0.04) { const p = course.at(d), e = Math.hypot(p.x - x, p.z - z); if (e < best) { best = e; at = d } } return at }
+    const u = (i: number) => (3.5 - i) * STEP, goal = river(u(0), V0), HOME = near(goal.x, goal.z), START = near(-6.95, 8.0), lead = (t: number) => along(t, [[0, START], [RISE + 0.9, START + 0.25], [TAP, HOME - 7.6], [ALL + 5 * B, HOME], [ALL + 5 * B + 1, HOME]])
+    const barges = [...NAME].map((_, i) => { const g = kit.live(root); kit.area(g, '#3a4450', [[-0.5, -0.1], [-0.44, -0.16], [0.44, -0.16], [0.5, -0.1], [0.5, 0.1], [0.44, 0.16], [-0.44, 0.16], [-0.5, 0.1]], { y: -0.06, h: 0.13, soft: false }); kit.box(g, i % 2 ? '#c9402f' : '#2f6fa8', 1.0, 0.02, 0.33, 0, 0.05, 0); kit.box(g, '#8a6f55', 0.9, 0.03, 0.29, 0, 0.08, 0); return g })
+    const tug = kit.live(root); { const h = (k: number): [number, number][] => [[-0.3, -0.11 * k], [0.12, -0.13 * k], [0.34, 0], [0.12, 0.13 * k], [-0.3, 0.11 * k]]; kit.area(tug, '#1f2c44', h(1), { y: -0.05, h: 0.13, soft: false }); kit.area(tug, '#c9402f', h(1.03), { y: 0.07, h: 0.025, soft: false }); kit.box(tug, WHITE, 0.2, 0.14, 0.15, 0.02, 0.09, 0); kit.box(tug, kit.window, 0.205, 0.05, 0.155, 0.02, 0.16, 0); kit.box(tug, '#e8b440', 0.22, 0.015, 0.17, 0.02, 0.23, 0); kit.disk(tug, '#c9402f', 0.035, 0.13, -0.15, 0.09, 0, 0.032, 10) }
+    const boxes = NAME.split('').flatMap((c, i) => { const own = STACK[c === 'Ö' ? 'O' : c].flatMap((row, r) => [...row].flatMap((m, k) => (m === '.' ? [] : [{ x: (k - 1.5 + (m === '5' ? 0.5 : 0)) * CW, y: DECK + (6 - r) * CH, r }]))); return own.map((to, j) => ({ i, j, to, from: { x: ((j % 4) - 1.5) * (CW + 0.01), y: DECK + Math.floor(j / 8) * CH, z: Math.floor(j / 4) % 2 ? 0.072 : -0.072 }, up: 1.5 + 0.9 * dice(i, j), late: 0.5 * ((6 - to.r) / 6) + 0.07 * dice(j, i), spin: Math.round(dice(j, i + 7) * 2 + 1) * (dice(i, j + 3) > 0.5 ? 1 : -1) })) })
+    const shape = mould((g) => { kit.box(g, '#ffffff', CW - 0.008, CH - 0.006, CD); for (let k = 0; k < 7; k++) for (const s of [-1, 1]) kit.box(g, '#d2d2d2', 0.008, CH - 0.03, 0.005, (k - 3) * 0.026, 0.012, s * (CD / 2)) }), load = crowd(root, shape, boxes.length + 2); boxes.forEach(({ i, j }, k) => load.tint(k, new T.Color(PAINTS[i]).multiplyScalar(0.9 + 0.16 * dice(j, i)))); for (const k of [0, 1]) load.tint(boxes.length + k, PAINTS[1])
+
+    // ---------- the company ----------
+    const Y = V(0, 1, 0), JIB = 1.42, TALL = 0.72
+    const dancers = [[3.72, 0.86, '#e2742c', 2], [1.58, 0.88, '#3f8fd0', 0], [-0.2, 0.9, '#e9b63e', 1], [-2.2, 0.76, '#d8442f', 3], [-4.05, 0.82, '#4f9a5c', 4]].map(([a, b, c, join], i) => {
+      const g = kit.live(root), paint = c as string, at = river(a as number, b as number); g.position.copy(at); g.rotation.y = SOUTH; kit.box(g, '#46505c', 0.44, 0.1, 0.5, 0, -0.03, 0); kit.box(g, '#8a8f95', 0.45, 0.014, 0.51, 0, 0.06, 0)
+      const legs = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, z]) => { const l = kit.live(root), s = kit.live(root); kit.disk(l, paint, 0.03, 1, 0, 0, 0, 0.024, 7); kit.box(s, DARK, 0.1, 0.045, 0.08, 0.01, 0, 0); return { l, s, x, z } }), hip = kit.live(root); kit.box(hip, paint, 0.3, 0.07, 0.3, 0, -0.04, 0)
+      const top = kit.live(hip); kit.disk(top, DARK, 0.1, 0.04, 0, 0.03, 0); kit.box(top, WHITE, 0.3, 0.2, 0.22, -0.06, 0.07, 0); kit.box(top, paint, 0.32, 0.03, 0.24, -0.06, 0.26, 0); kit.box(top, kit.window, 0.08, 0.09, 0.225, 0.06, 0.14, 0); kit.box(top, kit.window, 0.012, 0.09, 0.17, 0.095, 0.14, 0); kit.box(top, DARK, 0.12, 0.14, 0.24, -0.24, 0.09, 0)
+      const jib = kit.live(top, 0.06, 0.2, 0); for (const z of [-0.05, 0.05]) { kit.rod(jib, paint, [0, 0, z], [JIB, 0, z * 0.25], 0.016); kit.rod(jib, paint, [0, 0.07, z * 0.8], [JIB, 0.01, 0], 0.011) } for (let k = 0; k < 8; k++) kit.rod(jib, paint, [k * 0.17, 0, k % 2 ? -0.045 : 0.045], [(k + 1) * 0.17, 0.05 - k * 0.006, k % 2 ? 0.04 : -0.04], 0.007); kit.ball(jib, kit.lit('#ff5a4a'), 0.022, JIB, 0.03, 0)
+      const line = kit.live(root), hook = kit.live(root); kit.disk(line, DARK, 0.006, 1, 0, 0, 0, 0.006, 5); kit.box(hook, '#e8b440', 0.07, 0.05, 0.05, 0, 0, 0); kit.tube(hook, DARK, [[0, 0, 0], [0.02, -0.03, 0], [0, -0.055, 0], [-0.025, -0.035, 0]], 0.008)
+      return { g, legs, hip, top, jib, line, hook, at, join: join as number, i }
+    })
+    const old = [[8.72, 5.8, -0.9, '#e2742c', 1], [9.75, 6.1, 1.9, '#4f86a8', 1.05]].map(([x, z, r, c, k]) => { const g = kit.live(root, x as number, floor(x as number, z as number), z as number); crane(kit, g, c as string); g.scale.setScalar(k as number); g.rotation.y = r as number; return { g, y: g.position.y, r: r as number, k: k as number } })
+    // The public, along the quay of the old town.
+    const spots = Array.from({ length: 46 }, (_, i) => { const a = -3.9 + i * 0.165; for (let b = -0.6; b > -2.4; b -= 0.03) { const p = river(a, b); if (wet(p.x, p.z) > 0.15) return p.setY(Math.max(QUAY, floor(p.x, p.z) + 0.01)) } return V(0, -9, 0) }), folk = townsfolk(kit, root, spots.length, 0.34), foam = crowd(root, mould((g) => { const r = kit.ring(g, '#f2fcfd', 1, 0.05); r.rotation.x = Math.PI / 2; r.scale.z = 0.3 }), 21), wake = crowd(root, mould((g) => kit.ball(g, '#eafafc', 0.06, 0, 0, 0, 0.012)), 72)
+
+    const p = V(), q = new T.Quaternion(), d = V(), e = new T.Euler(), a = V(), b = V(), tip = V(), still = new T.Quaternion(), face = new T.Quaternion().setFromAxisAngle(Y, FACE), spot = V(), pull = (o: T.Object3D, from: T.Vector3, to: T.Vector3) => { d.subVectors(to, from); const l = d.length() || 1e-3; o.position.copy(from); o.quaternion.setFromUnitVectors(Y, d.divideScalar(l)); o.scale.set(1, l, 1) }
+    const count = (t: number) => (t - TAP) / B, dotAt = (k: number, out: T.Vector3) => river(u(1) + (k ? -1 : 1) * CW * 1.05, V0, DECK + 7 * CH + 0.13).clone().add(V(0, 0.012 * Math.sin(k * 2), 0)).toArray() && out.copy(river(u(1) + (k ? -1 : 1) * CW * 1.05, V0, DECK + 7 * CH + 0.13))
+    const clank = (n: number, vol = 0.08) => sound.pluck(n, instruments.anvil, { vol }), horn = (ns: number[], dur: number, vol = 0.05) => ns.forEach((n) => sound.note(n, { voice: 'brass', dur, vol }))
+    const BASS = [38, 38, 45, 38, 43, 43, 50, 43, 45, 45, 40, 45, 38, 41], RIFF = ['r:.5 74:.5', '77:.5 74:.5', 'r:.5 72:.5', '74:1', 'r:.5 79:.5', '77:.5 74:.5', 'r:.5 77:.5', '74:1', 'r:.5 76:.5', '79:.5 76:.5', '81:.5 79:.5', '76:1', '77:.5 79:.5', '81:1'], focus = river(-0.05, 0.1, 0.5).toArray() as [number, number, number], star = dancers[1]
+    return {
+      seconds: END,
+      cues: [
+        ...beat(0.2, B, 8, (i) => sound.pluck(i % 2 ? 76 : 81, instruments.ship, { vol: 0.07 })), [RISE, () => { sound.glide(70, 120, { dur: 1.6, vol: 0.07, type: 'triangle' }); sound.hiss({ from: 400, to: 700, dur: 1.5, vol: 0.05 }) }], [RISE + 0.9, () => horn([50, 57], 0.5)], [RISE + 1.9, () => horn([50, 57], 0.3, 0.035)],
+        // One foot, and then another one.
+        ...beat(TAP, B, 14, (i) => { clank(i % 2 ? 62 : 50, i < 3 ? 0.13 : 0.08); if (i > 2) { sound.note(BASS[i], { voice: 'brass', dur: B * 0.7, vol: 0.06 }); sound.hiss({ from: 6500, to: 5000, dur: 0.06, vol: 0.05, delay: B / 2 }) } if (i > 4) { sound.note(36, { voice: 'wood', dur: 0.12, vol: 0.3 }); sound.tune(RIFF[i], { bpm: 60 / B, voice: 'brass', vol: 0.055 }) } }),
+        [JUMP, () => sound.glide(140, 620, { dur: 0.5, vol: 0.1, type: 'triangle' })], [LAND, () => { sound.note(26, { voice: 'wood', dur: 0.9, vol: 0.5 }); sound.hiss({ from: 900, to: 180, dur: 1.2, vol: 0.34 }); for (const c of dancers) sparks.burst(c.at.clone().setY(0.1), { n: 36, colors: ['#ffffff', '#dff4f7', '#9fdbe4'], up: 2.4, speed: 1.2, size: 0.032, gravity: 5 }) }], [LAND + 0.15, () => sound.glide(300, 1500, { dur: 0.6, vol: 0.05 })],
+        ...Array.from({ length: 16 }, (_, i): Cue => [DOWN - 0.42 + i * 0.034, () => sound.pluck(48 + ((i * 5) % 17), instruments.tin, { vol: 0.09 })]), [DOWN + 0.12, () => { horn([50, 57, 62, 66, 69], 1); sound.note(26, { voice: 'wood', dur: 0.6, vol: 0.4 }) }],
+        ...DOT.map((at, i): Cue => [at, () => { clank(74 + i * 5, 0.14); sound.note(74 + i * 5, { voice: 'brass', dur: 0.3, vol: 0.06 }) }]), [BOW - 0.25, () => sound.tune('69:.5 71:.5 73:.5 74:2', { bpm: 190, voice: 'brass', vol: 0.07 })], chord(sound, BOW + 0.3, [38, 50, 57, 62, 66], { dur: 2 }), [BOW + 1.1, () => horn([45, 52], 0.7, 0.05)],
+      ],
+      shots: [
+        { at: 0, turn: 97, pitch: 20, near: 0.064, target: [mid.x + 0.1, 0.36, mid.z + 0.05] }, { at: RISE + 1.4, turn: 101, pitch: 21, near: 0.068, target: [mid.x + 0.25, 0.38, mid.z + 0.05] }, ...follow((t) => course.at(lead(t) - 1.6, V()), RISE + 1.9, TAP - 0.3, (t) => { const k = ramp(t, RISE + 1.9, TAP - 0.3); return { turn: lerp(108, 208, k), pitch: lerp(24, 31, k), near: lerp(0.085, 0.14, k), off: [0, lerp(0.35, 0.4, k), 0] } }),
+        { at: TAP + 0.35, turn: 196, pitch: 20, near: 0.066, target: [star.at.x, 0.62, star.at.z] }, { at: TAP + 2.6 * B, turn: 198, pitch: 21, near: 0.074, target: [star.at.x, 0.66, star.at.z] }, { at: ALL + 1.4, turn: 205, pitch: 26, near: 0.2, target: focus }, { at: JUMP, turn: 211, pitch: 29, near: 0.236, target: focus }, { at: DOWN + 0.4, turn: 212, pitch: 30, near: 0.236, target: focus },
+        { at: DOT[0] - 0.25, turn: 210, pitch: 25, near: 0.1, target: river(u(1) + 0.1, 0.1, 0.75).toArray() as [number, number, number] }, { at: DOT[1] + 0.4, turn: 211, pitch: 25, near: 0.1, target: river(u(1) + 0.1, 0.1, 0.75).toArray() as [number, number, number] }, { at: BOW + 0.3, turn: 212, pitch: 31, near: 0.236, target: focus }, { at: END, turn: 212, pitch: 31, near: 0.232, target: focus },
+      ],
+      light: (t) => ({ night: 0, sky: ['#4f9fe0', '#e6f2f4'], sun: '#fff4dc', much: 0.75 * hold(t, 0, 1, END - 1, END) }),
+      play(t) {
+        const c = count(t), up = ramp(t, RISE, RISE + 1.1), fun = ramp(t, TAP + B, ALL) * (1 - ramp(t, BOW, BOW + 0.5)), big = hop(t, JUMP, LAND), squat = hold(t, JUMP - 0.34, JUMP - 0.08, JUMP, JUMP + 0.1), slam = boing(t, LAND, 15, 3.2)
+        deck.position.y = mid.y + 0.33 * up - 0.1 * fun * Math.abs(Math.sin(c * Math.PI)) * up; bars.forEach(({ arm, lamp }) => { arm.rotation.z = lerp(1.35, 0, ramp(t, 0.05, RISE - 0.05)); lamp.scale.setScalar(Math.floor(t / (B / 2)) % 2 ? 1.5 : 0.7) })
+        waiting.forEach(({ way, set }, k) => set.forEach((o, i) => { way.put(o, way.long - 0.2 - i * 0.39 - 1.2 * (1 - part(t, 0, 0.6)) ** 2, 0.069, 0.004 + 0.03 * fun * Math.abs(Math.sin(c * Math.PI + k)), 0.12); o.scale.setScalar(0.93); o.rotation.x += 0.05 * fun * Math.sin(c * Math.PI + i) }))
+
+        // The barges swing into line, and everything on the river feels it when somebody large lands on it.
+        const at = lead(t); barges.forEach((g, i) => { const w = at - i * STEP; course.at(w, g.position); course.way(w, 0.35, d); steer(g.quaternion, d, Y); g.quaternion.slerp(face, ramp(t, ALL + 3 * B, ALL + 5 * B + 0.3)); const wave = 0.13 * boing(t, LAND + 0.03 * i, 13, 3); g.position.y = 0.012 * Math.sin(t * 2 + i) + wave + 0.022 * fun * Math.abs(Math.sin(c * Math.PI + i * 0.4)); g.rotateX(0.5 * wave) })
+        { const w = at + 0.98; course.at(w, tug.position); course.way(w, 0.3, d); steer(tug.quaternion, d, Y); tug.position.y = 0.01 * Math.sin(t * 3) + 0.15 * boing(t, LAND, 12, 3); tug.rotateZ(0.06 * fun * Math.sin(c * Math.PI)) }
+        boxes.forEach(({ i, j, to, from, up: high, late, spin }, k) => {
+          const g = barges[i], go = part(t, LAND + 0.02, DOWN - 0.4 + late), s = ramp(go, 0, 1), bump = go > 0 ? 0 : 0.05 * fun * Math.abs(Math.sin(c * Math.PI)) * (0.3 + 0.7 * dice(j, i)) * Math.floor(j / 8 + 1) / 2, clack = 0.03 * boing(t, DOWN - 0.4 + late, 26, 9)
+          p.set(lerp(from.x, to.x, s), lerp(from.y, to.y, s) + high * hop(go, 0, 1) + bump + Math.max(0, clack), lerp(from.z, 0, s)); q.setFromEuler(e.set(spin * TAU * s * (j % 2), 0.05 * (dice(i, j) - 0.5) * (1 - s), spin * TAU * s * (1 - (j % 2)))); g.updateMatrix(); p.applyMatrix4(g.matrix); q.premultiply(g.quaternion); load.put(k, p, q)
+        })
+
+        // The cranes: feet that stay or tap, hips, a head that looks round, and one long arm.
+        for (const { g, legs, hip, top, jib, line, hook, at: home, join, i } of dancers) {
+          const k = ramp(t, TAP + (join ? (1.5 + join * 0.8) * B : 0), TAP + (join ? (2.5 + join * 0.8) * B : 0.01)) * (1 - ramp(t, LAND + 0.5, DOWN)), mine = c + (i % 2), s = Math.sin(mine * Math.PI), two = Math.sin((mine * Math.PI) / 2), rock = 0.1 * slam + 0.02 * k * Math.abs(s), joined = join === 0 && t < ALL - B ? 0 : k, yes = ramp(t, TAP + 1.4 * B, TAP + 2 * B) * (i === 1 ? 1 : 0) * (1 - ramp(t, ALL, ALL + B)), holds = i < 2 ? ramp(t, DOWN + 0.35, DOT[i]) : 0, bow = hold(t, BOW, BOW + 0.5, BOW + 1.3, BOW + 1.9) * (i < 2 ? 0.25 : 1)
+          g.position.y = rock + 0.5 * big * 0; const lift = 0.62 * big, low = 0.17 * squat + 0.16 * hold(t, LAND - 0.03, LAND + 0.06, LAND + 0.12, LAND + 0.5) + 0.05 * joined * Math.abs(s), sway = 0.1 * joined * s; hip.position.copy(home).add(a.set(0, rock + 0.08 + TALL - low + lift, sway).applyAxisAngle(Y, SOUTH)); hip.rotation.set(0.1 * joined * s, SOUTH, 0, 'YXZ')
+          legs.forEach(({ l, s: shoe, x, z }, n) => { const tap = (i === 1 && n === 2 ? 0.13 * (t > TAP - B ? Math.max(0, Math.sin((c + 0.5) * TAU / 1)) * (1 - ramp(t, ALL - B, ALL)) : 0) : 0) + 0.12 * joined * Math.max(0, z * s) * (x > 0 ? 1 : 0.35); b.set(x * 0.16, rock + 0.075 + tap + lift * (0.86 + 0.06 * n), z * 0.19).applyAxisAngle(Y, SOUTH).add(home); shoe.position.copy(b); shoe.rotation.set(0, SOUTH, tap * 2.5, 'YXZ'); a.set(x * 0.09, -0.02, z * 0.1).applyEuler(hip.rotation).add(hip.position); pull(l, b, a) })
+          // The other arm of a crane is its head. It nods.
+          if (i < 2) dotAt(i, spot); const aim = i < 2 ? Math.atan2(-(spot.z - home.z), spot.x - home.x) - SOUTH : 0; top.rotation.y = lerp(0.55 * joined * two + (join ? 0.5 * (1 - k) * (i < 1 ? -1 : 1) * (t < ALL ? 1 : 0) * ramp(t, TAP, TAP + B) : 0), aim, holds); const wantUp = i < 2 ? Math.acos(Math.min(0.98, (Math.hypot(spot.x - home.x, spot.z - home.z) - 0.06) / JIB)) : 0.9
+          jib.rotation.z = lerp(0.62 + 0.3 * joined * Math.sin(mine * Math.PI + 0.6) + 0.16 * yes * Math.sin(c * TAU) + 0.5 * big - 0.25 * squat + (t > DOWN ? 0.3 * ramp(t, DOWN, DOWN + 0.5) * (i < 2 ? 0 : 1) : 0), wantUp, holds) - 0.75 * bow * (i < 2 ? 0 : 1)
+          hip.updateMatrixWorld(true); jib.localToWorld(tip.set(JIB, 0, 0)); root.worldToLocal(tip); const long = i < 2 ? lerp(0.42, Math.max(0.1, tip.y - spot.y - CH - 0.05), holds) : 0.38, swing = 0.3 * joined * Math.sin(mine * Math.PI - 0.9) + (i < 2 ? 0.25 * boing(t, DOT[i], 7, 1.6) : 0.1 * boing(t, DOWN, 6, 1.2)); hook.position.copy(tip).add(a.set(0, -long * Math.cos(swing), long * Math.sin(swing)).applyAxisAngle(Y, SOUTH)); hook.rotation.y = SOUTH; pull(line, hook.position, tip)
+          if (i < 2) { p.copy(hook.position); p.y -= CH + 0.045; q.copy(face); load.put(boxes.length + i, p, q, t > JUMP ? 1 : 0.0001); if (t < DOWN) load.put(boxes.length + i, p, q, 0.0001 + ramp(t, 0, 0.01)) }
+        } load.send()
+        old.forEach(({ g, y, r, k }, i) => { const j = ramp(t, ALL + i * B, ALL + (1 + i) * B) * (1 - ramp(t, BOW, BOW + 0.5)), s = Math.sin((c + i) * Math.PI); g.position.y = y + 0.06 * j * Math.abs(s) * (t < JUMP ? 1 : 0.4) + 0.3 * big; g.rotation.y = r + 0.5 * j * Math.sin(((c + i) * Math.PI) / 2); g.rotation.z = 0.1 * j * s; g.scale.set(k, k * (1 - 0.14 * squat - 0.06 * j * Math.abs(s)), k) })
+        spots.forEach((o, i) => { const joy = Math.max(hold(t, DOWN + 0.15 + 0.02 * (i % 9), DOWN + 0.3, DOT[0] - 0.6, DOT[0] - 0.3), ramp(t, DOT[1] + 0.25, DOT[1] + 0.4), Math.floor(c / 2) % 2 === i % 2 ? fun * (t < JUMP ? 1 : 0) : 0); folk.put(i, o, SOUTH + Math.PI / 2 + 0.3 * fun * Math.sin(c * Math.PI + i), joy, 0.05 * Math.max(joy, fun) * Math.abs(Math.sin(c * Math.PI + (i % 2))) + 0.14 * hop(t, LAND, LAND + 0.3)) }); folk.send()
+        dancers.forEach((o, i) => { for (let n = 0; n < 3; n++) { const r = part(t, LAND + n * 0.16, LAND + 1.3 + n * 0.16); foam.put(i * 3 + n, p.copy(o.at).setY(0.012), still, r > 0 && r < 1 ? d.set(0.3 + 0.55 * r, 0.6 * (1 - r), 0.3 + 0.55 * r) : 0) } }); for (let i = 15; i < 21; i++) foam.put(i, p, still, 0); foam.send()
+        for (let i = 0; i < 72; i++) { const r = (i / 72 + t * 0.9) % 1, w = at + 0.75 - 8.6 * r, run = lead(t + 0.05) - lead(t - 0.05) > 0.05 ? 1 : 0; course.at(w, p); course.way(w, 0.1, d); const o = (i % 2 ? 1 : -1) * (0.17 + 0.06 * dice(i, 1)); p.x -= d.z * o; p.z += d.x * o; p.y = 0.014; wake.put(i, p, still, run * hold(t, RISE + 0.7, RISE + 1.2, ALL + 3 * B, ALL + 5 * B) * (0.4 + 0.5 * dice(i, 2)) * (w > START - 7 ? 1 : 0)) } wake.send()
+      },
+    }
+  },
+})

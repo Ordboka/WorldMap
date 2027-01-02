@@ -11,6 +11,7 @@ it('leaves the long texts out until somebody asks, and then has all of them', as
   const oslo = places.get('norway/oslo')!
   await read(places.get('norway/oslo/sagene')!)
   expect(legible(oslo), 'the places around it, for their topics').toBe(true)
+  expect(legible(places.get('sweden')!)).toBe(false)
   expect(legible(places.get('norway/vestland/bergen')!)).toBe(false)
   await Promise.all([...places.values()].map(read))
   for (const p of places.values()) expect(p.info, p.path).toEqual((await whole[`/src/locations/${p.path}/location.ts`]()))

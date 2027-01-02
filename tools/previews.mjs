@@ -1,7 +1,7 @@
 // Takes the picture that is shown with a link to a place: public/previews/<place>.jpg, 1200 by 630.
 //
 //   npm run previews                             takes those that are missing
-//   npm run previews -- norway/oslo norway       takes these (again)
+//   npm run previews -- norway/oslo sweden       takes these (again)
 //
 // It is the opening view, a bit closer. If that does not suit a place, say so in ZOOM and take it again. Look at the result.
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs'
@@ -18,6 +18,10 @@ const ZOOM = {
   'norway/buskerud': 1,
   'norway/more-romsdal/geiranger': 1,
   'norway/nordland/lofoten': 0.72,
+  sweden: 1.12,
+  'sweden/dalarna': 1,
+  'sweden/gavleborg': 1,
+  'sweden/skane': 1,
 }
 const root = fileURLToPath(new URL('..', import.meta.url)), at = `${root}/src/locations`, file = (place) => `${root}/public/previews/${place}.jpg`
 const all = readdirSync(at, { recursive: true }).filter((f) => f.endsWith('/location.ts')).map((f) => dirname(f)).sort()

@@ -18,3 +18,10 @@
 @import '@fontsource/oleo-script/latin-400.css';
 @import '@fontsource/berkshire-swash/latin-400.css';
 @import '@fontsource/stardos-stencil/latin-700.css';
+/* The lettering of real road signs. The first three numbers place the capitals in the middle of a line, as they are on a sign.
+   Sweden: Tratex, © Vägverket 2001, from https://www.transportstyrelsen.se/sv/vagtrafik/trafikregler-och-vagmarken/vagmarken/om-vagmarken/teckensnitt/ (only made into woff2). */
+@font-face { font-family: TratexNeg; src: url(signs/tratex-negversal.woff2) format('woff2'); ascent-override: 90%; descent-override: 10%; line-gap-override: 0%; font-display: swap; }
+@font-face { font-family: TratexPos; src: url(signs/tratex-posversal.woff2) format('woff2'); ascent-override: 90%; descent-override: 10%; line-gap-override: 0%; font-display: swap; }
+/* Tratex has no Ø, and the way to Østfold and Trøndelag needs one. This is the one of the Norwegian signs, as big as the letters around it. */
+@font-face { font-family: TratexPos; src: url('@fontsource/barlow/files/barlow-latin-700-normal.woff2') format('woff2'); size-adjust: 118%; ascent-override: 90%; descent-override: 10%; line-gap-override: 0%; font-display: swap; unicode-range: U+D8; }
+@font-face { font-family: TratexVit; src: url(signs/tratex-vit.woff2) format('woff2'); ascent-override: 90%; descent-override: 10%; line-gap-override: 0%; font-display: swap; }

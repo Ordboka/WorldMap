@@ -4,7 +4,7 @@ import './ui/style.css'
 import { browserStore } from '@/core/storage'
 import { Account } from '@/core/account'
 import { Progress, onKept, parties } from '@/core/progress'
-import { around, asked, departures, grand, link, lookup, moved, overview, passages, places, platform, quay, read, touched, town, type Passage, type Place } from '@/core/registry'
+import { address, around, asked, departures, grand, link, lookup, moved, overview, passages, places, platform, quay, read, touched, town, type Passage, type Place } from '@/core/registry'
 import type { Object3D } from 'three'
 import { sound } from '@/engine/sound'
 import { Journey, type Onward } from '@/engine/journey'
@@ -66,6 +66,10 @@ const stage = new Stage(document.querySelector('canvas')!, document.querySelecto
   },
   arms: (path) => places.get(path)?.arms,
   flag: (path) => places.get(path.split('/')[0])?.arms,
+  abroad(path) {
+    const [land, home] = [places.get(path)!, here!].map((p) => address(p)[0])
+    return land && home && land !== home ? { name: land.info.name, flag: land.arms } : undefined
+  },
   sign: (id) => continents[id],
   refused: (message) => hud!.say(message),
   ride: (what) => hud!.offer(from(what)),
@@ -164,7 +168,7 @@ function present(place: Place, { world, def }: ReturnType<typeof raise>, journey
 const ready = new Map<string, ReturnType<typeof raise>>()
 const clear = (but: string[] = []) => { for (const [path, { world }] of ready) if (!but.includes(path)) { world.dispose(); ready.delete(path) } }
 async function scout() {
-  const journey = stage.world!.journey!, maps = journey.ahead.filter((path) => path !== here!.path), still = () => stage.world!.journey === journey && !journey.sailing
+  const journey = stage.world!.journey!, maps = journey.ahead.filter((path) => path && path !== here!.path), still = () => stage.world!.journey === journey && !journey.sailing
   clear(maps)
   const all = maps.map((path) => ({ path, load: fetched(places.get(path)!).catch(() => null) })) // if it fails, it is tried again when we come to it
   for (const { path, load } of all) {

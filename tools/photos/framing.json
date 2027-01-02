@@ -164,5 +164,62 @@
   "norway/vestland/sogn": {
     "urnes": {"look": true},
     "fridtjof": {"look": true}
+  },
+  "sweden/dalarna/mora": {
+    "boats": {"look": true, "at": 15.6, "zoom": 0.8},
+    "clock": {"zoom": 1.12, "dx": -0.05},
+    "horses": {"zoom": 1.1, "dx": 0.05}
+  },
+  "sweden/jamtland/are": {
+    "skutan": {"dy": 0.12}
+  },
+  "sweden/gavleborg/jarvso": {
+    "zoo": {"at": 13.2, "dx": 0.2}
+  },
+  "sweden/norrbotten/abisko": {
+    "lapporten": {"auto": false, "at": 7.4, "zoom": 1.45, "crop": [0.5, 0.5, 1]},
+    "nuolja": {"look": true, "at": 9.6, "yaw": 12, "pitch": 16},
+    "treeline": {"look": true, "at": 10.9},
+    "kungsleden": {"at": 8.3}
+  },
+  "sweden/norrbotten/lulea": {
+    "tower": {"pitch": 50}
+  },
+  "sweden/uppsala": {
+    "linnaeus": {"zoom": 1.05, "dx": 0.08, "dy": -0.02},
+    "mounds": {"zoom": 1.1, "dx": 0.04, "dy": -0.04}
+  },
+  "lithuania": {
+    "balticway": {"auto": false, "at": 10.5, "zoom": 1.2, "dx": 0.17}
+  },
+  "sweden/gavleborg/gavle": {
+    "goat": {"zoom": 0.8, "dy": 0.02}
+  },
+  "sweden/jamtland/ostersund": {
+    "church": {"look": true, "at": 10.6, "zoom": 1.3},
+    "powder": {"look": true, "at": 7.9, "zoom": 1.35, "dx": -0.27},
+    "ice": {"at": 3.4}
+  },
+  "sweden/vasterbotten/skelleftea": {
+    "bonnstan": {"zoom": 1.05, "dx": -0.12, "dy": 0.02},
+    "church": {"zoom": 0.5, "dy": -0.03},
+    "lejon": {"zoom": 1.1, "dx": 0.08},
+    "pulse": {"zoom": 1.15, "dx": 0.05},
+    "sara": {"zoom": 1.5}
+  },
+  "sweden/gotland/visby": {
+    "bathers": {"zoom": 1.12, "dy": 0.12},
+    "visby": {"at": 7.9},
+    "karin": {"zoom": 0.75, "dy": 0.08}
+  },
+  "sweden/kalmar/kalmar": {
+    "copy": {"auto": false, "at": 11, "zoom": 1.25, "dx": 0.05}
+  },
+  "sweden/blekinge/karlskrona": {
+    "rosenbom": {"zoom": 1.1, "dx": -0.03},
+    "tunnel": {"zoom": 1.5, "dx": -0.12, "dy": 0.2},
+    "harbour": {"zoom": 1.25, "dx": -0.2, "dy": 0.14},
+    "farmer": {"zoom": 0.8, "dy": 0.04},
+    "giants": {"zoom": 1.35, "at": 9.4, "dx": 0.1, "dy": 0.3}
   }
 }

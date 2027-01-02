@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { defineScene } from '@/core/types'
+import { carries } from '@/core/voyage'
 import { known } from '@/engine/answers'
 import type { P2, P3, Paint } from '@/engine/kit'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
@@ -7,6 +8,7 @@ import { canal } from './canal'
 import { EAST_LINE, NORTH, RIM, find, own } from './edge'
 import place from './location'
 import { fade } from '@/engine/border'
+import { onRails } from '@/engine/lane'
 import * as vehicles from '@/locations/norway/vehicles'
 import { stories, type Shared } from './stories'
 import { draw as pave, mouth, plan, surface } from './ways'
@@ -49,7 +51,7 @@ export default defineScene(place, {
   view: { yaw: -16, pitch: 41, distance: 70, target: [0.4, 0, 3.4], portrait: { yaw: -16, pitch: 50, distance: 81, target: [0.5, 3, 1] } },
   sky: { day: ['#4a9fdd', '#e2f3f6'] },
   build(world) {
-    const { kit, root, sound, sparks, secret, act, every, night, locate, beyond } = world, pale = '#b7c0a2'
+    const { kit, root, sound, sparks, secret, act, every, night, locate, beyond, waters } = world, pale = '#b7c0a2'
     const pink = '#d9b7a4', pink2 = '#c19c8b', turf = '#93c06e', white = '#fffdf6', tile = '#c4573d', slate = '#54525c', wood = '#8a5a3a', barn = '#a8392f', skin = '#f0c09a'
     kit.island(root, { r: R, top: kit.water('#2580b4', '#8fd6e6'), soil: '#8a6248' })
 
@@ -157,6 +159,7 @@ export default defineScene(place, {
       // The Østfold Line: from the fjord at Moss inland by Råde and back to Fredrikstad, up again to Sarpsborg and over the river at the falls, and on by Halden to Sweden.
       rail: { half: 0.11, rail: true, line: [[-12.1, -26.4], [-11.7, -23.5], [-11.3, -20.5], [-11.27, -18], [-11.27, -16.4], [-11.35, -14.6], [-11.3, -12.7], [-10.9, -11.7], [-9.9, -11.1], [-8.6, -10.8], [-7.4, -10.5], [-6.7, -9.75], [-6.8, -8.85], [-7.6, -8.35], [-8.8, -8.2], [-10.2, -8.25], [-11.2, -7.85], [-11.5, -6.95], [-11, -6], [-9.8, -5.3], [-8.6, -5.85], [-7.5, -6.15], [-6.2, -5.9], [-4.9, -5.75], [-3.5, -6.5], [-2.1, -7.8], [-1.1, -9.25], [0.2, -10.2], [1.8, -10.4], [4, -10.35], [6.2, -10.35], [7.6, -9.7], [8.5, -8.5], [8.8, -7], [8.85, -5], [9, -3.4], [9.6, -1.8], [9.95, 0], [10.4, 1.6], [11.2, 2.7], [12.4, 3.2], [13.8, 3.35], [14.75, 4.1], [15.02, 5.4], [14.98, 7], [15.3, 7.95], [16, 8.45], [16.9, 8.62], [18, 8.75], [19, 9.02], [20.3, 9.18], [21.6, 9.3], [22.8, 9.9], [23.6, 11.4], [23.7, 13], [24.5, 14.5], [25.1, 15.3]] },
     }, crust)
+    { const { long, at } = roads.trip(['rail', [-12.1, -26.4], [25.1, 15.3]]), v = new T.Vector3(); waters('gothenburg', { lane: onRails([[{ long, at: (d) => { const { x, y, z } = at(d, v); return { x, y: y + 0.03, z } } }]], [[18.85, 8.98, 'Halden']]), size: 1.8, far: 1.5 }) }
     pave(kit, root, roads, crust, river, (x, z) => !own(x, z)); for (const w of ['mosse', 'tista']) mouth(kit, root, roads.way(w), river)
     for (const line of BORDER) { const c = new T.CatmullRomCurve3(line.map(([x, z]) => new T.Vector3(x, 0, z))), n = Math.round(c.getLength() / 0.6), v = (k: number): P3 => { const p = c.getPointAt(k), dry = LANDS.some((o) => inside(o, p.x, p.z)); return [p.x, (dry ? up(p.x, p.z) : 0) + 0.06, p.z] }; for (let i = 0; i < n; i++) if (Math.hypot(v(i / n)[0], v(i / n)[2]) < R - 0.6 && [0, 0.25, 0.55].every((k) => { const [x, , z] = v((i + k) / n); return roads.free(x, z) > 0.08 })) kit.rod(root, '#fff3d6', v(i / n), v((i + 0.55) / n), 0.035) }
     // The road dives under the sea to the last island. A tunnel mouth on each side.
@@ -194,7 +197,7 @@ export default defineScene(place, {
 
     farms.forEach(([x, z], i) => { const t = dice(i, 3) * 3; claim(x + 0.3 * Math.cos(t) + 0.05 * Math.sin(t), z - 0.3 * Math.sin(t) + 0.05 * Math.cos(t), 1.6, 1.1, t) })
     // The stations come before the houses, which keep out of their way. `side` is the side of the rails, seen by a train from Oslo.
-    const halts = ([['MOSS', -11.35, -14.2, 1], ['FREDRIKSTAD', -10.3, -5.5, 1], ['SARPSBORG', 2.9, -10.4, -1], ['HALDEN', 18.85, 8.98, -1]] as const).map(([name, x, z, side]) => { const { pts } = roads.way('rail'), p = pts.reduce((a, b) => (Math.hypot(b.x - x, b.z - z) < Math.hypot(a.x - x, a.z - z) ? b : a)), at: P2 = [p.x - p.dz * side * 0.34, p.z + p.dx * side * 0.34], turn = Math.atan2(p.x - at[0], p.z - at[1]); vehicles.station(kit, root, [], name, [at[0], p.y + 0.01, at[1]], turn); claim(...at, 0.8, 0.36, turn); return [p.x, p.z] as P2 })
+    const halts = ([['MOSS', -11.35, -14.2, 1], ['FREDRIKSTAD', -10.3, -5.5, 1], ['SARPSBORG', 2.9, -10.4, -1], ['HALDEN', 18.85, 8.98, -1]] as const).map(([name, x, z, side]) => { const { pts } = roads.way('rail'), p = pts.reduce((a, b) => (Math.hypot(b.x - x, b.z - z) < Math.hypot(a.x - x, a.z - z) ? b : a)), at: P2 = [p.x - p.dz * side * 0.34, p.z + p.dx * side * 0.34], turn = Math.atan2(p.x - at[0], p.z - at[1]); vehicles.station(kit, root, 'gothenburg', name, [at[0], p.y + 0.01, at[1]], turn); claim(...at, 0.8, 0.36, turn); return [p.x, p.z] as P2 })
     // Fredrikstad west of the river: the newer, bigger half.
     { const town = (u: number, v: number): P2 => [-8.4 + 0.711 * u + 0.703 * v, -1.8 - 0.703 * u + 0.711 * v] // along the river, and towards it
       ;[[-1.3, 0.7, 0.72, 0.65, 0.5, '#f0d9a0'], [-0.4, 0.7, 0.74, 0.8, 0.5, '#e8c79a'], [0.5, 0.7, 0.7, 0.7, 0.5, '#b9533b'], [1.4, 0.8, 0.72, 0.95, 0.5, '#efe6d2'], [-0.3, -0.36, 0.76, 0.9, 0.62, '#d8937a'], [0.62, -0.36, 0.74, 1.15, 0.62, '#c9d1c8'], [1.54, -0.36, 0.74, 1.5, 0.62, '#e9eef0']].forEach(([u, v, w, h, d, c]) => block(c as string, w as number, h as number, d as number, ...town(u as number, v as number), 0.78)) }
@@ -622,7 +625,7 @@ export default defineScene(place, {
       g.position.set(eye.x - way.z * side, eye.y + 0.01, eye.z + way.x * side); g.rotation.set(0, Math.atan2(-way.z * s, way.x * s), Math.asin(way.y * s)); g.visible = !(line === over && !middle.visible)
     }))
     // The train from Oslo calls at every station, goes on to Sweden, and comes back.
-    { const { long, at } = roads.trip(['rail', [-12.1, -26.4], [25.1, 15.3]]), GAP = 0.53, LEN = GAP * 2, REST = 4, V = 1.1, set = ([1, 0, -1] as const).map((nose) => vehicles.railcar(kit, kit.live(root), 'vy', { len: 0.5, h: 0.17, w: 0.16, nose, to: ['RE20 Malmö C', 'RE20 Oslo S'] })), a = new T.Vector3(), b = new T.Vector3()
+    { const { long, at } = roads.trip(['rail', [-12.1, -26.4], [25.1, 15.3]]), GAP = 0.53, LEN = GAP * 2, REST = 4, V = 1.1, set = ([1, 0, -1] as const).map((nose) => carries(vehicles.railcar(kit, kit.live(root), 'vy', { len: 0.5, h: 0.17, w: 0.16, nose, to: ['RE20 Malmö C', 'RE20 Oslo S'] }), 'gothenburg')), a = new T.Vector3(), b = new T.Vector3()
       const stops = halts.map(([x, z]) => { let best = 0, d = 9; for (let s = 0; s < long; s += 0.05) { at(s, a); const e = Math.hypot(a.x - x, a.z - z); if (e < d) { d = e; best = s } } return best + GAP })
       // Each leg starts and ends gently, and the middle of the train stands at the platform. Going back, everything is turned round.
       const legs = (marks: number[]) => { const all = [-0.2, ...marks, long + LEN + 0.2]; return all.slice(1).map((to, i) => ({ from: all[i], to, time: (to - all[i]) / V + 1 })) }, out = legs(stops), home = legs(stops.map((s) => long - s + LEN).reverse()), turn = (l: typeof out) => l.reduce((n, { time }) => n + time + REST, 0), there = turn(out), back = turn(home)

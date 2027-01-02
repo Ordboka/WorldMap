@@ -50,7 +50,7 @@ export default defineScene(place, {
     const free = known((x: number, z: number, r: number) => taken.every(([a, b]) => (x - a) ** 2 + (z - b) ** 2 > (0.27 + r) ** 2) && !land.reserved(x, z, r) && land.clear(x, z) > r + 0.03 && land.dry(x, z, r) && land.inside(x, z))
     // Kongsvinger: the trains from Oslo turn here, and the ones to Stockholm go on.
     const halt = border.w.pts.reduce((m, p, i, all) => (Math.abs(p.x - 12.9) < Math.abs(all[m].x - 12.9) ? i : m), 0) * (border.w.long / (border.w.pts.length - 1))
-    { const p = border.w.at(halt), x = p.x + 0.3 * p.dz, z = p.z - 0.3 * p.dx; vehicles.station(kit, root, [], 'KONGSVINGER', [x, border.y(halt) - 0.01, z], -Math.atan2(p.dz, p.dx), 0.9); for (const a of [-0.3, 0, 0.3]) taken.push([x + a, z]) }
+    { const p = border.w.at(halt), x = p.x + 0.3 * p.dz, z = p.z - 0.3 * p.dx; vehicles.station(kit, root, 'stockholm', 'KONGSVINGER', [x, border.y(halt) - 0.01, z], -Math.atan2(p.dz, p.dx), 0.9); for (const a of [-0.3, 0, 0.3]) taken.push([x + a, z]) }
     // Her house at Gran, below the Sister Churches. The gable with the attic looks north, away from Oslo.
     const { x: gx, z: gz } = land.spot('gran')
     const grown = new Map<string, P2[]>(), wood = (x: number, z: number) => [-1, 0, 1].flatMap((a) => [-1, 0, 1].flatMap((b) => grown.get(`${Math.floor(x * 2) + a},${Math.floor(z * 2) + b}`) ?? []))

@@ -1,4 +1,4 @@
-// Norway is in full colour. The rest of Europe is flat and pale, as Finland is on the map of Norway.
+// Norway and Sweden are in full colour. The rest of Europe is flat and pale, as Finland is on the map of Norway.
 import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { PARENT } from '@/engine/beyond'
@@ -10,6 +10,7 @@ import type { P2 } from '@/engine/kit'
 import { groundName } from '@/engine/names'
 import { readTerrain, type TerrainData } from '@/engine/terrain'
 import norway from '../norway/terrain.json'
+import sweden from '../sweden/terrain.json'
 import data from './countries.json'
 import place from './location'
 
@@ -45,22 +46,22 @@ export default defineScene(place, {
     const land = (x: number, z: number) => lands.find(({ ring, box: [l, r, t, b] }) => x >= l && x <= r && z >= t && z <= b && within(ring, x, z))
 
     // A country with a page is the same ground as on its own map, turned and laid where it belongs on this one. Two real places far apart say how it lies.
-    const open = ([['norway', norway, [58.5, 7.5], [70, 25]]] as [path: string, terrain: { unit: number }, south: [number, number], north: [number, number]][]).map(([path, terrain, south, north]) => {
+    const open = ([['norway', norway, [58.5, 7.5], [70, 25]], ['sweden', sweden, [55.6, 13.2], [68, 21]]] as [path: string, terrain: { unit: number }, south: [number, number], north: [number, number]][]).map(([path, terrain, south, north]) => {
       const own = readTerrain(terrain as unknown as TerrainData, { rise: 0.5, size: UNIT / terrain.unit }), spot = (lat: number, lon: number) => { const v = own.locate(lat, lon); return new T.Vector2(v.x, v.z) }
       const a = new T.Vector2(...at(...south)), b = new T.Vector2(...at(...north)), c = spot(...south), turn = b.clone().sub(a).angle() - spot(...north).sub(c).angle()
       const shift = a.clone().sub(c.clone().rotateAround(new T.Vector2(), turn)), g = kit.live(root, shift.x, 0, shift.y)
       g.rotation.y = -turn
       g.userData.door = path
       own.build(kit, g, (m, z, wobble) => {
-        const snow = 1180 + z * 57 + wobble * 260 // lower and lower towards the north
+        const snow = (path === 'sweden' ? 1420 : 1180) + z * 57 + wobble * 260 // lower and lower towards the north
         if (m > snow) return '#f4f8fa'
         if (m > snow - 380) return wobble > 0.5 ? '#a7a795' : '#98a08a'
-        return m > 420 ? '#86a56b' : wobble > 0.5 ? '#7fb35f' : '#76aa59'
+        return path === 'sweden' ? (m > 420 ? '#7d9f5f' : wobble > 0.5 ? '#86ad57' : '#7da552') : m > 420 ? '#86a56b' : wobble > 0.5 ? '#7fb35f' : '#76aa59'
       })
       return { height: (x: number, z: number) => { const v = new T.Vector2(x, z).sub(shift).rotateAround(new T.Vector2(), -turn); return own.height(v.x, v.y) } }
     })
     // The coarse ground of two open countries does not quite meet: a strip under the border closes the gap.
-    for (const seam of (data.seams as number[][])) kit.path(root, '#7ea75a', Array.from({ length: seam.length / 2 }, (_, i): P2 => [seam[i * 2] * UNIT, seam[i * 2 + 1] * UNIT]), 0.3, { y: PLAIN + 0.004 })
+    for (const seam of data.seams) kit.path(root, '#7ea75a', Array.from({ length: seam.length / 2 }, (_, i): P2 => [seam[i * 2] * UNIT, seam[i * 2 + 1] * UNIT]), 0.3, { y: PLAIN + 0.004 })
     const height = (x: number, z: number) => Math.max(...open.map((o) => o.height(x, z)), land(x, z) ? PLAIN : -0.1)
     locate((lat, lon) => { const [x, z] = at(lat, lon); return new T.Vector3(x, Math.max(0, height(x, z)), z) })
     // The smallest names lie outside their country, so a name goes before the land under it.

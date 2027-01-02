@@ -60,6 +60,8 @@ export interface StageEvents {
   arms(path: string): string | undefined
   /** The flag of the country a place is in. */
   flag(path: string): string | undefined
+  /** For a place next door that lies in another country: what that country is called, and its flag. */
+  abroad(path: string): { name: string; flag?: string } | undefined
   /** A sign with a shape of its own, as SVG. The continents have one. */
   sign(id: string): string | undefined
 }
@@ -265,7 +267,9 @@ export class Stage {
       const el = document.createElement('button')
       el.className = 'way'
       el.textContent = ownName(n.info).text
-      el.setAttribute('aria-label', `Go to ${n.info.name}`)
+      const abroad = this.on.abroad(n.path)
+      el.setAttribute('aria-label', `Go to ${n.info.name}${abroad && abroad.name !== n.info.name ? `, ${abroad.name}` : ''}`)
+      if (abroad?.flag) el.prepend(Object.assign(new Image(), { src: abroad.flag, alt: '', onload: () => { for (const tag of this.tags) if (tag.el === el) tag.w = 0 } }))
       el.onclick = () => this.on.door(n.path)
       this.labels.append(el)
       this.tags.push({ el, at: n.spots[0], spots: n.spots, next: n.path, w: 0, side: 0 })

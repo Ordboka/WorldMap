@@ -27,10 +27,14 @@ test('starts where we are', () => {
   expect(from('norway/vestland/voss', 'bergen')).toEqual(['Voss to Bergen', 'Voss to Oslo'])
   expect(from('norway/nordland/bodo', 'nordland')).toEqual(['Bodø to Trondheim'])
   expect(from('norway/oslo/bjorvika', 'bergen')).toEqual(['Oslo to Bergen'])
+  expect(from('sweden', 'coast')).toEqual([])
   expect(from('norway/oslo/sagene', 'tram-oslo')).toEqual(['Torshov to Majorstuen'])
   expect(from('norway/oslo/sentrum', 'tram-oslo')).toEqual(['Kontraskjæret to Sagene', 'Kontraskjæret to Majorstuen'])
+  expect(from('norway/oslo', 'stockholm')).toEqual(['Oslo to Stockholm'])
+  expect(from('sweden/skane', 'gothenburg')).toEqual(['Malmö to Oslo'])
+  expect(from('sweden/norrbotten/abisko', 'night')).toEqual(['Abisko to Narvik', 'Abisko to Stockholm'])
 })
-test.each([['tram', 2], ['metro', 0]] as const)('a %s belongs to its country and stays in its town, but may go from one map of it to the next', (kind, most) => {
+test.each([['tram', 2], ['metro', 1]] as const)('a %s belongs to its country and stays in its town, but may go from one map of it to the next', (kind, most) => {
   const lines = all().filter(({ voyage }) => voyage.kind === kind)
   expect(lines.length).toBeGreaterThan(most)
   for (const { at, voyage } of lines) { expect(region({ at, voyage }).info.kind, voyage.id).toBe('country'); voyage.stops.slice(1).forEach((_, i) => { for (const [map] of over(voyage, i, at.path)) expect(map.startsWith(at.path), map).toBe(true) }) }
@@ -38,17 +42,20 @@ test.each([['tram', 2], ['metro', 0]] as const)('a %s belongs to its country and
 test('a train that does not call here takes you to the nearest stop', () => {
   const from = (path: string, ...ids: string[]) => departures(places.get(path)!, ids).map(({ voyage, stop }) => `${voyage.stops[stop].port} to ${voyage.to}`)
   expect(from('norway/oslo/gronland', 'dovre', 'roros')[0]).toBe('Oslo to Trondheim')
+  expect(from('sweden/skane/lund', 'gothenburg', 'malmo')).toEqual(['Malmö to Oslo', 'Malmö to Stockholm', 'Malmö to Karlskrona'])
   // A stop in the place itself comes first, and then all that leaves from there.
   expect(from('norway/buskerud/drammen', 'dovre', 'sorland')[0]).toBe('Drammen to Stavanger')
+  expect(from('sweden/vasternorrland/sundsvall', 'malmo', 'night')).toEqual(['Sundsvall to Narvik', 'Sundsvall to Stockholm'])
 })
-test('only the trains on the rails of a journey take you on it', async () => {
+test('only the trains that really run a journey take you on it', async () => {
   const trains = async (path: string) => { const p = places.get(path)!, set = new Set<string>(); new World(p.info, await p.scene!(), [], sound).root.traverse((o) => { if (o.name.startsWith('vehicle') && o.userData.train) set.add(`${o.name.slice(8)}: ${o.userData.voyage ?? 'none'}`) }); return [...set].sort() }
   expect(await trains('norway/telemark')).toEqual(['sorlandet: sorland', 'vy: none'])
   expect(await trains('norway/vestfold')).toEqual(['vy: none'])
-  expect(await trains('norway/ostfold')).toEqual(['vy: none'])
+  expect(await trains('norway/ostfold')).toEqual(['vy: gothenburg'])
+  expect(await trains('sweden/vasternorrland')).toEqual(['night: night', 'norrtag: none', 'sj3000: none'])
 }, 30_000)
 /** Whose trains they are. `npm run operators` asks the real timetables whether `by` in voyages.ts is right, and this makes sure that the train on the map belongs to that company. */
-const FLEET: Record<string, string[]> = { Vy: ['vy', 'bergen'], SJ: ['sj', 'sj3000', 'night'], 'SJ Nord': ['dovre', 'nordland', 'roros', 'rauma'], 'Go-Ahead': ['sorlandet'], Snälltåget: ['snall'], Hurtigruten: ['hurtigruten'], 'Fjord Line': ['fjordline'], 'Destination Gotland': ['gotland'] }
+const FLEET: Record<string, string[]> = { Vy: ['vy', 'bergen'], SJ: ['sj', 'sj3000', 'night', 'ic'], Inlandsbanan: ['inland'], 'SJ Nord': ['dovre', 'nordland', 'roros', 'rauma'], 'Go-Ahead': ['sorlandet'], Snälltåget: ['snall'], Hurtigruten: ['hurtigruten'], 'Fjord Line': ['fjordline'], 'Destination Gotland': ['gotland'], 'Rederi AB Göta Kanal': ['juno'], Öresundståg: ['oresund'], 'Gripsholms-Mariefreds Ångfartygs AB': ['mariefred'] }
 /** A train of another company that goes on from a change on the way. */
 const ALSO: Record<string, string[]> = { jamtland: ['norrtag'] }
 test('every train and ship on a journey belongs to the company that runs it', async () => {
@@ -63,12 +70,12 @@ test('every train and ship on a journey belongs to the company that runs it', as
 })
 test('a station offers everything that leaves from there', () => {
   const from = (path: string, id: string) => platform(passages(places.get(path)!, id)).map(({ voyage }) => voyage.to)
-  expect(from('norway/oslo', 'dovre')).toEqual(['Trondheim', 'Bergen', 'Trondheim', 'Stavanger'])
+  expect(from('norway/oslo', 'dovre')).toEqual(['Trondheim', 'Bergen', 'Trondheim', 'Stavanger', 'Malmö', 'Stockholm'])
   expect(from('norway/vestland/bergen', 'coast')).toEqual(['Kirkenes', 'Stavanger'])
   // Two towns may have a stop of the same name.
-  const line = (id: string) => all().find(({ voyage }) => voyage.id === id)!.voyage, stop = line('tram-oslo').stops[2]
-  expect(meets(line('tram-oslo'), stop)).toBe(2)
-  expect(meets({ ...line('tram-bergen'), stops: [{ ...stop, at: [60.39, 5.32] }] }, stop)).toBe(-1)
+  const line = (id: string) => all().find(({ voyage }) => voyage.id === id)!.voyage, hall = line('metro-stockholm').stops[2]
+  expect(meets(line('metro-stockholm'), hall)).toBe(2)
+  expect(meets({ ...line('tram-stockholm'), stops: [{ ...hall, at: [58.5925, 16.1861] }] }, hall)).toBe(-1)
 })
 
 // Whoever gets off goes on by tapping the ship or train again, so every stop has it, or its station.

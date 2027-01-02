@@ -8,9 +8,9 @@ const store = () => { let kept: Found = new Map(); return { load: async () => ke
 const pick = (id: string) => journeys().find(({ voyage }) => voyage.id === id)!.voyage
 
 describe('tickets', () => {
-  test('they are kept by country, those inside a town too', () => {
+  test('they are kept by country, or by continent when they cross a border', () => {
     const where = Object.fromEntries(journeys().map((j) => [j.voyage.id, region(j).path]))
-    expect(where).toMatchObject({ coast: 'norway', bergen: 'norway', 'tram-oslo': 'norway' })
+    expect(where).toMatchObject({ coast: 'norway', gotland: 'sweden', night: 'europe' })
   })
   test('every leg has a name of its own that a cookie can hold, and it is the same both ways', () => {
     for (const { voyage } of journeys()) {
@@ -32,16 +32,17 @@ describe('tickets', () => {
     expect(punch(progress, out, 1)).toBe(false)
   })
   test('a ticket stays when the journey gets another stop', () => {
-    const progress = new Progress(store()), roros = pick('roros')
-    roros.stops.slice(1).forEach((_, i) => punch(progress, roros, i + 1))
-    const longer = { ...roros, stops: [...roros.stops.slice(0, 1), { ...roros.stops[1], port: 'Lillestrøm' }, ...roros.stops.slice(1)] }
+    const progress = new Progress(store()), night = pick('night')
+    night.stops.slice(1).forEach((_, i) => punch(progress, night, i + 1))
+    const longer = { ...night, stops: [...night.stops.slice(0, 1), { ...night.stops[1], port: 'Boden' }, ...night.stops.slice(1)] }
     expect(travelled(progress, longer).every(Boolean)).toBe(true)
   })
-  test('they survive the cookies, and all of them fit in one', () => {
+  test('they survive the cookies, and all of them fit in two', () => {
     const progress = new Progress(store())
     for (const { voyage } of journeys()) voyage.stops.slice(1).forEach((_, i) => punch(progress, voyage, i + 1))
     const jar = encode(progress.all())
-    expect([...jar.keys()]).toEqual([`wb_${JOURNEYS.slice(0, -1)}`])
+    const name = `wb_${JOURNEYS.slice(0, -1)}`
+    expect([...jar.keys()]).toEqual([name, `${name}.2`])
     expect(decode([...jar].map(([k, v]) => `${k}=${v}`).join('; '))).toEqual(progress.all())
   })
 })

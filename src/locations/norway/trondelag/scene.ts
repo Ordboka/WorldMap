@@ -406,7 +406,7 @@ export default defineScene(place, {
     // The coastal ship calls at Trondheim, a long way in, and at Rørvik.
     const seaway = fairway(seaways.coast, { height, size: 2 })
     waters('coast', { lane: seaway, size: 2, far: 1.4 })
-    waters('nordland', { lane: onRails([[ways.nord]], [[5.9, 0.1, 'Steinkjer'], [13.6, -1.2, 'Grong']]), size: 1.6, far: 1.4 }); waters('dovre', { lane: onRails([[ways.dovre, [-21.7, 8.7], [-6.9, 1.32]]]), size: 1.6, far: 1.4 }); waters('roros', { lane: onRails([[ways.roros, [-10.5, 15.7], [-9.6, 2.82]], [ways.dovre, [-9.3, 2.5], [-6.9, 1.32]]], [[-10.82, 13.98, 'Røros']]), size: 1.6, far: 1.4 })
+    waters('nordland', { lane: onRails([[ways.nord]], [[5.9, 0.1, 'Steinkjer'], [13.6, -1.2, 'Grong']]), size: 1.6, far: 1.4 }); waters('dovre', { lane: onRails([[ways.dovre, [-21.7, 8.7], [-6.9, 1.32]]]), size: 1.6, far: 1.4 }); waters('roros', { lane: onRails([[ways.roros, [-10.5, 15.7], [-9.6, 2.82]], [ways.dovre, [-9.3, 2.5], [-6.9, 1.32]]], [[-10.82, 13.98, 'Røros']]), size: 1.6, far: 1.4 }); waters('jamtland', { lane: onRails([[ways.nord, undefined, [-3.3, 3.65]], [ways.meraker]]), size: 1.6, far: 1.4 })
     const liner = kit.live(root), sisters = ships.relay(kit, liner, (p) => vehicles.coastal(kit, p, 1.28), (p) => ships.liner(kit, p, 'havila', 1.28)) // the two companies share one timetable, and sail on different days
     const sails = round(liner, seaway, { size: 0.85 })
     // The widest open water in the inner fjord, for a rowing boat to go round in.

@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { TAU, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
+import * as vehicles from '@/locations/norway/vehicles'
 import { gap } from './lots'
 import type place from './location'
 import type { World3D } from '@/engine/world'
@@ -57,7 +58,7 @@ export function townShows({ kit, root, sound, sparks, secret, act, every }: Worl
   kit.box(plaza, '#b5ad9d', 0.72, 0.5, 0.4, 0, 0.04, 0); kit.box(plaza, '#c4bcab', 0.8, 0.07, 0.48, 0, 0.52, 0)
   for (const s of [-1, 1]) for (const x of [-0.2, 0.2]) kit.tube(plaza, '#d8f1f6', [[x, 0.38, s * 0.2], [x, 0.41, s * 0.3], [x, 0.18, s * 0.4]], 0.016)
   // `beast` is the animal and `twenty` the bus he turns into; they share one place in the world, `bull`.
-  const hide = new T.MeshStandardMaterial({ color: bronze, roughness: 0.75 }), green = new T.Color(bronze), busRed = new T.Color('#d8323f')
+  const hide = new T.MeshStandardMaterial({ color: bronze, roughness: 0.75 }), green = new T.Color(bronze), busRed = new T.Color('#dd2a33')
   const bull = kit.live(plaza), beast = kit.live(bull), skull = kit.live(beast, 0.3, 0.44, 0), whisk = kit.live(beast, -0.33, 0.42, 0)
   kit.ball(beast, hide, 0.33, 0, 0.35, 0, 0.17, 0.15); kit.ball(beast, hide, 0.19, 0.17, 0.42, 0, 0.19, 0.155); kit.ball(beast, hide, 0.15, -0.22, 0.36, 0, 0.15, 0.135)
   kit.ball(skull, hide, 0.12, 0.08, 0, 0, 0.1, 0.09); kit.ball(skull, dark, 0.07, 0.19, -0.05, 0, 0.055, 0.06)
@@ -65,10 +66,8 @@ export function townShows({ kit, root, sound, sparks, secret, act, every }: Worl
   for (const s of [-1, 1]) { horn(skull, s); kit.ball(skull, '#1f2620', 0.014, 0.15, 0.03, s * 0.065); kit.ball(skull, hide, 0.045, 0.02, 0.03, s * 0.12, 0.02, 0.05) }
   kit.rod(whisk, hide, [0, 0, 0], [-0.07, -0.24, 0], 0.014); kit.ball(whisk, dark, 0.03, -0.07, -0.26, 0, 0.05)
   const hooves = [[0.2, -1], [0.2, 1], [-0.22, -1], [-0.22, 1]].map(([x, s]) => { const g = kit.live(beast, x, 0.27, s * 0.08); kit.rod(g, hide, [0, 0, 0], [0, -0.25, 0], 0.036); kit.box(g, dark, 0.085, 0.045, 0.07, 0.005, -0.27, 0); return g })
-  const twenty = kit.live(bull); twenty.visible = false
-  kit.box(twenty, '#d8323f', 0.98, 0.36, 0.28, 0, 0.06, 0); kit.box(twenty, kit.window, 0.8, 0.14, 0.29, -0.05, 0.22, 0); kit.box(twenty, kit.window, 0.02, 0.17, 0.24, 0.485, 0.17, 0); kit.box(twenty, '#f4f1ea', 0.98, 0.035, 0.29, 0, 0.42, 0); kit.box(twenty, '#33394a', 0.98, 0.03, 0.29, 0, 0.05, 0)
-  for (const s of [-1, 1]) { horn(twenty, s, 0.32, 0.36); kit.box(twenty, kit.glow('#fff2b8', '#fff7dd'), 0.02, 0.04, 0.05, 0.49, 0.1, s * 0.1); for (const x of [-0.29, 0.29]) kit.disk(twenty, '#22202b', 0.07, 0.04, x, 0.07, s * 0.13 - 0.02, 0.07, 12).rotation.x = Math.PI / 2; const n = kit.sign(twenty, '20', 0.15, -0.05, 0.14, s * 0.147, { bg: '#d8323f', ink: '#ffffff', font: '700 104px Arial, sans-serif' }); n.rotation.y = s < 0 ? Math.PI : 0 }
-  kit.sign(twenty, '20', 0.13, 0.5, 0.39, 0, { bg: '#1f2230', ink: '#ffc94a', font: '700 104px Arial, sans-serif' }).rotation.y = Math.PI / 2
+  const twenty = vehicles.bus(kit, kit.live(bull), 'oslo', { len: 0.98, h: 0.36, w: 0.28, to: ['20 Skøyen', '20 Galgeberg'] }); twenty.visible = false
+  for (const s of [-1, 1]) horn(twenty, s, 0.32, 0.38)
   const fans = [[-0.57, 0.54, 2.4], [0.58, 0.53, -2.4]].map(([x, z, turn], i) => kit.person(plaza, x, 0.05, z, { coat: ['#e9b23b', '#c8553d'][i], hair: hairs[i], size: 0.85, turn }))
   // The way he goes: from the south of the square one and a half times around it, then the route of the real 20: over
   // Vogts gate, Bentsebrugata, the bridge and Arendalsgata to Sagene church. Home over Vøyenbrua, into the square again.
@@ -106,7 +105,7 @@ export function townShows({ kit, root, sound, sparks, secret, act, every }: Worl
       bull.rotation.y = (Math.atan2(-ahead.z, ahead.x) - turn) * (off > 0 ? 1 : 0) * (t < 2.3 ? down : t > 15.35 ? 1 - up : 1); bull.rotation.z = 0.13 * run * Math.sin(stride) + 0.35 * (hop(t, 1.8, 2.05) - hop(t, 2.05, 2.3)) + 0.3 * (hop(t, 15.35, 15.65) - hop(t, 15.65, 15.95))
       // He grows longer and redder while he runs, until the bus takes over. The horns stay.
       hide.color.lerpColors(green, busRed, coat); beast.visible = be < 0.6; beast.scale.set(1 + 0.35 * coat, 1, 1).multiplyScalar(Math.max(0.01, 1 - be * 0.7))
-      twenty.visible = be > 0.02; twenty.scale.setScalar(Math.max(0.01, pop(be))); twenty.rotation.x = 0.03 * Math.sin(t * 17) * moving; twenty.position.y = 0.012 * Math.abs(Math.sin(t * 21)) * be
+      twenty.visible = be > 0.02; vehicles.says(twenty, t < 8.9 ? 0 : 1); twenty.scale.setScalar(Math.max(0.01, pop(be))); twenty.rotation.x = 0.03 * Math.sin(t * 17) * moving; twenty.position.y = 0.012 * Math.abs(Math.sin(t * 21)) * be
       skull.rotation.z = -0.35 * hold(t, 0.9, 1.1, 1.7, 1.9) - 0.3 * run; skull.rotation.y = 0.35 * Math.sin(t * 11) * hold(t, 0.2, 0.4, 0.8, 1)
       hooves.forEach((h, i) => (h.rotation.z = 0.95 * run * Math.sin(stride + (i > 1 ? 2.2 : 0) + (i % 2) * 0.5))); hooves[1].rotation.z -= 0.9 * Math.max(0, Math.sin((t - 0.95) * (TAU / 0.3))) * hold(t, 0.95, 1, 1.7, 1.8)
       whisk.rotation.x = 0.9 * Math.sin(t * 9) * hold(t, 0.1, 0.4, 16, 16.8); whisk.rotation.z = -1.1 * run

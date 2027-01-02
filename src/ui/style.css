@@ -51,6 +51,8 @@ canvas[data-held='turn'] { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://
   font: 600 14.5px/1 var(--sign); word-spacing: 0; color: #1d1d1b; background: #ffcb2e; border: 1.5px solid #1d1d1b; border-radius: 5px; box-shadow: 0 0 0 1.5px #ffcb2e, 0 2px 7px #1b2a4460;
 }
 .way::before { content: ''; position: absolute; inset: -5px; }
+/* The flag says that this one is in another country. */
+.way img { height: 14px; margin: 0 7px 0 -2px; box-shadow: 0 0 0 1px #1b2a4466; }
 .way[data-side='-1'] { visibility: hidden; }
 .way:is(:hover, :focus-visible, .lit) { visibility: visible; z-index: 300000 !important; background: #ffdf70; }
 
@@ -502,12 +504,12 @@ div.frame { position: relative; overflow: hidden; background: color-mix(in srgb,
 .marks > div { display: flex; align-items: flex-end; gap: 7px; min-width: 0; padding: 0 16px; }
 .marks .after { justify-content: flex-end; padding-right: 48px; }
 /* All the same size, with the name and the pattern running along them. */
-.ribbon { --wide: 38px; position: relative; flex: none; width: var(--wide); height: 94px; overflow: hidden; border-radius: 5px 5px 0 0; box-shadow: 0 0 4px #0006; transition: height .2s; }
+.ribbon { --wide: min(38px, var(--closed, 38px)); position: relative; flex: none; width: var(--wide); height: 94px; overflow: hidden; border-radius: 5px 5px 0 0; box-shadow: 0 0 4px #0006; transition: height .2s; }
 .ribbon::before { content: ''; position: absolute; left: 0; top: 104px; width: 104px; height: var(--wide); background: var(--band) 0 0 / auto 100%; transform: rotate(-90deg); transform-origin: 0 0; }
 .ribbon.list::before { background: #a8322a; }
 .ribbon::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px #0003, inset 0 -9px 7px -5px #0008; pointer-events: none; }
 .ribbon .to { position: absolute; inset: 0; width: 100%; padding: 6px 0 0; display: grid; justify-items: center; align-items: start; border-radius: inherit; }
-.ribbon span { width: 28px; max-height: 76px; padding: 6px 0; display: grid; place-content: center; text-align: center; white-space: nowrap; writing-mode: vertical-rl; transform: rotate(180deg); overflow: hidden; border-radius: 3px; font: 600 12px/13px var(--text); word-spacing: 0; color: var(--pen); background: #fffdf6; box-shadow: 0 -1px 3px #0005; }
+.ribbon span { width: min(28px, var(--wide) - 2px); max-height: 76px; padding: 6px 0; display: grid; place-content: center; text-align: center; white-space: nowrap; writing-mode: vertical-rl; transform: rotate(180deg); overflow: hidden; border-radius: 3px; font: 600 12px/13px var(--text); word-spacing: 0; color: var(--pen); background: #fffdf6; box-shadow: 0 -1px 3px #0005; }
 .ribbon i { font-style: normal; }
 .ribbon[data-long] i { font-size: 10px; }
 .ribbon.list span { font-size: 14px; color: #fff; background: none; box-shadow: none; }
@@ -524,6 +526,7 @@ div.frame { position: relative; overflow: hidden; background: color-mix(in srgb,
 .marks { transition: opacity .3s; }
 /* A closed book is half as wide. */
 .marks[data-shut='front'], .marks[data-shut='back'] { left: 25%; right: 25%; bottom: calc(100% + 8px); }
+.marks:is([data-shut='front'], [data-shut='back']) { --closed: calc((50vw - 104px) / var(--ribbons, 1) - 7px); }
 .marks[data-shut='front'] { grid-template-columns: 0 1fr; }
 .marks[data-shut='back'] { grid-template-columns: 1fr 0; & .before { padding-right: 48px; } & .after { padding: 0; } }
 .logbook:has(.swinging, .swinging-back) .marks { opacity: 0; pointer-events: none; }
@@ -591,7 +594,7 @@ div.frame { position: relative; overflow: hidden; background: color-mix(in srgb,
   .ribbon:is(:hover, [data-here]) { height: 90px; }
   .ribbon.leaving { height: 0; }
   .ribbon .to { padding-top: 4px; }
-  .ribbon span { width: calc(var(--wide) - 6px); max-height: 72px; padding: 4px 0; font-size: 11.5px; line-height: 12px; }
+  .ribbon span { width: calc(var(--wide) - 4px); max-height: 72px; padding: 4px 0; font-size: 11.5px; line-height: 12px; }
   .close { right: -8px; }
 }
 
@@ -634,18 +637,48 @@ div.frame { position: relative; overflow: hidden; background: color-mix(in srgb,
 }
 @media (prefers-reduced-motion: reduce) { *, ::backdrop { animation: none !important; transition: none !important; } }
 
+/* ---- Sweden: the blue sign with the name of a place (F10), and to the next place black on white, as in a town. Names in capitals, in Tratex, which has one cut for white letters and one for black. */
+:is(body[data-land='sweden'], .tag[data-country='sweden']) { --road: #005596; }
+.tag[data-country='sweden'] b { padding: 0 8px; font: 12px/1 TratexNeg, var(--sign); text-transform: uppercase; border-radius: 3px; }
+.tag[data-country='sweden']:is(:hover, :focus-visible) b { background: #0a6dba; }
+body[data-land='sweden'] {
+  --sight: #005596; --seen: #7d9fbd;
+  & .plate { border-radius: 5px; }
+  /* The sign for a sight (H22): black on a white square. */
+  & .pin::before { background: var(--loop) center / 17px no-repeat #fff; mask: none; }
+  & .card h1 { /* As big as the longest word allows. */ font: min(25px, 216px / var(--letters, 8))/1.15 TratexNeg, var(--sign); text-transform: uppercase; }
+  & .pin::after { font: 13px/1 TratexVit, var(--sign); border-radius: 3px; }
+  & .way { font: 11.5px/1 TratexPos, var(--sign); text-transform: uppercase; background: #fff; border-radius: 3px; box-shadow: 0 0 0 1.5px #fff, 0 2px 7px #1b2a4460; }
+  & .way:is(:hover, :focus-visible, .lit) { background: #ffeebb; }
+}
+
+@media (max-width: 700px) {
+  .tag[data-country='sweden'] b { font-size: 11px; padding: 0 7px; }
+  body[data-land='sweden'] { & .way { font-size: 10.5px; } }
+}
+
+/* ---- Countries in the European Union: the sign at the border, with the name among twelve stars, and what there is to say next to it. */
+.plate:has(> .border) { display: grid; grid-template-columns: auto 1fr; gap: 0 12px; align-items: center; & .trail { grid-column: 1 / -1; } & p { margin: 0; font-size: 14px; line-height: 1.3; } }
+body[data-signs='road'] .card h1.border {
+  flex-direction: column; justify-content: center; width: 134px; height: 134px; gap: 0; text-align: center; white-space: pre; overflow-wrap: normal; font-size: 13px; line-height: 1.15;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%23ffd400' d='M50.0 3.0L51.4 7.1L55.7 7.1L52.2 9.7L53.5 13.9L50.0 11.3L46.5 13.9L47.8 9.7L44.3 7.1L48.6 7.1zM70.5 8.5L71.9 12.6L76.2 12.6L72.7 15.2L74.0 19.3L70.5 16.8L67.0 19.3L68.3 15.2L64.8 12.6L69.1 12.6zM85.5 23.5L86.9 27.6L91.2 27.6L87.7 30.2L89.0 34.4L85.5 31.8L82.0 34.4L83.3 30.2L79.8 27.6L84.2 27.6zM91.0 44.0L92.4 48.1L96.7 48.1L93.2 50.7L94.5 54.9L91.0 52.3L87.5 54.9L88.8 50.7L85.3 48.1L89.6 48.1zM85.5 64.5L86.9 68.6L91.2 68.6L87.7 71.2L89.0 75.4L85.5 72.8L82.0 75.4L83.3 71.2L79.8 68.6L84.2 68.6zM70.5 79.5L71.9 83.6L76.2 83.7L72.7 86.2L74.0 90.4L70.5 87.8L67.0 90.4L68.3 86.2L64.8 83.7L69.1 83.6zM50.0 85.0L51.4 89.1L55.7 89.1L52.2 91.7L53.5 95.9L50.0 93.3L46.5 95.9L47.8 91.7L44.3 89.1L48.6 89.1zM29.5 79.5L30.9 83.6L35.2 83.7L31.7 86.2L33.0 90.4L29.5 87.8L26.0 90.4L27.3 86.2L23.8 83.7L28.1 83.6zM14.5 64.5L15.8 68.6L20.2 68.6L16.7 71.2L18.0 75.4L14.5 72.8L11.0 75.4L12.3 71.2L8.8 68.6L13.1 68.6zM9.0 44.0L10.4 48.1L14.7 48.1L11.2 50.7L12.5 54.9L9.0 52.3L5.5 54.9L6.8 50.7L3.3 48.1L7.6 48.1zM14.5 23.5L15.8 27.6L20.2 27.6L16.7 30.2L18.0 34.4L14.5 31.8L11.0 34.4L12.3 30.2L8.8 27.6L13.1 27.6zM29.5 8.5L30.9 12.6L35.2 12.6L31.7 15.2L33.0 19.3L29.5 16.8L26.0 19.3L27.3 15.2L23.8 12.6L28.1 12.6z'/%3E%3C/svg%3E") center / 100% no-repeat;
+}
+/* Without a mouse the English name is written below it. */
+@media (hover: none) { body[data-signs='road'] .card h1.border::after { content: '(' attr(data-read) ')'; font: 500 10px/1.3 Barlow, sans-serif; text-transform: none; letter-spacing: 0; opacity: .85; } }
+
 /* ---- Outside the countries: no road signs. The panel takes after the design of the world or the continent (design.ts), and the signs take its colours. */
 body:not([data-signs='road']) {
   --road: #1c5c60; --sign: 'Alegreya Sans', 'Segoe UI', system-ui, sans-serif; --label: #f8eed6; --rim: #c9993a;
   &[data-signs='europe'] { --road: #1f3f77; --label: #fbfaf5; --rim: #d3a13a; }
-  & .tag:not([data-country='norway'], .own) b { height: 28px; font-weight: 700; font-size: 17px; color: var(--road); background: var(--label); border: 1.5px solid var(--road); border-radius: 4px; }
-  & .tag:not([data-country='norway'], .own):is(:hover, :focus-visible) b { background: #ffeebb; }
+  & .tag:not([data-country='norway'], [data-country='sweden'], .own) b { height: 28px; font-weight: 700; font-size: 17px; color: var(--road); background: var(--label); border: 1.5px solid var(--road); border-radius: 4px; }
+  & .tag:not([data-country='norway'], [data-country='sweden'], .own):is(:hover, :focus-visible) b { background: #ffeebb; }
   & .tag img { height: 17px; margin-left: -3px; box-shadow: 0 0 0 1px #0002; }
   & .way { height: 27px; font-weight: 700; font-size: 15.5px; color: var(--road); background: var(--label); border: 2px solid var(--rim); border-radius: 4px; box-shadow: inset 0 0 0 1px var(--road), 0 2px 7px #1b2a4460; }
   & .way:is(:hover, :focus-visible, .lit) { background: #ffeebb; }
   /* A country keeps the signs of its own roads, also when seen from here. */
   & .tag[data-country='norway'] { --road: #0a47a9; }
-  & .tag[data-country='norway'] { --sign: Barlow, 'DIN Alternate', 'Segoe UI', sans-serif; }
+  & .tag[data-country='sweden'] { --road: #005596; }
+  & .tag:is([data-country='norway'], [data-country='sweden']) { --sign: Barlow, 'DIN Alternate', 'Segoe UI', sans-serif; }
   & .card, & .tag b, & .way { word-spacing: .1em; }
   & .plate { color: var(--ink); background: var(--paper); border: 0; border-radius: 4px; box-shadow: 0 3px 10px #1b2a4455; }
   & :is(small, .dots span, .book span, summary) { font-variant-numeric: lining-nums tabular-nums; }
@@ -659,6 +692,7 @@ body:not([data-signs='road']) {
 body[data-signs='europe'] {
   & .tag:not(.own) b { height: 20px; gap: 4px; padding: 0 6px; font-size: 12.5px; border-width: 1px; }
   & .tag:not(.own)[data-side='-1'] b { bottom: 0; }
+  & .tag[data-country='sweden'] b { font-size: 10.5px; }
   & .tag:not(.own) img { height: 12px; margin-left: -2px; }
   & .way { height: 22px; font-size: 13px; padding: 0 7px; }
 }
@@ -671,7 +705,7 @@ body .tag.own b, body .tag.own:is(:hover, :focus-visible) b { height: auto; padd
 .still svg { display: block; scale: .82; filter: saturate(.3) contrast(.85) brightness(1.08) drop-shadow(0 2px 2px #1b2a4450); }
 body.watching .still, body.partying .still { visibility: hidden; }
 @media (max-width: 700px) {
-  body:not([data-signs='road']) { & .card h1 { font-size: 28px; } & .plate:first-child { padding-top: 22px; } & .tag:not([data-country='norway'], .own) b { font-size: 15.5px; } }
+  body:not([data-signs='road']) { & .card h1 { font-size: 28px; } & .plate:first-child { padding-top: 22px; } & .tag:not([data-country='norway'], [data-country='sweden'], .own) b { font-size: 15.5px; } }
   body:not([data-signs='road']) .plate:first-child::before { height: 14px; }
   .still svg { scale: .55; }
   .tag.own svg { width: 100px; height: auto; }

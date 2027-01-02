@@ -44,6 +44,8 @@ const spreads: Spread[] = [{}, {}, {}, ...family(world).flatMap((place) => [
 ]), ...Array.from({ length: Math.ceil(fares.length / 2) }, () => ({})), {}, {}, {}, {}]
 // The index comes after everything with a page number, because nobody knows how many pages it takes.
 const BACK = spreads.length - 1, END = BACK - 1, INDEX = END - 1, ABOUT = INDEX - 1, TICKETS = ABOUT - Math.ceil(fares.length / 2)
+/** The bookmarks that are always there. */
+const FIXED = new Map([[CONTENTS, 'Contents'], [TICKETS, 'Tickets'], [INDEX, 'Index']])
 /** More pages than the index will ever have. */
 const LAST = 1e6
 const shut = (at: number): Shut => (at === FRONT ? 'front' : at === BACK ? 'back' : '')
@@ -334,9 +336,10 @@ export class Logbook {
   private settled() {
     const kept = [...bookmarks.all()].map((key) => ({ key, at: find(key) })).filter(({ at }) => at >= 0)
     const ribbon = ({ key, at }: { key?: string; at: number }) => {
-      const s = spreads[at], name = key ? this.name(s) : at === INDEX ? 'Index' : 'Contents'
-      const lines = twoLines(s.place && !s.id ? ownName(s.place.info).text : name), el = h('div.ribbon', { 'data-here': this.at === at, 'data-long': lines.some((l) => l.length > 12) },
-        h('button.to', { title: name, 'aria-label': name, 'aria-current': this.at === at ? 'page' : undefined, onclick: () => { if (!key) this.chosen = spreads[this.at].place ?? this.chosen; this.show(at, at === INDEX ? this.leafed : 0) } }, h('span', {}, ...lines.map((l) => h('i', {}, l)))),
+      // The tickets take several pages, and the bookmark is for all of them.
+      const s = spreads[at], here = this.at === at || (at === TICKETS && this.at > at && this.at < ABOUT), name = key ? this.name(s) : FIXED.get(at)!
+      const lines = twoLines(s.place && !s.id ? ownName(s.place.info).text : name), el = h('div.ribbon', { 'data-here': here, 'data-long': lines.some((l) => l.length > 12) },
+        h('button.to', { title: name, 'aria-label': name, 'aria-current': here ? 'page' : undefined, onclick: () => { if (!key) this.chosen = spreads[this.at].place ?? this.chosen; this.show(at, at === INDEX ? this.leafed : 0) } }, h('span', {}, ...lines.map((l) => h('i', {}, l)))),
         key && h('button.out', { title: 'Remove bookmark', 'aria-label': `Remove the bookmark for ${name}`, onclick: () => {
           bookmarks.toggle(key)
           this.marked()
@@ -347,7 +350,7 @@ export class Logbook {
       else el.classList.add('list')
       return el
     }
-    const all = [{ at: CONTENTS }, { at: INDEX }, ...kept].sort((a, b) => a.at - b.at)
+    const all = [...[...FIXED.keys()].map((at) => ({ at })), ...kept].sort((a, b) => a.at - b.at)
     this.marks.replaceChildren(
       h('div.before', {}, ...all.filter(({ at }) => at <= this.at).map(ribbon)), h('div.after', {}, ...all.filter(({ at }) => at > this.at).map(ribbon)),
       h('button.close', { 'aria-label': 'Close the Wanderbook', onclick: () => this.close() }, '×'))
@@ -454,7 +457,8 @@ export class Logbook {
       this.page(0, undefined, 'contents', false, h('h2', { tabindex: '-1' }, 'About this book'),
         h('p', {}, 'Wanderbook is a private hobby project, with no ties to any county or municipality.'),
         h('p', {}, 'Coats of arms only show which place is which.'),
-        h('p', {}, 'The maps are simplified and squeezed: fun to explore, not for navigation.')),
+        h('p', {}, 'The maps are simplified and squeezed: fun to explore, not for navigation.'),
+        h('p', {}, 'The letters on the signs: Tratex by Vägverket in Sweden.')),
       this.page(1, undefined, 'contents', false, h('h2', {}, 'Where the maps come from'),
         h('p', {}, 'Many coastlines, rivers, streets and buildings: ', link('https://www.openstreetmap.org/copyright', '© OpenStreetMap contributors'), ', ODbL.'),
         h('p', {}, 'County borders: ', link('https://www.kartverket.no/', 'Kartverket'), ', ', link('https://creativecommons.org/licenses/by/4.0/', 'CC BY 4.0'), ', through ', link('https://github.com/robhop/fylker-og-kommuner', 'fylker-og-kommuner'), '. Simplified.'),

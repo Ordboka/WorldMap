@@ -64,14 +64,18 @@ Every push to `main` is tested, built and published at [kart.sandraogbenjamin.no
 
 ## Terrain
 
-Norway's map is baked from real data with `npm run terrain` (see `scripts/bake-terrain.mjs`). The counties get their own real ground with `npm run relief` (see `scripts/bake-relief.mjs`), and their borders with `npm run borders`.
+Norway's map is baked from real data with `npm run terrain` (see `scripts/bake-terrain.mjs`). The counties get their own real ground with `npm run relief` (see `scripts/bake-relief.mjs`), and their borders with `npm run borders`. Sweden is made the same way, with its lakes and rivers from `npm run water` (see `scripts/bake-water.mjs`).
 
 The outlines on the globe and on the map of Europe come from `npm run world` (see `scripts/bake-world.mjs`).
 
-- Coastlines, countries, and the lakes and rivers on the map of Norway: [Natural Earth](https://www.naturalearthdata.com/), public domain
+- Coastlines and countries: [Natural Earth](https://www.naturalearthdata.com/), public domain
 - Heights: [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/), by Mapzen/Tilezen. [Data sources and attribution](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)
 - County borders: [Kartverket](https://www.kartverket.no/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), through [fylker-og-kommuner](https://github.com/robhop/fylker-og-kommuner). Simplified.
+- Swedish county borders: [Statistics Sweden (SCB)](https://www.scb.se/vara-tjanster/oppna-data/oppna-geodata/), CC0. Put together from its RegSO areas, and simplified.
+- Lakes and rivers in Sweden, and on the map of Norway: [Natural Earth](https://www.naturalearthdata.com/), public domain
 - The small maps in the stories: shores from [OpenStreetMap](https://www.openstreetmap.org/copyright), © OpenStreetMap contributors, ODbL, through [osmdata.openstreetmap.de](https://osmdata.openstreetmap.de/), and lakes from Natural Earth. Simplified, with `npm run coast` (see `scripts/bake-coast.mjs`).
+- Coats of arms of the Swedish counties: Wikimedia Commons. By [Lokal_Profil](https://commons.wikimedia.org/wiki/User:Lokal_Profil), [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/), except [Gotland](https://commons.wikimedia.org/wiki/File:Gotland_vapen.svg) by Marmelad and Lokal_Profil, [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/), [Skåne](https://commons.wikimedia.org/wiki/File:Sk%C3%A5ne_l%C3%A4nsvapen_–_Riksarkivet_Sverige.svg) by Vladimir A. Sagerlund, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), and [Stockholm](https://commons.wikimedia.org/wiki/File:Stockholm_l%C3%A4n_vapen_b_ram.svg) by Kildor, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Made smaller and given a white edge. The files `arms.webp` in `src/locations/sweden` keep the same licences.
+- Coats of arms of the Swedish municipalities: Wikimedia Commons. By [Lokal_Profil](https://commons.wikimedia.org/wiki/User:Lokal_Profil) (Luleå, Umeå, Skellefteå, Gävle, Falun, Västerås, Sala, Karlstad, Örebro, Kalmar, Norrköping), [Marmelad](https://commons.wikimedia.org/wiki/User:Marmelad) (Kiruna, Åre, Östersund, Uppsala, Karlskrona, Varberg) and [Koyos](https://commons.wikimedia.org/wiki/User:Koyos) (Stockholm, “Stockholm vapen bra.svg”), [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/), and by Vladimir A. Sagerlund (Sundsvall, Mora, Malmö) and Jsdo1980 (Lund), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), and from Riksarkivet by Sprucecopse (Göteborg), [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Each picture is on Commons as “(name) vapen.svg” or “(name) kommunvapen - Riksarkivet Sverige.png”. Made smaller and given a white edge, under the same licences.
 
 Many coastlines, rivers, streets and building positions in the places were traced from [OpenStreetMap](https://www.openstreetmap.org/copyright), © OpenStreetMap contributors, ODbL. They are simplified and squeezed: fun to explore, not for navigation.
 

@@ -1,8 +1,11 @@
 import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
+import { carries } from '@/core/voyage'
 import type { P2, P3 } from '@/engine/kit'
+import { curved, onRails } from '@/engine/lane'
 import * as vehicles from '@/locations/norway/vehicles'
+import { train as swedish } from '@/locations/sweden/vehicles'
 import { G, R, height, inland, lake, mountains, north, oldRoad, piste, rail, shoreRoad, south, street, traffic } from './land'
 import place from './location'
 import { PEAK, SHOULDER, bridge, engine, junkers, oreShip, ribbon, ride, sleeper, stetind, wagon, wolf } from './parts'
@@ -15,7 +18,7 @@ export default defineScene(place, {
   view: { yaw: -113, pitch: 36, distance: 40, target: [-0.4, 0, 0.6], portrait: { yaw: -113, pitch: 46, distance: 56, target: [0.4, 0, 0.6] } },
   outside: {},
   sky: { day: ['#5b9fce', '#e6eef0'], night: ['#0a1230', '#33486e'] },
-  build({ kit, root, sound, sparks, secret, act, every, night }) {
+  build({ kit, root, sound, sparks, secret, act, every, night, waters }) {
     kit.island(root, { r: R, top: kit.water('#1f6488', '#74bfd0'), soil: '#54707f', rock: '#666c76' })
     kit.land.reach = 19.5 // lets the camera get to Polar Park and Hellmobotn, right out at the edge
     mountains(kit, root)
@@ -40,6 +43,7 @@ export default defineScene(place, {
     ribbon(kit, root, '#666b74', west, 0.19)
     ribbon(kit, root, '#666b74', way([[-2.35, 0.24, -0.7], [-1.6, 0.24, -0.55], [-0.35, 0.24, -0.75], [0.15, 0.25, -0.75]]), 0.16)
     ribbon(kit, root, '#8a8078', rail, 0.24, 0.012)
+    waters('night', { lane: onRails([[curved(rail, 0.03), [14.4, -0.3], [-2.15, 1.2]]], [[-0.1, 0.35, 'Narvik']]), size: 1.4, far: 1.4, across: true })
     for (const s of [-0.055, 0.055]) ribbon(kit, root, '#4a4448', rail, 0.022, 0.03, s)
     const loop = way(rail.getSpacedPoints(60).slice(16, 31).map((p, i, all) => { const n = all[Math.min(i + 1, all.length - 1)].clone().sub(all[Math.max(0, i - 1)]).setY(0).normalize(), k = 0.2 * Math.min(1, i / 2, (all.length - 1 - i) / 2); return [p.x - n.z * k, p.y, p.z + n.x * k] as P3 }))
     ribbon(kit, root, '#8a8078', loop, 0.2, 0.008); for (const s of [-0.05, 0.05]) ribbon(kit, root, '#4a4448', loop, 0.02, 0.027, s)
@@ -72,7 +76,7 @@ export default defineScene(place, {
     // The centre: plain blocks from the rebuilding, a dark hotel tower (not in front of the finish of the piste), the town hall and the stone church on its hill.
     for (const [c, w, h, d, x, z, turn] of [['#d9cdb8', 0.5, 0.55, 0.34, 0.72, 1.62, 0.3], ['#c9d3d6', 0.42, 0.62, 0.34, 1.62, 1.6, 0.2], ['#e3c9a4', 0.4, 0.48, 0.34, 0.74, 0.42, 0.2], ['#b9b3aa', 0.34, 0.5, 0.42, 1.5, 1.18, 0.1]] as [string, number, number, number, number, number, number][]) kit.block(root, c, w, h, d, x, z, { y: G, turn, roof: '#6a6d74' })
     kit.block(root, '#3c4654', 0.34, 1.5, 0.34, 0.62, 0.98, { y: G, floors: 8, bays: 3, trim: '#59687a', roof: '#2f3742', lit: 0.75, turn: 0.2 })
-    kit.block(root, '#e6dcc6', 0.62, 0.34, 0.24, 0.6, -0.37, { y: G, turn: 1.05, roof: '#8a4a3c' }) // the station, beside the rails
+    { const g = carries(kit.group(root, 0.6, G, -0.37), 'night'); g.rotation.y = 1.05; kit.block(g, '#e6dcc6', 0.62, 0.34, 0.24, 0, 0, { y: 0, roof: '#8a4a3c' }) } // the station
     {
       const ch = kit.group(root, -0.75, G, -1.6); ch.rotation.y = -0.4
       kit.disk(ch, '#8fae6a', 0.52, 0.08, 0, -0.01, 0, 0.42)
@@ -144,17 +148,19 @@ export default defineScene(place, {
     {
       const line = kit.live(root, 5.2, 0.9, -2.15), LEN = rail.getLength()
       const train = (full: boolean) => { const cars = [engine(kit, line), engine(kit, line), ...Array.from({ length: 9 }, () => wagon(kit, line, full))], at = [0, 0.62, ...Array.from({ length: 9 }, (_, i) => 1.12 + i * 0.34)].map((d) => d / LEN); return { cars, at } }
-      const down = train(true), up = train(false)
+      const down = train(true), up = train(false), sleeping = swedish(kit, root, 'night', 4, { len: 0.52, h: 0.19, w: 0.15 })
+      /** The night train from Stockholm, down to its last station or on its way home. Out of sight if `u` is nowhere. */
+      const night = (u: number, dir: 1 | -1) => sleeping.forEach((c, i) => { const k = u - (dir * i * 0.56) / LEN; c.visible = k > 0.015 && k < 0.985; ride(c, rail, k, { back: dir < 0 }) })
       const pose = ({ cars, at }: typeof down, u: number, dir: 1 | -1, side: (u: number) => number = () => 0) => cars.forEach((c, i) => { const k = u - dir * at[i]; c.visible = k > 0.015 && k < 0.985; ride(c, rail, k, { back: dir < 0, side: side(k), lift: 0.03 }); c.position.sub(line.position) })
       const watts = Array.from({ length: 14 }, () => { const b = kit.live(line); kit.ball(b, kit.lit('#ffe45c'), 0.05); kit.halo(b, '#ffd23c', 0.45, 0, 0, 0, { always: true, strength: 0.8 }); return b })
       act('railway', line, {
         seconds: 12,
         cues: [[0.1, () => sound.note(57, { voice: 'brass', dur: 0.5, vol: 0.12 })], [0.7, () => sound.note(53, { voice: 'brass', dur: 0.8, vol: 0.12 })], ...Array.from({ length: 16 }, (_, i): Cue => [1.2 + i * 0.6, () => sound.note(i % 2 ? 40 : 43, { voice: 'wood', vol: 0.09 })]), ...[2, 3.5, 5, 6.5, 8].map((s, i): Cue => [s, () => sound.glide(300 + i * 90, 900 + i * 160, { dur: 0.9, vol: 0.035 })]), [10.4, () => sound.tune('72:.5 76:.5 79', { bpm: 220, voice: 'glass' })]],
-        idle(t) { const k = (t / 95 + 0.36) % 1; pose(down, k < 0.5 ? 1.16 - k * 2.5 : -1, -1); pose(up, k >= 0.5 ? (k - 0.5) * 2.5 - 0.08 : -1, 1); for (const w of watts) w.visible = false },
+        idle(t) { const q = (t / 47.5 + 0.72) % 6, k = q % 1, turn = Math.floor(q); pose(down, turn === 0 || turn === 3 ? 1.16 - k * 1.25 : -1, -1); pose(up, turn === 2 || turn === 5 ? k * 1.25 - 0.08 : -1, 1); night(turn === 1 ? 1.1 - k * 1.25 : turn === 4 ? k * 1.25 - 0.02 : -1, turn === 1 ? -1 : 1); for (const w of watts) w.visible = false },
         play(t) {
           // One is held back by its motors all the way down. The other gets what they make.
           const a = lerp(0.78, 0.14, part(t, 0, 12)), b = lerp(0.16, 0.74, part(t, 0, 12))
-          pose(down, a, -1); pose(up, b, 1, (u) => 0.2 * hold(u, 0.27, 0.3, 0.47, 0.5))
+          night(-1, 1); pose(down, a, -1); pose(up, b, 1, (u) => 0.2 * hold(u, 0.27, 0.3, 0.47, 0.5))
           watts.forEach((w, i) => {
             const k = (t * 0.7 + i / watts.length) % 1, u = lerp(a, b, k), v = rail.getPointAt(Math.min(1, Math.max(0, u)))
             w.visible = t > 0.8 && t < 11; w.position.set(v.x, v.y + 0.42 + 0.03 * Math.sin(t * 20 + i), v.z).sub(line.position); w.scale.setScalar(0.6 + 0.4 * Math.sin(k * Math.PI))

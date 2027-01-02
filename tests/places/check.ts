@@ -16,10 +16,10 @@ const options = import.meta.glob<{ default: Finale; title: string }>('/src/locat
 /** How many files there are: 1.test.ts, 2.test.ts and so on. */
 const FILES = 8
 
-/** What the trains of each journey look like (the names in vehicles.ts). */
+/** What the trains of each journey look like (the names in vehicles.ts). To Östersund you change trains on the border. */
 /** The ship of every journey over the sea, from LINERS in norway/ships.ts. */
-export const SHIPS: Record<string, string> = { coast: 'hurtigruten', fjord: 'fjordline' }
-export const TRAINS: Record<string, string[]> = { bergen: ['bergen'], nordland: ['nordland'], dovre: ['dovre'], roros: ['roros'], rauma: ['rauma'], sorland: ['sorlandet'], gothenburg: ['vy'], stockholm: ['sj3000'] }
+export const SHIPS: Record<string, string> = { coast: 'hurtigruten', fjord: 'fjordline', gotland: 'gotland', juno: 'juno', oskarshamn: 'gotland', mariefred: 'mariefred' }
+export const TRAINS: Record<string, string[]> = { bergen: ['bergen'], nordland: ['nordland'], dovre: ['dovre'], roros: ['roros'], rauma: ['rauma'], sorland: ['sorlandet'], gothenburg: ['vy'], stockholm: ['sj3000'], malmo: ['snall'], night: ['night'], jamtland: ['roros', 'norrtag'], west: ['sj'], dala: ['ic'], kust: ['ic'], inland: ['inland'], karlskrona: ['oresund'] }
 
 let notes = 0
 const sound = new Proxy({}, { get: () => () => void notes++ }) as Sound
@@ -48,14 +48,24 @@ const NEXT: Record<string, Record<string, string[]>> = {
   ostfold: ['akershus'], vestfold: ['akershus', 'buskerud', 'telemark'],
   nordland: ['troms', 'trondelag'], troms: ['finnmark', 'nordland'], finnmark: ['troms'],
   },
+  // Uppsala län meets Södermanland out in the middle of Mälaren, and its map ends before the other shore.
+  sweden: { blekinge: ['kalmar', 'kronoberg', 'skane'], dalarna: ['gavleborg', 'jamtland', 'orebro', 'varmland', 'vastmanland'], gavleborg: ['dalarna', 'jamtland', 'uppsala', 'vasternorrland'], halland: ['jonkoping', 'kronoberg', 'skane', 'vastra-gotaland'], jamtland: ['dalarna', 'gavleborg', 'vasterbotten', 'vasternorrland'], jonkoping: ['halland', 'kalmar', 'kronoberg', 'ostergotland', 'vastra-gotaland'], kalmar: ['blekinge', 'jonkoping', 'kronoberg', 'ostergotland'], kronoberg: ['blekinge', 'halland', 'jonkoping', 'kalmar', 'skane'], norrbotten: ['vasterbotten'], orebro: ['dalarna', 'ostergotland', 'sodermanland', 'varmland', 'vastmanland', 'vastra-gotaland'], ostergotland: ['jonkoping', 'kalmar', 'orebro', 'sodermanland', 'vastra-gotaland'], skane: ['blekinge', 'halland', 'kronoberg'], sodermanland: ['orebro', 'ostergotland', 'stockholm', 'uppsala', 'vastmanland'], stockholm: ['sodermanland', 'uppsala'], uppsala: ['gavleborg', 'stockholm', 'vastmanland'], varmland: ['dalarna', 'orebro', 'vastra-gotaland'], vasterbotten: ['jamtland', 'norrbotten', 'vasternorrland'], vasternorrland: ['gavleborg', 'jamtland', 'vasterbotten'], vastmanland: ['dalarna', 'orebro', 'sodermanland', 'uppsala'], 'vastra-gotaland': ['halland', 'jonkoping', 'orebro', 'ostergotland', 'varmland'], gotland: [] },
 }
 /** Who a map of a country or a continent leads to: the map it is on, and the countries next door that have one too. */
-const ABROAD: Record<string, string[]> = { europe: ['world'], norway: ['europe'] }
+const ABROAD: Record<string, string[]> = { europe: ['world'], norway: ['europe', 'sweden'], sweden: ['europe', 'norway'] }
+/** The counties across the border between Norway and Sweden, where a sign leads straight to them. Trøndelag and Västerbotten only meet in a corner, but there is plenty of it on the map. */
+const OVER: Record<string, string[]> = {
+  'norway/akershus': ['varmland'], 'norway/innlandet': ['dalarna', 'jamtland', 'varmland'], 'norway/nordland': ['norrbotten', 'vasterbotten'], 'norway/ostfold': ['varmland', 'vastra-gotaland'], 'norway/troms': ['norrbotten'], 'norway/trondelag': ['jamtland'],
+  'sweden/dalarna': ['innlandet'], 'sweden/jamtland': ['trondelag'], 'sweden/norrbotten': ['nordland', 'troms'], 'sweden/varmland': ['akershus', 'innlandet', 'ostfold'], 'sweden/vasterbotten': ['nordland', 'trondelag'], 'sweden/vastra-gotaland': ['ostfold'],
+}
 /** Neighbourhoods have no borders on file: their scenes name the places around them. Grey land that is nobody's leads back to the city. */
 const AROUND: Record<string, string[]> = {
   'oslo/bjorvika': ['ekeberg', 'gronland', 'sentrum'], 'oslo/bygdoy': ['frogner', 'islands', 'sentrum'], 'oslo/ekeberg': ['bjorvika', 'gronland', 'islands'],
   'oslo/gronland': ['bjorvika', 'grunerlokka', 'sentrum', 'toyen'], 'oslo/holmenkollen': ['frogner'], 'oslo/islands': ['bjorvika', 'bygdoy', 'ekeberg', 'sentrum'],
   'oslo/sentrum': ['bjorvika', 'frogner', 'gronland', 'st-hanshaugen'], 'oslo/st-hanshaugen': ['frogner', 'grunerlokka', 'sagene', 'sentrum'], 'oslo/toyen': ['gronland', 'grunerlokka'],
+  'skane/malmo/gamla-staden': ['mollevangen', 'vastra-hamnen'], 'skane/malmo/mollevangen': ['gamla-staden'], 'skane/malmo/vastra-hamnen': ['gamla-staden'],
+  'vastra-gotaland/goteborg/haga': ['hisingen', 'inom-vallgraven'], 'vastra-gotaland/goteborg/inom-vallgraven': ['haga', 'hisingen'], 'vastra-gotaland/goteborg/hisingen': ['haga', 'inom-vallgraven'],
+  'stockholm/stockholm/gamla-stan': ['djurgarden', 'norrmalm', 'sodermalm'], 'stockholm/stockholm/sodermalm': ['djurgarden', 'enskede', 'gamla-stan'], 'stockholm/stockholm/enskede': ['sodermalm'], 'stockholm/stockholm/djurgarden': ['gamla-stan', 'norrmalm', 'sodermalm'], 'stockholm/stockholm/norrmalm': ['djurgarden', 'gamla-stan'],
   'trondelag/trondheim/midtbyen': ['bakklandet', 'gloshaugen'], 'trondelag/trondheim/bakklandet': ['gloshaugen', 'midtbyen'], 'trondelag/trondheim/gloshaugen': ['bakklandet', 'midtbyen'],
   'oslo/frogner': ['bygdoy', 'holmenkollen', 'sentrum', 'st-hanshaugen'], 'oslo/grunerlokka': ['gronland', 'sagene', 'st-hanshaugen', 'toyen'], 'oslo/sagene': ['grunerlokka', 'st-hanshaugen'],
 }
@@ -113,8 +123,9 @@ export const check = (n: number) => describe.each(share(n).map((p) => [p.path, p
 
   it('knows whose land it is', async () => {
     const world = await (built ??= build()), found = world.neighbours.map((n) => n.path), country = path.split('/')[0], name = path.slice(country.length + 1), up = place.parent?.path, next = NEXT[country]?.[name]
-    if (next) expect(found.filter((p) => p.includes('/')).sort()).toEqual(next.map((n) => `${country}/${n}`).filter((p) => places.has(p)).sort())
-    if (next) expect(found.filter((p) => !p.includes('/')), 'the country across the border').toEqual([])
+    if (next) expect(found.filter((p) => p.startsWith(`${country}/`)).sort()).toEqual(next.map((n) => `${country}/${n}`).filter((p) => places.has(p)).sort())
+    if (country === 'sweden' && name && !name.includes('/')) expect(next, 'a county of Sweden').toBeDefined()
+    if (next) expect(found.filter((p) => !p.startsWith(`${country}/`)).sort(), 'across the border').toEqual((OVER[path] ?? []).map((n) => `${country === 'norway' ? 'sweden' : 'norway'}/${n}`))
     if (ABROAD[path]) expect(found.sort()).toEqual(ABROAD[path])
     if (AROUND[name]) expect(found.filter((p) => p !== up).sort()).toEqual(AROUND[name].map((n) => `${up}/${n}`))
     // Every other place stands in the grey land of the place it is a part of, and that is the way back.
@@ -133,6 +144,7 @@ export const check = (n: number) => describe.each(share(n).map((p) => [p.path, p
   // Before anything else that plays: a show has to come back to the pose it was built in.
   it('hides every secret, and every show plays through', async () => {
     const world = await (built ??= build())
+    if (/^sweden\/[^/]+$/.test(path)) { let stops = 0; world.root.traverse((o) => void (o.name === 'bus stop' && stops++)); expect(stops, 'bus stops with the sign of the county, from sweden/busstops.ts').toBeGreaterThan(2) }
     const wrong = new Set<string>(); world.root.traverse((o) => { if (o.name.startsWith('vehicle ') && o.userData.train && o.userData.voyage) for (const id of String(o.userData.voyage).split(' ')) if (TRAINS[id] && !TRAINS[id].includes(o.name.replace('vehicle ', ''))) wrong.add(`${o.name} to ${id}`) }); expect([...wrong], 'trains that offer a journey they do not run').toEqual([])
     const other = new Set<string>(); world.root.traverse((o) => { for (const id of String(o.userData.voyage ?? '').split(' ')) if (SHIPS[id]) o.traverse((c) => { if (c.name.startsWith('vehicle ') && c.name !== `vehicle ${SHIPS[id]}`) other.add(`${c.name} to ${id}`) }); }); world.root.traverse((o) => { for (const id of String(o.userData.voyage ?? '').split(' ')) if (SHIPS[id] && !world.root.getObjectByName(`vehicle ${SHIPS[id]}`)) other.add(`no ship of the right company to ${id}`) }); expect([...other], 'ships that offer a journey they do not sail').toEqual([])
     expect([...world.shows.keys()].sort()).toEqual(secrets.map(([id]) => id).sort())

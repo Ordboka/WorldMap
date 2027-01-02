@@ -119,7 +119,7 @@ export const asked = ({ pathname, hash }: { pathname: string; hash: string }) =>
 export const overview = ({ info: { kind } }: Place) => kind === 'world' || kind === 'continent'
 export const countries = [...places.values()].filter((p) => p.info.kind === 'country')
 
-/** The other places on the parent's map that have a border. `next` is true for those that share it with this one. */
+/** The other places on the parent's map that have a border, and those of a country across it. `next` is true for those that share it with this one. */
 export async function around({ path, parent }: Place): Promise<NextDoor> {
   const folder = path.slice(path.lastIndexOf('/') + 1), [all, lines] = await Promise.all([parent?.borders?.(), parent?.lines?.()]), mine = all?.[folder]
   // Neighbourhoods have no borders on file. Their scene says who is next door. The rest of the grey land leads back to the place they are a part of.
@@ -127,11 +127,12 @@ export async function around({ path, parent }: Place): Promise<NextDoor> {
     const plain = (p: Place, above = false) => ({ path: p.path, info: p.info, border: [], next: false, above })
     return { around: parent ? [...(all ? [] : parent.children.filter((p) => p.path !== path).map((p) => plain(p))), plain(parent, true)] : [], lines: [] }
   }
-  // The land across the border belongs to a country with a map of its own. A sign there leads to that map.
-  const abroad = await Promise.all(countries.filter((c) => c !== parent && c.borders).map(async (c) => ({ path: c.path, info: c.info, border: Object.values(await c.borders!()).flat(), next: true })))
+  const seen = (country: Place, borders: Record<string, BorderData>) => country.children.flatMap((p) => { const border = borders[p.path.slice(country.path.length + 1)]; return p.path !== path && border ? [{ path: p.path, info: p.info, border, next: touch(mine, border) }] : [] })
+  // The land across the border belongs to the counties of another country. Its own lines towards us are there already.
+  const abroad = (await Promise.all(countries.filter((c) => c !== parent && c.borders).map(async (c) => ({ all: seen(c, await c.borders!()), lines: await c.lines?.() ?? [] })))).filter((c) => c.all.some((p) => p.next))
   return {
-    around: [...parent!.children.flatMap((p) => { const border = all[p.path.slice(parent!.path.length + 1)]; return p.path !== path && border ? [{ path: p.path, info: p.info, border, next: touch(mine, border) }] : [] }), ...abroad.filter((c) => touch(mine, c.border))],
-    lines: (lines ?? []).filter((l) => l[0] !== folder && l[1] !== folder),
+    around: [...seen(parent!, all), ...abroad.flatMap((c) => c.all)],
+    lines: [...(lines ?? []).filter((l) => l[0] !== folder && l[1] !== folder), ...abroad.flatMap((c) => c.lines.filter((l) => l[1] !== 'abroad'))],
   }
 }
 /** Root first, the place itself last. */
@@ -201,7 +202,7 @@ export function departures(here: Place, ids: string[], far: (stop: Stop) => numb
   const all = ids.map((id) => passages(here, id, closest)).filter((w) => w.length).sort(([a], [b]) => away(a) - away(b)), calls = all.filter(([p]) => { const place = town(p.at, stop(p))!; return trail(place).includes(here) || trail(here).includes(place) }), best = calls.length ? calls : all
   return platform(best.filter(([p]) => stop(p).port === stop(best[0][0]).port).flat())
 }
-/** Which stop of a voyage is at the same station or quay as this one. The name is not enough: two towns may have a stop that is called the same. */
+/** Which stop of a voyage is at the same station or quay as this one. The name is not enough: Stockholm and Norrköping both have a Rådhuset. */
 export const calls = ({ stops }: Voyage, { port, at: [lat, lon] }: Voyage['stops'][number]) => stops.findIndex((s) => s.port === port && Math.hypot(s.at[0] - lat, (s.at[1] - lon) / 2) < 0.4)
 /** All that leaves from the same station or quay: what was tapped comes first, and then whatever else calls there. */
 export function platform([first, ...more]: Passage[]): Passage[] {
