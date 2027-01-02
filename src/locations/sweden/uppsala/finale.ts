@@ -3,12 +3,11 @@ import { TAU, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import { ink } from '@/engine/landscape'
 import { defineFinale, type Cue } from '@/engine/party'
 import { V, band, beat, chord, crowd, follow, mould, onLand, pen } from '@/engine/stagecraft'
-import { doll, limb } from '../../shared'
-import { ground } from '../ground'
-import { cap, figure } from '../models'
-import { NAME, UP, along, county, gent, quiet, reachOf, stray } from '../stage'
+import { doll, limb } from '../shared'
+import { ground } from './ground'
+import { cap, figure } from './models'
+import { NAME, UP, along, county, gent, quiet, reachOf, stray } from './stage'
 
-export const title = 'Seven people, seven letters'
 const MID: [number, number] = [-1.7, 1.2], WIDE = 14, ex = V(1), v2 = V()
 
 export default defineFinale({
@@ -17,8 +16,8 @@ export default defineFinale({
 
   // U-P-P-S-A-L-A are seven initials. Each of them makes their own letter out of what they are known for: the letter from the Pope, students, DNA, a centrifuge, electric current, flowers, and the colours of sunlight. Only Ångström wants a ring on top. A jackdaw likes rings as well.
   show(stage) {
-    const { kit, root, sound, sparks } = stage, land = ground(), GO = 0.8, BAR = 1.5, at = (bar: number) => GO + BAR * (bar - 1), THROW = at(8) + 0.1, RING = THROW + 0.8, STARE = RING + 0.25, GRAB = at(9) + 0.9, DROP = at(11), END = 19.7
-    const sheet = onLand(stage, NAME, (x, z) => land.floor(x, z) + 0.05, { at: MID, wide: WIDE }), line = pen(sheet.strokes, 0.02), S = sheet.size, near = reachOf(sheet.strokes, sheet.put, 0.8), page = ink(sheet.strokes, line.starts, sheet.wide, 1)
+    const { kit, root, sound, sparks } = stage, land = ground(), GO = 0.8, BAR = 1.5, at = (bar: number) => GO + BAR * (bar - 1), THROW = at(8) + 0.1, RING = THROW + 0.8, STARE = RING + 0.25, GRAB = at(9) + 0.9, DROP = at(11), END = 19.7, back = 0.385 * (typeof innerWidth === 'undefined' ? 1 : Math.max(1, (1.38 * innerHeight) / innerWidth) ** 0.22)
+    const sheet = onLand(stage, NAME, (x, z) => land.floor(x, z) + 0.05, { at: MID, wide: WIDE }), line = pen(sheet.strokes, 0.02), S = sheet.size, near = reachOf(sheet.strokes, sheet.put, 1), page = ink(sheet.strokes, line.starts, sheet.wide, 1)
     quiet(stage, (x, z) => Math.abs(x - MID[0]) < WIDE / 2 + 0.6 && Math.abs(z - MID[1] - 0.5) < 2.4)
     const LETTERS = [...NAME].map((_, l) => { const strokes = sheet.strokes.map((s, i) => ({ s, from: line.starts[i] })).filter(({ s }) => s.letter === l), xs = strokes.flatMap(({ s }) => Array.from({ length: 21 }, (_, k) => s.at(k / 20).x)), a = Math.min(...xs), b = Math.max(...xs), from = strokes[0].from, end = strokes.at(-1)!; return { strokes: strokes.map(({ s }) => s), starts: strokes.map((o) => o.from), from, to: end.from + end.s.long, x: (a + b) / 2, when: at(l + 1), dots: (gap: number) => along(strokes.map((o) => o.s), strokes.map((o) => o.from), gap / S) } })
     /** How far the pen is in letter `l`. */
@@ -26,7 +25,7 @@ export default defineFinale({
     const done = { value: 0 }, uv = page.uv(`(p.x-(${MID[0].toFixed(3)}))/${S.toFixed(4)}`, `(${MID[1].toFixed(3)}-p.y)/${S.toFixed(4)}`)
     // A mown lawn under every letter, and the trees and houses on it are gone before the camera gets there.
     const lawn = `{vec2 p=w.xz;vec2 q=${uv};if(q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.){float r=texture2D(page,q).r;c=mix(c,vec3(.13,.27,.075)*(.9+.25*nn(p*6.)),(1.-smoothstep(.15,.21,r+.03*nn(p*5.)))*done);}}`
-    const u = county(stage, 'initials', { page: { value: page.map }, done }, { ground: lawn, water: lawn }, (x, z) => { const q = Math.min(near(x, z), near(x, z - 0.25), near(x, z - 0.5) + 0.1), front = z > MID[1] + S * 0.5 && z < MID[1] + S * 0.5 + 1.9 && Math.abs(x - MID[0]) < WIDE / 2 + 0.2; return q < 0.62 || front ? 0.15 + 0.5 * dice(x, z) : -1 })
+    const u = county(stage, 'initials', { page: { value: page.map }, done }, { ground: lawn, water: lawn }, (x, z) => { const q = Math.min(near(x, z), near(x, z - 0.25), near(x, z - 0.5) + 0.1), front = z > MID[1] + S * 0.5 && z < MID[1] + S * 0.5 + 1.9 && Math.abs(x - MID[0]) < WIDE / 2 + 0.2; return q < 0.9 || front ? 0.15 + 0.5 * dice(x, z) : -1 })
 
     // ---------- who they are, and a sign for each ----------
     const NAMES: [string, string, string][] = [['Ulvsson', '1477', '#7a2f5a'], ['Pettersson', '1872', '#b8433a'], ['Pääbo', '2022', '#2f7f8a'], ['Svedberg', '1926', '#2f5fa8'], ['Arrhenius', '1903', '#b5761c'], ['Linnaeus', '1753', '#3f7a44'], ['Ångström', '1868', '#5a4a9c']]
@@ -49,7 +48,7 @@ export default defineFinale({
     // ---------- P: the students of 1872, all in black, and one more ----------
     const gang = P1.dots(0.185), row = crowd(root, mould((g) => figure(kit, g, 0, 0, 0, 2, { white: true, coat: '#262b36' })), gang.length); row.mesh.castShadow = true
     // ---------- P: a double helix, with the right ones in pairs ----------
-    const rungs = P2.dots(0.11), BASES = ['#e0533f', '#f0c23a', '#3f9fd0', '#4fa85a'], bead = crowd(root, new T.IcosahedronGeometry(0.062, 1), rungs.length * 2, new T.MeshStandardMaterial({ roughness: 0.5 })), bar = crowd(root, new T.BoxGeometry(1, 0.035, 0.035), rungs.length * 2, new T.MeshStandardMaterial({ roughness: 0.6 })); rungs.forEach((_, i) => { const b = Math.floor(dice(i, 4) * 4), pair = [1, 0, 3, 2][b]; bead.tint(i * 2, '#f4efe3'); bead.tint(i * 2 + 1, '#f4efe3'); bar.tint(i * 2, BASES[b]); bar.tint(i * 2 + 1, BASES[pair]) })
+    const rungs = P2.dots(0.085), BASES = ['#e0533f', '#f0c23a', '#3f9fd0', '#4fa85a'], bead = crowd(root, new T.IcosahedronGeometry(0.07, 1), rungs.length * 2, new T.MeshStandardMaterial({ roughness: 0.5 })), bar = crowd(root, new T.BoxGeometry(1, 0.035, 0.035), rungs.length * 2, new T.MeshStandardMaterial({ roughness: 0.6 })); rungs.forEach((_, i) => { const b = Math.floor(dice(i, 4) * 4), pair = [1, 0, 3, 2][b]; bead.tint(i * 2, '#f4efe3'); bead.tint(i * 2 + 1, '#f4efe3'); bar.tint(i * 2, BASES[b]); bar.tint(i * 2 + 1, BASES[pair]) })
     // ---------- S: everything in the centrifuge, until each thing is in its place ----------
     const grains = W.dots(0.075).flatMap((d, i) => [-1, 1].map((s) => ({ d, s, i: i * 2 + (s > 0 ? 1 : 0) }))), sand = crowd(root, new T.IcosahedronGeometry(0.075, 1), grains.length, new T.MeshStandardMaterial({ roughness: 0.55 })), BANDS = ['#2f62c4', '#3f78c0', '#6fb0e0', '#f4efe3', '#f2c23a', '#e8863a', '#c9402f']; grains.forEach(({ d }, i) => sand.tint(i, BANDS[Math.min(6, Math.floor(((d.at - W.from) / (W.to - W.from)) * 7))])); const hub = sheet.put(W.x, 0)
     // ---------- A: salt water carries a current. The plus goes one way and the minus the other ----------
@@ -86,7 +85,7 @@ export default defineFinale({
       shots: [
         { at: 0, turn: -6, pitch: 40, near: 0.24, target: DOLLY(0) }, ...LETTERS.flatMap((l, i) => (i ? [{ at: l.when + 0.1, turn: -6, pitch: 42, near: 0.2, target: DOLLY(i) }, { at: l.when + 0.9, turn: -6, pitch: 42, near: 0.2, target: DOLLY(i) }] : [{ at: 0.9, turn: -6, pitch: 42, near: 0.2, target: DOLLY(0) }, { at: 1.6, turn: -6, pitch: 42, near: 0.2, target: DOLLY(0) }])),
         { at: RING, turn: -6, pitch: 38, near: 0.19, target: DOLLY(6) }, { at: GRAB + 0.1, turn: -6, pitch: 38, near: 0.18, target: DOLLY(6) }, ...follow((t) => V(bird(t).x, 0.3, MID[1] + 0.5), GRAB + 0.3, DROP - 0.8, () => ({ turn: -6, pitch: 41, near: 0.25 })),
-        { at: DROP - 0.2, turn: -6, pitch: 38, near: 0.15, target: [spot[0].x + 0.6, 0.6, spot[0].z - 0.3] }, { at: DROP + 0.6, turn: -6, pitch: 38, near: 0.15, target: [spot[0].x + 0.6, 0.6, spot[0].z - 0.3] }, { at: DROP + 1.7, turn: -6, pitch: 48, near: 0.43, target: WHOLE }, { at: END, turn: -6, pitch: 48, near: 0.43, target: WHOLE },
+        { at: DROP - 0.2, turn: -6, pitch: 38, near: 0.15, target: [spot[0].x + 0.6, 0.6, spot[0].z - 0.3] }, { at: DROP + 0.6, turn: -6, pitch: 38, near: 0.15, target: [spot[0].x + 0.6, 0.6, spot[0].z - 0.3] }, { at: DROP + 1.7, turn: -6, pitch: 46, near: back, target: WHOLE }, { at: END, turn: -6, pitch: 46, near: back, target: WHOLE },
       ],
       light: (t) => ({ night: 0, sky: ['#6fa9e6', '#f3ead6'], sun: '#fff0cf', much: 0.9 * hold(t, 0, 0.6, END - 0.8, END) }),
       play(t) {
@@ -110,7 +109,7 @@ export default defineFinale({
         // They come up in a line from behind the letter, and lift their caps to her when she is there.
         gang.forEach((d, i) => { const when = lerp(P1.when + 0.05, P1.when + 0.95, i / gang.length), k = part(t, when - 0.35, when), hi = hold(t, P1.when + 1.05, P1.when + 1.15, P1.when + 1.35, P1.when + 1.5); put(d); p.y += 0.28 * hop(k, 0, 1) + 0.16 * hi * Math.abs(Math.sin(t * 11 + i)) + 0.1 * cheer * Math.abs(Math.sin(t * 7 + i)); p.z -= 0.8 * (1 - k); row.put(i, p, q.setFromAxisAngle(UP, lerp(0.25 * stray(i, 2), Math.PI / 2 - 0.25, stare)), k > 0 ? 0.74 * Math.min(1, k * 3) : 0) }); row.send()
         rungs.forEach((d, i) => {
-          const k = pop(ramp(far(2, t), d.at - 0.02, d.at + 0.16)), a = (d.at - P2.from) * 6 + t * 1.6, side = 0.18 * Math.cos(a), rise = 0.15 * Math.sin(a); put(d); q.setFromAxisAngle(UP, d.turn + Math.PI / 2); v.set(1, 0, 0).applyQuaternion(q)
+          const k = pop(ramp(far(2, t), d.at - 0.02, d.at + 0.16)), a = (d.at - P2.from) * 4.6 + t * 1.6, side = 0.18 * Math.cos(a), rise = 0.15 * Math.sin(a); put(d); q.setFromAxisAngle(UP, d.turn + Math.PI / 2); v.set(1, 0, 0).applyQuaternion(q)
           for (const s of [0, 1]) { const f = s ? 1 : -1, w = V(p.x + v.x * side * f * k, p.y + 0.22 + rise * f * k, p.z + v.z * side * f * k); bead.put(i * 2 + s, w, q, k); const mid = V(p.x + v.x * side * f * 0.5, p.y + 0.22 + rise * f * 0.5, p.z + v.z * side * f * 0.5); q2.setFromUnitVectors(ex, big.copy(w).sub(mid).normalize()); bar.put(i * 2 + s, mid, q2, v2.set(0.5 * Math.hypot(0.18 * Math.cos(a), 0.15 * Math.sin(a)) * 2 * k + 1e-4, k + 1e-4, k + 1e-4)) }
         }); bead.send(); bar.send()
         grains.forEach(({ d, s, i }, n) => {

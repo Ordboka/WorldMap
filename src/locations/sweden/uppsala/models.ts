@@ -5,7 +5,7 @@ import type { Kit, Paint } from '@/engine/kit'
 import * as ships from '../../norway/ships'
 
 const BRICK = '#b5583f', TRIM = '#e6cfae', COPPER = '#55736a', SLATE = '#4d5257', DARK = '#3a3138'
-export const COATS = ['#2f5fa8', '#c9503f', '#e2a93a', '#4f8a5a', '#7a5a9c', '#d98aa0', '#38424f', '#e8e2d2']
+const COATS = ['#2f5fa8', '#c9503f', '#e2a93a', '#4f8a5a', '#7a5a9c', '#d98aa0', '#38424f', '#e8e2d2']
 
 /** The white cap that every Swede gets with their last exam at school. `r` is half its width. */
 export function cap(kit: Kit, p: T.Object3D, r = 0.1, y = 0) {

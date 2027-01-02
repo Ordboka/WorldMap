@@ -1,19 +1,15 @@
-// What the celebrations of the county share: the county itself as an actor (its ground, trees, houses and water can change, and make room), quiet traffic, and small people.
+// What the celebration of the county needs: the county itself as an actor (its ground, trees, houses and water can change, and make room), quiet traffic, and small people.
 import * as T from 'three'
 import { paint } from '@/engine/bake'
-import { dice, part, pop } from '@/engine/ease'
+import { dice } from '@/engine/ease'
 import type { Kit } from '@/engine/kit'
 import { dots, type Stroke } from '@/engine/letters'
 import type { Stagehand } from '@/engine/party'
-import { V, away, crowd, mould } from '@/engine/stagecraft'
+import { V, away } from '@/engine/stagecraft'
 import { ground } from './ground'
-import { doll, home, limb } from '../shared'
-import { COATS, castle, cathedral, figure, lime } from './models'
-import { carolina } from './uppsala/models'
+import { doll, limb } from '../shared'
 
 export const NAME = 'UPPSALA', UP = V(0, 1, 0)
-/** Where the library and the cathedral stand in `town`, and how large. */
-export const LIBRARY = { x: -0.78, y: 0.03, z: 0.05, size: 0.8 }, DOME = { x: -0.1, y: 0.03, z: -0.95, size: 0.82 }
 /** Always the same scatter around 0, from -1 to 1. */
 export const stray = (i: number, k: number) => dice(i, k) * 2 - 1
 /** Points of the strokes in the order they are written, each with how far the pen is then. */
@@ -66,28 +62,10 @@ export function county({ root, kit }: Stagehand, key: string, uniforms: Record<s
   panes.forEach((m, i) => { const old = m.material as T.MeshStandardMaterial, mine = hook(old.clone(), '', `pane${i}`, true) as T.MeshStandardMaterial; swap(m, mine, true); m.onBeforeRender = () => { mine.emissiveIntensity = old.emissiveIntensity; mine.emissive.copy(old.emissive); mine.color.copy(old.color) } })
   return u
 }
-/** A crowd, eight coats, with their arms down or up. `put` them all every time, and `send`. */
-export function people(kit: Kit, root: T.Object3D, n: number) {
-  const looks = [false, true].map((arms) => COATS.map((_, k) => { const c = crowd(root, mould((g) => figure(kit, g, 0, 0, 0, k * 5 + 1, { arms, coat: COATS[k] })), Math.ceil(n / 8)); c.mesh.castShadow = true; return c })), q = new T.Quaternion()
-  return { put(i: number, p: T.Vector3, turn: number, size: number, up: boolean) { q.setFromAxisAngle(UP, turn); for (const k of [0, 1]) looks[k][i % 8].put(Math.floor(i / 8), p, q, k === +up ? size : 0) }, send() { looks.flat().forEach((c) => c.send()) } }
-}
 /** A learned man of the 1700s: white wig, knee breeches, and a three-cornered hat that comes off. */
 export function gent(kit: Kit, root: T.Object3D, coat: string, trim: string, hat: string) {
   const m = doll(kit, root, coat, { hair: '#f2efe6', trousers: '#efe6d2' }); for (const s of [-1, 1]) for (const y of [0.4, 0.36]) kit.ball(m, '#f2efe6', 0.03, s * 0.088, y, -0.01)
   kit.box(m, '#ffffff', 0.05, 0.09, 0.02, 0, 0.27, 0.075); kit.box(m, trim, 0.018, 0.16, 0.012, 0, 0.15, 0.1)
   const top = kit.live(m, 0, 0.505, -0.005); kit.disk(top, hat, 0.08, 0.06, 0, 0, 0, 0.065, 12); for (const a of [0, 2.094, 4.189]) kit.box(top, hat, 0.2, 0.05, 0.016, Math.sin(a) * 0.075, 0, Math.cos(a) * 0.075).rotation.y = a
   const arms = [-1, 1].map((s) => limb(kit, m, coat, s)); m.scale.setScalar(1.18); return { m, top, arms }
-}
-/** Uppsala itself, large enough to have people in it: the library at the top of its street, the cathedral to the north, the castle to the south, and the river in the east. It takes the place of the small one on the map. */
-export function town(stage: Stagehand) {
-  const { kit, root } = stage, s = ground().spot('uppsala'), g = kit.live(root, s.x, s.y, s.z), WATER: [number, number][] = [[0.19, -1.5], [0.6, -1.02], [0.86, -0.45], [0.9, 0.1], [0.8, 0.7], [0.56, 1.45]]
-  for (const o of [stage.doors.find((d) => d.path.endsWith('uppsala/uppsala'))?.group, root.parent!.children.find((c) => c.name === 'suburbs')]) if (o) away(root, o)
-  kit.disk(g, '#8fae5a', 1.4, 0.04, 0, -0.02, 0, 1.38, 44); kit.path(g, '#b9ab92', WATER, 0.32, { y: 0.026 }); kit.path(g, kit.water('#2f7598', '#9fd2dc'), WATER, 0.22, { y: 0.036 })
-  kit.path(g, '#cdbfa6', [[-0.5, 0.05], [0.2, 0.05], [1.3, 0.05]], 0.2, { y: 0.03 }); kit.box(g, '#a9a297', 0.34, 0.03, 0.2, 0.9, 0.04, 0.05); for (const z of [-1, 1]) kit.box(g, '#5b5f66', 0.34, 0.035, 0.012, 0.9, 0.07, 0.05 + z * 0.095)
-  const books = kit.group(g, LIBRARY.x, LIBRARY.y, LIBRARY.z); books.rotation.y = Math.PI / 2; books.scale.setScalar(LIBRARY.size); carolina(kit, books)
-  const dome = kit.group(g, DOME.x, DOME.y, DOME.z); dome.scale.setScalar(DOME.size); cathedral(kit, dome)
-  const hill = kit.group(g, -0.48, 0, 0.98); kit.disk(hill, '#7fa24c', 0.58, 0.13, 0, 0, 0, 0.46, 26); hill.scale.z = 0.72; const pink = kit.group(g, -0.48, 0.125, 0.96); pink.scale.setScalar(0.78); castle(kit, pink)
-  for (const [x, z, w, c] of [[1.22, -0.4, 0.3, '#e3bd84'], [-1.16, -0.4, 0.28, '#f0e4c8']] as const) home(kit, g, 'town', x, z, { w: 0.2, d: w, h: 0.22, y: 0.02, turn: Math.PI / 2, wall: c, floors: 2, i: Math.round(w * 100) })
-  for (const [x, z] of [[-0.42, -0.5], [-1.2, 0.3], [1.1, -0.72]]) lime(kit, g, x, z, 0.01, 0.34)
-  return { g, at: (x: number, y: number, z: number) => V(s.x + x, s.y + y, s.z + z), /** It grows out of the small one. */ rise: (t: number) => { g.scale.setScalar(0.4 + 0.6 * pop(part(t, 0, 0.4))) } }
 }
