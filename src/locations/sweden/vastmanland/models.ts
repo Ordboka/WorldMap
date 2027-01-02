@@ -1,7 +1,7 @@
 // The things of Västmanland: mine horses, workers on bicycles, cars with fins, a robot, two fish, and what stands about.
 import * as T from 'three'
 import { TAU, dice } from '@/engine/ease'
-import type { Kit } from '@/engine/kit'
+import type { Kit, P3 } from '@/engine/kit'
 import { FALU, home } from '../shared'
 
 type P = T.Object3D
@@ -46,14 +46,16 @@ export function cruiser(kit: Kit, p: P, paint: string, { open = false, roof = pa
   else { kit.cut(g, glass, [[-0.14, 0.13], [0.115, 0.13], [0.07, 0.2], [-0.1, 0.2]], 0.19); kit.box(g, roof, 0.185, 0.014, 0.2, -0.015, 0.198, 0) }
   return g
 }
-/** The orange arm from Västerås. `reach` puts its hand at a spot beside its foot. */
-export function robot(kit: Kit, p: P) {
+/** The orange arm from Västerås. `reach` puts its hand at a spot beside its foot, and `grip` opens its two fingers. */
+export function robot(kit: Kit, p: P, moves = false) {
   const g = kit.group(p), A = 0.34, B = 0.32, H = 0.3; kit.disk(g, IRON, 0.13, 0.03); kit.disk(g, ROBOT, 0.1, 0.12, 0, 0.03, 0, 0.085, 16)
   const base = kit.live(g, 0, 0.15, 0); kit.box(base, ROBOT, 0.15, 0.11, 0.16); kit.box(base, '#fbf6ea', 0.06, 0.06, 0.165, -0.03, 0.03, 0); for (const s of [-1, 1]) { const d = kit.disk(base, IRON, 0.048, 0.02, 0, 0.15, s * 0.055 - 0.01, 0.048, 14); d.rotation.x = Math.PI / 2 }
   const shoulder = kit.live(base, 0, H - 0.15, 0); kit.box(shoulder, ROBOT, A, 0.07, 0.07, A / 2, -0.035, 0); kit.ball(shoulder, ROBOT, 0.055, 0, 0, 0)
+  // The cable, along the back of the arm.
+  for (const [a, b] of [[[-0.05, 0.02, 0.02], [0.03, 0.065, 0.02]], [[0.03, 0.065, 0.02], [0.24, 0.06, 0.02]], [[0.24, 0.06, 0.02], [0.33, 0.045, 0.02]]] as [P3, P3][]) kit.rod(shoulder, IRON, a, b, 0.009)
   const elbow = kit.live(shoulder, A, 0, 0); { const d = kit.disk(elbow, IRON, 0.05, 0.1, 0, 0, -0.05, 0.05, 14); d.rotation.x = Math.PI / 2 } kit.box(elbow, ROBOT, B - 0.03, 0.052, 0.052, B / 2, -0.026, 0); kit.box(elbow, '#fbf6ea', 0.12, 0.03, 0.056, B * 0.42, -0.015, 0)
-  const wrist = kit.live(elbow, B, 0, 0); kit.ball(wrist, IRON, 0.036); for (const s of [-1, 1]) kit.box(wrist, '#c9d0d6', 0.075, 0.03, 0.014, 0.045, -0.015, s * 0.026)
-  return { g, base, wrist, reach(x: number, y: number, z: number, tip = 0) {
+  const wrist = kit.live(elbow, B, 0, 0); kit.ball(wrist, IRON, 0.036); const fingers = [-1, 1].map((s) => { const f = moves ? kit.live(wrist) : kit.group(wrist); kit.box(f, '#c9d0d6', 0.075, 0.03, 0.014, 0.045, -0.015, 0); f.position.z = s * 0.026; return f })
+  return { g, base, elbow, wrist, grip(open: number) { fingers.forEach((f, i) => { f.position.z = (i ? 1 : -1) * open }) }, reach(x: number, y: number, z: number, tip = 0) {
     const r = Math.max(0.12, Math.hypot(x, z) - 0.08), dy = y - H, d = Math.min(A + B - 0.005, Math.hypot(r, dy)), a = Math.atan2(dy, r) + Math.acos((A * A + d * d - B * B) / (2 * A * d)), b = -(Math.PI - Math.acos((A * A + B * B - d * d) / (2 * A * B)))
     base.rotation.y = Math.atan2(-z, x); shoulder.rotation.z = a; elbow.rotation.z = b; wrist.rotation.z = -a - b + tip
   } }
