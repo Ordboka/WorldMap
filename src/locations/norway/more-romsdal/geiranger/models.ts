@@ -1,6 +1,7 @@
 // The bigger toys of the Geirangerfjord. They face +x (vehicles, animals) or +z (houses, people), like the ones in the kit.
 import * as T from 'three'
 import type { Kit, P2, P3, Paint } from '@/engine/kit'
+import * as vehicles from '@/locations/norway/vehicles'
 
 type Floor = (x: number, z: number) => number
 /** A road or a river that lies on the ground as it is drawn: both edges at one height, and a wall or a bank under them where the ground falls away. `thin` is the share of a river that is still growing. Returns its middle, and how high it is `at` any share of it. */
@@ -38,14 +39,10 @@ export function liner(kit: Kit, p: T.Object3D) {
   kit.rod(g, '#dfe5e8', [0.4, 0.75, 0], [0.36, 1.02, 0], 0.014)
   return g
 }
-/** A sightseeing coach, 0.75 long. */
-export function coach(kit: Kit, p: T.Object3D, color = '#d8433a') {
-  const g = kit.live(p)
-  kit.box(g, color, 0.74, 0.15, 0.25, 0, 0.06, 0); kit.box(g, kit.window, 0.72, 0.1, 0.24, 0, 0.21, 0); kit.box(g, '#ffffff', 0.74, 0.04, 0.25, 0, 0.31, 0)
-  for (const x of [-0.24, 0.22]) for (const s of [-1, 1]) kit.disk(g, '#22202b', 0.06, 0.03, x, 0.06, s * 0.115 - 0.015, 0.06, 12).rotation.x = Math.PI / 2
-  for (const s of [-1, 1]) kit.box(g, kit.glow('#fff2b8', '#fff7dd'), 0.02, 0.04, 0.05, 0.37, 0.1, s * 0.08)
-  return g
-}
+/** A sightseeing coach, 0.75 long. Nobody has found out what the real ones look like, so it has no name on it. */
+export const coach = (kit: Kit, p: T.Object3D) => vehicles.bus(kit, kit.live(p), { body: '#d8433a', roof: '#ffffff' }, { len: 0.74, h: 0.26, w: 0.25 })
+/** FRAM's line 211 goes over the Eagle Road (the timetable of January 2027). */
+export const lineBus = (kit: Kit, p: T.Object3D) => vehicles.bus(kit, kit.live(p), 'fram', { len: 0.74, h: 0.26, w: 0.25, to: '211 Ålesund' })
 /** An American car from the 1920s, open, with room for four hats. */
 export function tourer(kit: Kit, p: T.Object3D, color: string) {
   const g = kit.live(p)
