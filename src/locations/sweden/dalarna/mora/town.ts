@@ -1,4 +1,5 @@
 // The houses of Mora: the old corner by the church, streets of plaster and wood, red villages in their strips of field, and forest wherever nobody has cut it.
+import { carries } from '@/core/voyage'
 import * as T from 'three'
 import { dice } from '@/engine/ease'
 import type { Kit, P2 } from '@/engine/kit'
@@ -26,7 +27,7 @@ export function town(kit: Kit, root: T.Object3D, ground: Height) {
   for (const [i, [x, z, t]] of ([[0.25, 0.45, 0.4], [0.95, 0.6, -0.5], [0.5, 1.1, 1.4]] as const).entries()) if (inland(x, z) > 0.2) put(logHouse(kit, root, 0.36, 0.3, 0.17, { high: i !== 1, top: '#8f9a5a' }), x, z, stand(x, z, t, 0.4, 0.34).y - 0.02, t)
   put(islandChurch(kit, root), ...ISLAND, level(ISLAND)); put(workshop(kit, root), NUSNAS[0], NUSNAS[1] - 0.72, level(NUSNAS))
   // The station: red brick, by the platform.
-  { const g = kit.group(root, STATION[0], ground(...STATION), STATION[1]); g.rotation.y = -0.42; kit.box(g, '#c9c2b4', 1.1, 0.07, 0.16, 0, -0.02, -0.3); kit.box(g, '#b86a4c', 0.8, 0.27, 0.26); kit.box(g, WHITE, 0.83, 0.02, 0.29, 0, 0.26, 0); const r = kit.cut(g, '#5b5560', [[-0.18, 0], [0.18, 0], [0, 0.15]], 0.9, 0, 0.27, 0); r.rotation.y = Math.PI / 2; for (let i = 0; i < 6; i++) for (const s of [-1, 1]) kit.box(g, kit.window, 0.06, 0.11, 0.02, -0.32 + i * 0.128, 0.09, s * 0.132); kit.sign(g, 'MORA', 0.09, 0, 0.36, 0.16, { bg: '#1d4f8f', ink: '#ffffff' }) }
+  { const g = carries(kit.group(root, STATION[0], ground(...STATION), STATION[1]), 'inland'); g.rotation.y = -0.42; kit.box(g, '#c9c2b4', 1.1, 0.07, 0.16, 0, -0.02, -0.3); kit.box(g, '#b86a4c', 0.8, 0.27, 0.26); kit.box(g, WHITE, 0.83, 0.02, 0.29, 0, 0.26, 0); const r = kit.cut(g, '#5b5560', [[-0.18, 0], [0.18, 0], [0, 0.15]], 0.9, 0, 0.27, 0); r.rotation.y = Math.PI / 2; for (let i = 0; i < 6; i++) for (const s of [-1, 1]) kit.box(g, kit.window, 0.06, 0.11, 0.02, -0.32 + i * 0.128, 0.09, s * 0.132); kit.sign(g, 'MORA', 0.09, 0, 0.36, 0.16, { bg: '#1d4f8f', ink: '#ffffff' }) }
 
   // ---------- rows of houses ----------
   taken.push([-11.9, -7.8, 0.15]) // the bus needs the whole corner here

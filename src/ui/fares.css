@@ -49,6 +49,16 @@
 .fare[data-id='night'] { border-radius: 14px; & .face { padding: 9px 18px; color: #fff; background: linear-gradient(#1c2a57, #3b3f7d); } & header, & strong, & p { position: relative; } & header { display: flex; gap: 9px; align-items: baseline; & b { font-size: 16px; } } & strong { font-size: 21px; line-height: 1.2; } & p i { display: inline-block; width: 26px; height: 3px; margin: 0 5px 3px; border-radius: 2px; background: #35d06a; }
   & .cars { position: absolute; left: 18px; bottom: 9px; padding: 5px 16px 5px 12px; background: #0a0f20; border-radius: 4px 12px 3px 3px; & .legs { gap: 7px; } & .legs i { width: 15px; height: 9px; border-radius: 2px; background: #39415f; &[data-on] { background: #ffd879; box-shadow: 0 0 7px #ffd879; } } } }
 
+.fare:is([data-id='west'], [data-id='dala']) { --go: #0a9a36; & .face { padding: 8px 18px; } & header { display: flex; gap: 9px; align-items: baseline; & b { font-size: 16px; } } & strong { display: block; font-size: 19px; line-height: 1.2; } & .rest { bottom: auto; top: 8px; } }
+.fare[data-id='west'] { border-radius: 14px; & .face { background: #fff; } & p { display: flex; align-items: center; gap: 11px; } & .legs { flex: 1; & i { flex: 1; height: 4px; border-radius: 2px; background: #dfe3df; &[data-on] { background: #14a83c; } } } & .silver { position: absolute; inset: auto 0 0; width: 100%; height: 36px; } }
+.fare[data-id='dala'] { border-radius: 5px; & .face { color: #f1f2f3; background: repeating-linear-gradient(#3a3d42 0 3px, #33363b 3px 4px); } & strong { display: inline-block; margin-right: 11px; } & .hours { font-size: 14px; }
+  & .panes { position: absolute; inset: auto 18px 10px; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 9px; & i { height: 42px; overflow: hidden; border-radius: 6px; background: #17191c; box-shadow: 0 0 0 2px #1c1e21, 0 0 0 3px #6c7178; } & svg { width: 100%; height: 100%; opacity: .16; } & [data-on] svg { opacity: 1; } } }
+
+/* Inlandsbanan */
+.fare[data-id='inland'] { --go: #b21a24; border-radius: 3px; & .face { color: #2c2927; background: #fff; } & header { display: flex; justify-content: space-between; align-items: center; height: 31px; padding: 0 15px; & b { font-size: 18px; color: #db1f2c; } }
+  & .stops { display: flex; justify-content: space-between; align-items: center; height: 25px; padding: 0 15px; font-size: 12.5px; font-weight: 600; color: #ffffffb0; background: #db1f2c; & i { font-size: 17px; line-height: 1; opacity: .7; } & [data-on] { color: #fff; opacity: 1; } }
+  & .woods { position: absolute; inset: 56px 0 0; padding: 7px 15px; & strong, & p { position: relative; } & strong { display: block; font-size: 18px; line-height: 1.15; } } }
+
 /* Snälltåget */
 .fare[data-id='malmo'] { --go: #208637; border-radius: 0; & .face { text-align: center; background: #f3f1ee; } & header { display: block; padding: 1px 0 3px; font: 700 21px/1.2 Alegreya, Georgia, serif; color: #fff; background: #ec1107; }
   & .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 5px 16px 0; & fieldset { min-width: 0; margin: 0; padding: 0; border: 0; border-top: 1.5px solid #212529; } & legend { margin: auto; padding: 0 9px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; } & b { margin-right: 8px; font: 700 22px/1.1 Alegreya, Georgia, serif; } }
@@ -76,6 +86,8 @@
   .fare[data-id='sorland'] { & .face { padding: 6px 15px 5px; } & .ends { gap: 8px; } & .ends > span:not(.legs) b { font-size: 19px; } & .legs i { width: 12px; height: 9px; } }
   .fare[data-line='nord'] { & .side { padding: 6px 10px; } & .view { width: 36%; } & ol li { gap: 20px; } & ol::before { left: 40px; } & ol b { font-size: 15px; } }
   .fare[data-id='stockholm'] .sheet { padding: 5px 14px 6px; } .fare[data-id='night'] { & .face { padding: 7px 13px; } & strong { font-size: 18px; } & .cars { left: 13px; bottom: 7px; } }
+  .fare:is([data-id='west'], [data-id='dala']) { & .face { padding: 6px 13px; } & strong { font-size: 17px; } & .rest { top: 5px; bottom: auto; } } .fare[data-id='west'] .silver { height: 30px; } .fare[data-id='dala'] { & .hours { font-size: 12.5px; } & .panes { inset: auto 13px 8px; gap: 8px; & i { height: 36px; } } }
+  .fare[data-id='inland'] { & header { height: 26px; padding: 0 11px; & b { font-size: 16px; } } & .stops { height: 22px; padding: 0 11px; font-size: 11px; & i { font-size: 14px; } } & .woods { top: 48px; padding: 5px 11px; & strong { font-size: 16px; } } }
   .fare[data-id='malmo'] { & header { font-size: 18px; } & .pair { gap: 10px; padding: 1px 10px 0; & b { font-size: 16px; margin-right: 5px; } } & .foot { inset: auto 10px 6px; } }
   .fare[data-id='coast'] .hull { padding: 3px 12px 5px; & strong { font-size: 18px; } } .fare[data-id='fjord'] { & .side { padding: 5px 14px 0; gap: 0 8px; height: 60px; & > b { font-size: 17px; } } & .decks { height: 26px; padding-top: 5px; background: linear-gradient(#0000 21px, #c9d3da 21px 23px, #0000 23px); } & .sea { height: 12px; } }
   .fare[data-id='gotland'] { & .face { padding: 6px 10px; } & .form { gap: 6px; & span { padding: 1px 7px 3px; } & b { font-size: 14px; } } } }

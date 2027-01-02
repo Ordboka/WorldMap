@@ -15,7 +15,7 @@ import { PLAIN as NEXT, nextDoor } from './nextdoor'
 import { BLUE, YELLOW, doll, limb, show } from './shared'
 import data from './terrain.json'
 import { liner } from './gotland/models'
-import { malmoTrain, merakerTrain, sleeper, snallTrain, stockholmTrain } from './vehicles'
+import { dalaTrain, inlandTrain, malmoTrain, merakerTrain, sleeper, snallTrain, stockholmTrain, westTrain } from './vehicles'
 import voyages from './voyages'
 import water from './water.json'
 
@@ -24,7 +24,7 @@ const SIZE = 1.4, RIM = { r: 23, squeeze: 0.54, turn: -0.27, x: -1, z: 0 }
 const PLAIN = 0.085, LAKE = 0.07
 const PALE = '#bcc2aa'
 /** Level ground for the finds: where, and how wide. A county keeps a spot free for its own landmark. */
-const SITES = { dagenh: [60.33, 14.55, 1.05], number: [61.55, 13.75, 0.75], lucia: [58.45, 13.75, 0.8], coffee: [61.72, 16.2, 0.8], islands: [59.15, 19.55, 0.8] } satisfies Record<string, [lat: number, lon: number, r: number]>
+const SITES = { dagenh: [60.33, 14.55, 1.05], number: [61.55, 13.75, 0.75], lucia: [58.45, 13.55, 0.8], coffee: [61.72, 16.2, 0.8], islands: [59.15, 19.55, 0.8] } satisfies Record<string, [lat: number, lon: number, r: number]>
 
 export default defineScene(place, {
   view: { yaw: 2, pitch: 50, distance: 52, target: [-1.4, 0, 2.7], portrait: { yaw: -8, pitch: 46, distance: 46, target: [-1, 0, -0.6] } },
@@ -66,7 +66,7 @@ export default defineScene(place, {
     beyond({ height: ground, own: (x, z) => land.height(x, z) > 0 || !abroad(x, z), whose: (x, z) => (abroad(x, z) === 'NO' ? 'norway' : PARENT) })
 
     // Forest is what most of Sweden is, wherever it is in colour.
-    const doors = [...pages.values()].flatMap((c) => (c ? [at(...c)] : [])), clear = (x: number, z: number) => sites.every((s) => Math.hypot(x - s.x, z - s.z) > s.r + 0.1) && doors.every(([a, b]) => Math.hypot(x - a, z - b) > 0.85)
+    const doors = [...pages.values()].flatMap((c) => (c ? [at(...c)] : [])), clear = (x: number, z: number) => sites.every((s) => Math.hypot(x - s.x, z - s.z) > s.r + 0.2) && doors.every(([a, b]) => Math.hypot(x - a, z - b) > 0.85)
     for (let i = 0, n = 0; i < 9000 && n < 700; i++) {
       const x = -10 + 18 * dice(i, 1), z = -20 + 39.5 * dice(i, 2), h = land.height(x, z); if (h < PLAIN || h > 0.55 || !shires.open(x, z) || lakeAt(x, z) || offRail.some((far) => far(x, z) < 0.2) || !clear(x, z) || dice(i, 3) > 0.4 + 0.45 * Math.sin(x * 1.9) * Math.sin(z * 1.4) + (z < 9 ? 0.25 : -0.15)) continue
       n++; if (z > 12 || dice(i, 4) > 0.9) kit.tree(root, x, z, 0.3 + 0.1 * dice(i, 5), h - 0.02, '#7fae55'); else kit.spruce(root, x, z, 0.32 + 0.14 * dice(i, 5), h - 0.02, { color: ['#2f6148', '#2a5641', '#38694c'][i % 3] })
@@ -137,7 +137,7 @@ export default defineScene(place, {
     // ---------- life ----------
     // Each train keeps to its own part of the rails that several lines share.
     const lay = layer(kit, root, ground), railways = Object.fromEntries(voyages.filter((v) => v.kind === 'train').map((v) => [v.id, lay(ways[v.id])])), wagons = (n: number, draw: typeof malmoTrain, id: string) => Array.from({ length: n }, (_, i) => { const g = kit.live(root); draw(kit, g, i); return carries(g, id) })
-    const trains = ([['gothenburg', wagons(4, malmoTrain, 'gothenburg'), 0.05, 0.9, 0.02, 0.3], ['stockholm', wagons(4, stockholmTrain, 'stockholm'), 0.05, 0.68, 0.021, 0.55], ['malmo', wagons(4, snallTrain, 'malmo'), 0.3, 0.86, 0.022, 0.1], ['night', wagons(5, sleeper, 'night'), 0.05, 0.95, 0.011, 0.35], ['jamtland', wagons(2, merakerTrain, 'jamtland'), 0.08, 0.92, 0.04, 0.2]] as const)
+    const trains = ([['gothenburg', wagons(4, malmoTrain, 'gothenburg'), 0.05, 0.9, 0.02, 0.3], ['stockholm', wagons(4, stockholmTrain, 'stockholm'), 0.05, 0.68, 0.021, 0.55], ['malmo', wagons(4, snallTrain, 'malmo'), 0.3, 0.86, 0.022, 0.1], ['night', wagons(5, sleeper, 'night'), 0.05, 0.95, 0.011, 0.35], ['jamtland', wagons(2, merakerTrain, 'jamtland'), 0.08, 0.92, 0.04, 0.2], ['west', wagons(5, westTrain, 'west'), 0.52, 0.9, 0.03, 0.8], ['dala', wagons(5, dalaTrain, 'dala'), 0.4, 0.85, 0.034, 0.4], ['inland', wagons(1, inlandTrain, 'inland'), 0.03, 0.9, 0.008, 0.1]] as const)
     const ferry = liner(kit, root, 0.62); carries(ferry, 'gotland')
     const boats = ([[ferry, ways.gotland, 0.12, 0]] as const)
     const gulls = [0, 1].map((i) => kit.gull(ferry, 0, 0.5, 0, 0.5 + i * 0.1)), clouds = [[-7.5, 5.6, -14, 1], [7.5, 5.4, 4, 0.9], [-13, 5.2, 6, 0.8]].map(([x, y, z, k]) => kit.cloud(root, x, y, z, k))

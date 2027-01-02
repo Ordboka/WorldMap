@@ -112,6 +112,7 @@ The colours are in [src/locations/sweden/vehicles.ts](src/locations/sweden/vehic
 
 The shapes follow the types too, after the lead photographs in the [list of Swedish multiple units](https://sv.wikipedia.org/wiki/Lista_%C3%B6ver_motorvagnar_i_Sverige): the wedge of the X 2000, the Regina, the Coradia with its oval of glass, the two floors of Mälartåg, and the Øresund train with a black rubber front.
 - From Stockholm to the north the fast train is mostly the [SJ 3000](https://sv.wikipedia.org/wiki/Bombardier_Regina), and to the south mostly the X 2000.
+- To Sala and Falun SJ runs [InterCity](https://en.wikipedia.org/wiki/SJ_AB): black carriages with a black Rc6 in front. That this is still so in the winter of 2026–27 is worked out and not seen: the timetable does not call these trains SJ 3000, as it does those to Umeå.
 - [Upptåget](https://sv.wikipedia.org/wiki/Uppt%C3%A5get) has been a part of Mälartåg since 2022, so it is the same blue train.
 - In the west the new [X80](https://sv.wikipedia.org/wiki/Avelia_Stream_Nordic) takes turns with the older trains.
 - The buses of Dalarna, Gävleborg, Östersund, Kalmar and Luleå were drawn after the photographs in the articles on [Dalatrafik](https://sv.wikipedia.org/wiki/Dalatrafik), [X-trafik](https://sv.wikipedia.org/wiki/X-trafik), [Länstrafiken i Jämtlands län](https://sv.wikipedia.org/wiki/L%C3%A4nstrafiken_i_J%C3%A4mtlands_l%C3%A4n), [Kalmar länstrafik](https://sv.wikipedia.org/wiki/Kalmar_l%C3%A4nstrafik) and [Luleå Lokaltrafik](https://sv.wikipedia.org/wiki/Lule%C3%A5_Lokaltrafik).

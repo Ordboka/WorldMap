@@ -33,7 +33,7 @@ export default defineScene(place, {
     const land = ground(), sea = (x: number, z: number) => land.height(x, z) < -0.02 && land.inside(x, z)
     kit.island(root, { r: land.rim, top: kit.water('#2a7aa6', '#8ccfdd'), soil: '#2c6d92', rock: '#69707c' })
     const lines = dress(kit, root, land, { tint: august, step: 0.15, sea: ['#2a7aa6', '#8ccfdd'] })
-    waters('stockholm', journey(land, [[lines.south, [58.98, 16.7], [59.265, 18]]], [[59.265, 18, 'Stockholm']])); waters('malmo', journey(land, [[lines.south]], [[59.265, 18, 'Stockholm']])); waters('gotland', { lane: fairway(seaways.gotland), size: 2.4, far: 1.4 }); waters('night', journey(land, [[lines.north]], [[59.385, 17.985, 'Stockholm']]))
+    waters('stockholm', journey(land, [[lines.south, [58.98, 16.7], [59.265, 18]]], [[59.265, 18, 'Stockholm']])); for (const id of ['malmo', 'west']) waters(id, journey(land, [[lines.south]], [[59.265, 18, 'Stockholm']])); waters('gotland', { lane: fairway(seaways.gotland), size: 2.4, far: 1.4 }); for (const id of ['night', 'dala']) waters(id, journey(land, [[lines.north]], [[59.385, 17.985, 'Stockholm']]))
     locate(land.locate); beyond(land)
     city(kit, root, { norr: land.spot('norrmalm'), soder: land.spot('soder') })
 
@@ -71,7 +71,7 @@ export default defineScene(place, {
     }
 
     // ---------- on rails and roads ----------
-    const north = turns(kit, root, every, 4, ['night', 'pendel'], { to: { pendel: ['40 Uppsala C', '40 Södertälje'] } }), south = turns(kit, root, every, 4, ['snall', ['sj3000', 'stockholm'], 'sj']), nynas = train(kit, root, 'pendel', 3, { to: ['43 Nynäshamn', '43 Bålsta'] }), roslag = train(kit, root, 'roslag', 3, { to: ['27 Kårsta', '27 Östra station'] }), arlanda = train(kit, root, 'arlanda', 3, { to: ['Arlanda', 'Stockholm C'] })
+    const north = turns(kit, root, every, 4, ['night', 'pendel', 'ic'], { to: { pendel: ['40 Uppsala C', '40 Södertälje'] } }), south = turns(kit, root, every, 4, ['snall', ['sj3000', 'stockholm'], ['sj', 'west']]), nynas = train(kit, root, 'pendel', 3, { to: ['43 Nynäshamn', '43 Bålsta'] }), roslag = train(kit, root, 'roslag', 3, { to: ['27 Kårsta', '27 Östra station'] }), arlanda = train(kit, root, 'arlanda', 3, { to: ['Arlanda', 'Stockholm C'] })
     const buses = ([['e18', '639 Hallstavik', '639 Tekniska högsk'], ['r76', '641 Hallstavik', '641 Norrtälje'], ['r222', '474 Hemmesta', '474 Slussen']]).map(([k, ...to]) => { const g = kit.live(root); bus(kit, g, 'sl', { len: 0.34, h: 0.12, w: 0.1, y: 0.03, to: to as [string, string] }); return { g, k } }), cars = ['#e8e8e4', '#2f4f7a', '#8f9296', '#3f6a4c', '#c9a24a'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.4); return g })
 
     // ---------- and at sea ----------

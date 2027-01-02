@@ -92,7 +92,7 @@ export function town(env: Env, ground: Ground) {
 }
 
 function station(kit: Kit, root: T.Object3D) {
-  const [x, z] = STATION, g = carries(kit.group(root, x, G, z), 'night'); g.rotation.y = -Math.PI / 2 - 0.3
+  const [x, z] = STATION, g = carries(kit.group(root, x, G, z), 'night', 'dala'); g.rotation.y = -Math.PI / 2 - 0.3
   kit.box(g, '#d9b27a', 0.72, 0.26, 0.24); kit.box(g, '#d9b27a', 0.2, 0.34, 0.27); for (const s of [-1, 1]) kit.box(g, '#d9b27a', 0.15, 0.3, 0.26, s * 0.32, 0, 0); kit.box(g, SLATE, 0.76, 0.03, 0.28, 0, 0.26, 0); for (const u of [0, -0.32, 0.32]) { const r = kit.cut(g, SLATE, [[-0.11, 0], [0.11, 0], [0, 0.08]], 0.29, u, u ? 0.3 : 0.34, 0); r.rotation.y = 0 } for (let i = 0; i < 9; i++) for (const y of [0.05, 0.16]) for (const s of [-1, 1]) kit.box(g, kit.window, 0.04, 0.07, 0.012, -0.32 + i * 0.08, y, s * (i === 4 ? 0.137 : i < 2 || i > 6 ? 0.132 : 0.121)); kit.disk(g, CREAM, 0.03, 0.01, 0, 0.33, 0.142, 0.03, 16).rotation.x = Math.PI / 2
   // The platform, and a roof over whoever waits.
   const p = kit.group(root, 5.42, G + 0.005, 3.75); p.rotation.y = -Math.PI / 2 - 0.3; kit.box(p, '#b9b3a8', 1.3, 0.05, 0.12, 0, 0, 0.02); for (let i = 0; i < 5; i++) kit.rod(p, '#4a5a66', [-0.5 + i * 0.25, 0.05, 0.02], [-0.5 + i * 0.25, 0.23, 0.02], 0.008); kit.box(p, '#5a6a74', 1.15, 0.014, 0.13, 0, 0.23, 0.02)

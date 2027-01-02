@@ -1,7 +1,7 @@
 import { defineScene } from '@/core/types'
 import { dice } from '@/engine/ease'
 import { reindeer } from '@/locations/norway/trondelag/parts'
-import { dress, journey, nearest, shuttle } from '../land'
+import { dress, halt, journey, nearest, shuttle } from '../land'
 import { home } from '../shared'
 import { bus, train, turns } from '../vehicles'
 import { april, ground, wet } from './ground'
@@ -19,7 +19,8 @@ export default defineScene(place, {
     const land = ground()
     kit.island(root, { r: land.rim, top: kit.water('#8fc0d8', '#dcedf4'), soil: '#5f8ba3', rock: '#707886' })
     const lines = dress(kit, root, land, { tint: april, lake: ['#bcd9e6', '#f1f8fb'], river: ['#2b7598', '#8cc7d8'], abroad: [['NORGE', 67.6, 15.6, 0.9, 62], ['SUOMI', 67.3, 25.2, 0.9, -78]] })
-    waters('night', journey(land, [[lines.malmbanan, [65.9, 22.36], [68.33, 18.9]]], [[67.868, 20.2, 'Kiruna']]))
+    halt(kit, root, land, lines.inlandsbanan, [66.6, 19.85], 'inland', 'JOKKMOKK')
+    waters('inland', journey(land, [[lines.inlandsbanan, [65.1, 17.1], [67.09, 20.4]]], [[66.6, 19.85, 'Jokkmokk'], [67.09, 20.4, 'Gällivare']])); waters('night', journey(land, [[lines.malmbanan, [65.9, 22.36], [68.33, 18.9]]], [[67.868, 20.2, 'Kiruna']]))
     locate(land.locate); beyond(land)
 
     // ---------- few houses, thin forest, a lot of marsh ----------

@@ -1,5 +1,5 @@
 // The tickets for the journeys. Each has a design of its own, after the app or the colours of whoever runs it: names and colours, never a logo.
-// Seen in the apps of Vy, Go-Ahead Nordic and SJ, and on the pages of SJ Nord, Snälltåget and Destination Gotland. For the others it is the ship.
+// Seen in the apps of Vy, Go-Ahead Nordic and SJ, and on the pages of SJ Nord, Snälltåget, Inlandsbanan and Destination Gotland. For the others it is the ship.
 import type { Place } from '@/core/registry'
 import { arrives, clock, leaves, type Voyage } from '@/core/voyage'
 import { h } from './dom'
@@ -42,6 +42,14 @@ const views = {
   jamtland: r(0, 0, 200, 112, '#f4cfa6') + c(56, 40, 12, '#fff0cf') + p('M0 62q50-26 92-6t108-8v24H0z', '#5a7d86') + times(9, (i) => fir(8 + i * 24, 72, 20 + ((i * 7) % 12), i % 2 ? '#2c5b4c' : '#37705a')) + r(0, 70, 200, 42, '#3c8296') + times(3, (i) => p(`M${86 + i * 24} 94q10-18 20 0z`, '#2f5c3f')) + p('M74 94q-2-22 8-30l12 2q-2 5-9 5-4 8 0 23z', '#2f5c3f') + c(85, 67, 1.3, '#fff') + l('M14 90h26M150 104h30M46 102h22', '#bfe0e2', 1.6),
 }
 
+/** What is outside on the way to each stop on the Dala line: the cathedral in Uppsala, the mine in Sala, the river at Borlänge, and the pit in Falun. */
+const dalarna = [
+  r(0, 0, 100, 44, '#bcdcea') + p('M0 34q30-8 100-2v12H0z', '#7fa35a') + p('M36 38V20l4-16 4 16h12l4-16 4 16v18z', '#a8503a') + p('M35 20l5-17 5 17zM55 20l5-17 5 17z', '#3b5a52') + c(50, 26, 3, '#f3e3c0') + times(6, (i) => c(6 + i * 18, 40, 5, '#4f7d47')),
+  r(0, 0, 100, 44, '#f4d6a4') + p('M0 32q50-9 100 0v12H0z', '#c99a3c') + p('M42 36V14h14v22z', '#a03325') + p('M39 15l10-9 10 9z', '#2f2a28') + p('M56 24h22v12H56z', '#a03325') + p('M54 25l4-6h18l5 6z', '#2f2a28') + times(5, (i) => fir(8 + i * 7, 38, 15 + (i % 3) * 4, '#3c6a4a')),
+  r(0, 0, 100, 44, '#cfe6ee') + p('M0 26q24-14 50-4t50-6v28H0z', '#5d8a58') + p('M0 36q40-10 100-2v10H0z', '#3f8fb0') + times(8, (i) => fir(6 + i * 13, 32, 14 + ((i * 5) % 9), i % 2 ? '#2f5f45' : '#3d7452')),
+  r(0, 0, 100, 44, '#f6dcb8') + p('M0 26h100v18H0z', '#8fa657') + p('M26 27h50l-9 17H36z', '#b5622f') + p('M32 31h38l-4 6H38z', '#8b4522') + times(3, (i) => p(`M${4 + i * 9} 30v-8l4-4 4 4v8z`, '#a5281e')) + p('M80 30V14h9v16z', '#a5281e') + p('M78 15l6-7 7 7z', '#2f2a28'),
+]
+
 /** By the id of the voyage. */
 export const designs: Record<string, (t: Print) => string> = {
   'tram-oslo': ruter, 'tram-bergen': skyss, 'tram-trondheim': atb, 'tram-goteborg': vasttrafik, 'tram-stockholm': sl, skibladner, 'metro-oslo': hill, 'metro-stockholm': caves, 'tram-norrkoping': ostgota, 'tram-lund': skane,
@@ -54,6 +62,12 @@ export const designs: Record<string, (t: Print) => string> = {
   ...Object.fromEntries(Object.entries(views).map(([id, view]) => [id, nord(view)])),
   // SJ: where we are on the map, and the sheet that comes up from below.
   stockholm: ({ from, to, out, there, date, marks, legs }) => `${svg(500, 56, r(0, 0, 500, 56, '#a9d8f5') + p('M0 0h476q-24 12-6 26t-14 30H84Q92 44 62 40T60 18Q40 12 0 18z', '#cfeabf') + p('M196 40q24-20 46-8t18 24h-64zM296 40q14-8 22 0t-6 12-16-12z', '#a9d8f5') + p('M140 0q-14 16 4 28t-10 28', 'none', 'stroke="#9aa79a" stroke-width="1.500" stroke-dasharray="4 3"') + way([[66, 28], [128, 14], [200, 26], [276, 30], [340, 16], [436, 20]], legs, '#14a83c', '#8a8f8a', 3.5, 4.2), 'back', 'none')}<div class="sheet"><strong>${from}–${to}</strong><span class="legs">${marks}</span><p><b>${out}</b><small>${date}</small><b>${there}</b></p></div>`,
+  // SJ once more, for the fast train: the silver train itself, out of Stockholm with its nose first.
+  west: ({ from, to, out, there, date, marks }) => `<header><b>SJ</b><small>Snabbtåg${date ? ` · ${date}` : ''}</small></header><strong>${from}–${to}</strong><p><b>${out}</b><span class="legs">${marks}</span><b>${there}</b></p>${svg(500, 40, r(0, 0, 500, 40, '#d5ebf3') + p('M0 24q90-16 190-6t180-6 130 4v24H0z', '#a9c98b') + p('M0 30h500v10H0z', '#7d8577') + p('M0 9h404q30 1 50 12 12 7 10 12H0z', '#c3c8cd') + p('M0 27h465l-1 6H0z', '#7b828a') + p('M0 14h396v8H0z', '#2b3138') + p('M410 13q18 1 30 9h-30z', '#2b3138') + times(3, (i) => r(88 + i * 130, 9, 2, 24, '#7b828a') + r(98 + i * 130, 12, 9, 19, '#9da4ab')) + r(0, 34, 500, 2, '#4d5348'), 'silver', 'xMaxYMax slice')}`,
+  // And for the slow black coaches: one window for each leg, with what is outside.
+  dala: ({ from, to, out, there, date, legs }) => `<header><b>SJ</b><small>InterCity${date ? ` · ${date}` : ''}</small></header><strong>${from}–${to}</strong><small class="hours">${out}–${there}</small><div class="panes">${legs.map((yes, i) => `<i${yes ? ' data-on' : ''}>${svg(100, 44, dalarna[i])}</i>`).join('')}</div>`,
+  // Inlandsbanan: white and red like their pages, with the stops in the red row where the menu is. The picture is the railcar in the woods.
+  inland: ({ v, from, to, out, there, date, legs }) => `<header><b>Inlandsbanan</b><small>${date || 'Enkelbiljett'}</small></header><div class="stops">${v.stops.map(({ port }, i) => `${i ? `<i${legs[i - 1] ? ' data-on' : ''}>›</i>` : ''}<span${legs[i] || legs[i - 1] ? ' data-on' : ''}>${port}</span>`).join('')}</div><div class="woods">${svg(500, 54, r(0, 0, 500, 54, '#cfdfe6') + p('M0 30q70-22 150-8t160-10 190 8v34H0z', '#8fa9a6') + p('M0 40q120-10 260-4t240-4v22H0z', '#5f8a8f') + times(26, (i) => fir(226 + i * 11, 46, 22 + ((i * 7) % 17), i % 2 ? '#2c5a45' : '#3a6c50')) + p('M0 45h500v9H0z', '#8a7a5c') + r(0, 47, 500, 1.6, '#4c443a') + r(312, 27, 74, 18, '#d8202c', 'rx="4"') + r(312, 25, 74, 4, '#eceae6', 'rx="2"') + times(6, (i) => r(324 + i * 9, 31, 7, 6, '#23313b')) + r(314, 31, 6, 7, '#23313b') + r(378, 31, 6, 7, '#23313b') + times(4, (i) => c([322, 330, 368, 376][i], 46, 2.4, '#2b2b2b')), 'back')}<strong>${from} – ${to}</strong><p>${out}–${there}</p></div>`,
   // SJ by night. The windows are lit one by one.
   night: ({ from, to, out, there, date, marks }) => `${svg(500, 112, times(46, (i) => c(((i * i * 31 + i * 97) % 280) + 215, (i * i * 13 + i * 41) % 72, 0.7 + (i % 3) * 0.4, '#fff', 'opacity=".8"')) + p('M452 14a17 17 0 1 0 14 28 20 20 0 0 1-14-28z', '#ffe9a8') + p('M0 92q80-30 170-10t170-8 160 0v40H0z', '#101a33'), 'back')}<header><b>SJ</b><small>Night train${date ? ` · ${date}` : ''}</small></header><strong>${from}–${to}</strong><p>${out} <i></i> ${there}</p><div class="cars"><span class="legs">${marks}</span></div>`,
   // Snälltåget: red, and letters from an older time.

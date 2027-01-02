@@ -8,7 +8,7 @@ import { moose } from '../../jamtland/models'
 import { oval } from '../../norrbotten/kiruna/models'
 import { doll, limb, rowboat } from '../../shared'
 import { manners, type Mover } from '../../manners'
-import { bus, train, says } from '../../vehicles'
+import { bus, says, turns } from '../../vehicles'
 import { LAKE, OFFICE, leg, ways } from './land'
 import { coat, local } from './models'
 import type { Stage } from './stage'
@@ -16,7 +16,7 @@ import type { Stage } from './stage'
 export function life({ kit, root, every, ground, town }: Stage) {
   const v = new T.Vector3(), w = new T.Vector3()
   // ---------- rails and roads ----------
-  const rail = journey(ways.way('rail').dots), day = train(kit, root, 'bergslagen', 3, { len: 0.6, h: 0.19, w: 0.16 })
+  const rail = journey(ways.way('rail').dots), day = turns(kit, root, every, 4, ['ic', 'bergslagen'], { len: 0.6, h: 0.19, w: 0.16 })
   const e16 = journey(ways.way('gruv').dots), ring = journey(ways.way('ring').dots), east = journey(ways.way('svard').dots), up = journey(leg('trotz')), west = journey([...leg('nybro', [-1.3, -2.3], [-9.4, 0.3]), ...leg('slatta', [-9.4, 0.3], [-8.4, -5.8])]), lake = journey(leg('dag')), hills = journey(leg('hos'))
   const cars = ['#c8402f', '#f0ead8', '#3f78b5', '#4f8a5a', '#8b93a8', '#e2a93a', '#2f3440', '#b8502f', '#dfe5ea', '#2f5490', '#8a2f3a', '#e9e4d6'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.35); return g }), routes = [e16, e16, e16, ring, ring, east, east, up, west, lake, hills, e16]
   const coaches = ([['350 Falun C', '350 Mora'], ['13 Gullnäsgården', '13 Runnvägen']] as [string, string][]).map((to) => { const g = kit.live(root); bus(kit, g, 'dala', { len: 0.5, h: 0.16, w: 0.108, y: 0.03, to }); return g })

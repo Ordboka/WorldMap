@@ -99,4 +99,53 @@ const gotland = defineVoyage({
   ],
 })
 
-export default [gothenburg, stockholm, malmo, night, jamtland, gotland]
+// The next two are from the open data of Trafiklab, by way of https://transitous.org, for Tuesday 12 January 2027. It is X 2000 that runs to Göteborg: the data says so itself.
+const west = defineVoyage({
+  id: 'west', kind: 'train',
+  by: 'SJ',
+  name: 'The Western Main Line', own: 'Västra stambanan',
+  from: 'Stockholm', to: 'Gothenburg',
+  // Train 429 there, and 438 back.
+  source: 'https://transitous.org',
+  vessel: () => import('./vehicles').then((m) => m.westTrain), cars: 5, gap: 0.3,
+  stops: [
+    { port: 'Stockholm', place: 'stockholm/stockholm', at: [59.32, 18], leave: at(1, 10, 18), back: { arrive: at(1, 17, 27) } },
+    { port: 'Katrineholm', place: 'sodermanland', at: [58.996, 16.208], arrive: at(1, 11, 13), leave: at(1, 11, 14), back: { arrive: at(1, 16, 31), leave: at(1, 16, 32) }, via: [[59.18, 17.6], [59.13, 17.2], [59.06, 16.59]], over: [['sweden/stockholm', 0.3], ['sweden/sodermanland', 1]] },
+    { port: 'Skövde', place: 'vastra-gotaland', at: [58.5, 14.3], arrive: at(1, 12, 19), leave: at(1, 12, 21), back: { arrive: at(1, 15, 22), leave: at(1, 15, 23) }, via: [[59.066, 15.11], [58.85, 14.66]], over: [['sweden/sodermanland', 0.2], ['sweden/orebro', 0.65], ['sweden/vastra-gotaland', 1]] },
+    { port: 'Gothenburg', place: 'vastra-gotaland/goteborg', at: [57.72, 12.02], arrive: at(1, 13, 47), back: { leave: at(1, 14, 11) }, via: [[58.2, 14.2], [58.0, 13.7], [58.02, 13.02], [57.98, 12.4]], over: [['sweden/vastra-gotaland', 1]] },
+  ],
+})
+const dala = defineVoyage({
+  id: 'dala', kind: 'train',
+  by: 'SJ',
+  name: 'The Dala Line', own: 'Dalabanan',
+  from: 'Stockholm', to: 'Falun',
+  // Train 20 there, and 17 back.
+  source: 'https://transitous.org',
+  vessel: () => import('./vehicles').then((m) => m.dalaTrain), cars: 5, gap: 0.3,
+  stops: [
+    { port: 'Stockholm', place: 'stockholm/stockholm', at: [59.32, 18], leave: at(1, 13, 43), back: { arrive: at(1, 12, 15) } },
+    { port: 'Uppsala', place: 'uppsala/uppsala', at: [59.858, 17.6], arrive: at(1, 14, 23), leave: at(1, 14, 24), back: { arrive: at(1, 11, 35), leave: at(1, 11, 36) }, over: [['sweden/stockholm', 0.5], ['sweden/uppsala', 1]] },
+    { port: 'Sala', place: 'vastmanland/sala', at: [59.925, 16.6], arrive: at(1, 14, 59), leave: at(1, 15), back: { arrive: at(1, 10, 57), leave: at(1, 10, 59) }, via: [[59.95, 17.2]], over: [['sweden/uppsala', 0.7], ['sweden/vastmanland', 1]] },
+    { port: 'Borlänge', place: 'dalarna', at: [60.5, 15.38], arrive: at(1, 16, 7), back: { arrive: at(1, 9, 54), leave: at(1, 9, 55) }, via: [[60.14, 16.17], [60.28, 15.98]], over: [['sweden/vastmanland', 0.4], ['sweden/dalarna', 1]] },
+    { port: 'Falun', place: 'dalarna/falun', at: [60.74, 15.75], arrive: at(1, 16, 25), back: { leave: at(1, 9, 36) }, via: [[60.64, 15.44]], over: [['sweden/dalarna', 1]] },
+  ],
+})
+// It runs for two months in the summer. These are the times of 2026, as those of 2027 are not out yet.
+const inland = defineVoyage({
+  id: 'inland', kind: 'train',
+  by: 'Inlandsbanan',
+  name: 'The Inland Line', own: 'Inlandsbanan',
+  from: 'Mora', to: 'Gällivare',
+  source: 'https://res.inlandsbanan.se/upload/pdf/tidtabeller/a4_tidtabell_2026.pdf',
+  vessel: () => import('./vehicles').then((m) => m.inlandTrain), cars: 1,
+  stops: [
+    { port: 'Mora', place: 'dalarna/mora', at: [61.33, 14.62], leave: at(1, 13, 52), back: { arrive: at(2, 12, 36) }, note: 'The real one only runs from the middle of June to the middle of August.' },
+    { port: 'Östersund', place: 'jamtland/ostersund', at: [63.19, 14.6], arrive: at(1, 20, 13), leave: at(2, 7, 29), back: { arrive: at(1, 22, 1), leave: at(2, 7, 7) }, note: 'Everybody gets off and finds a bed. The train goes on in the morning.', via: [[61.6, 14.66], [62.03, 14.4], [62.65, 14.2], [62.98, 14.25]], over: [['sweden/dalarna', 0.42], ['sweden/jamtland', 1]] },
+    { port: 'Vilhelmina', place: 'vasterbotten', at: [64.62, 16.65], arrive: at(2, 11, 27), back: { arrive: at(1, 17, 59) }, note: 'There is an hour for lunch in the timetable, at a halt just north of here.', via: [[63.83, 15.6], [64.12, 16.2]], over: [['sweden/jamtland', 0.65], ['sweden/vasterbotten', 1]] },
+    { port: 'Jokkmokk', place: 'norrbotten', at: [66.36, 19.78], arrive: at(2, 20, 12), back: { arrive: at(1, 9, 29) }, note: 'Just south of here the train stops for ten minutes, so that everybody can look at the Arctic Circle.', via: [[65.1, 17.11], [65.53, 17.53], [65.59, 19.17], [66.02, 19.62]], over: [['sweden/vasterbotten', 0.55], ['sweden/norrbotten', 1]] },
+    { port: 'Gällivare', place: 'norrbotten', at: [67.133, 20.65], arrive: at(2, 21, 39), back: { leave: at(1, 8) }, note: 'The line ends here, among the mines.', via: [[66.44, 20.3], [66.66, 20.74]], over: [['sweden/norrbotten', 1]] },
+  ],
+})
+
+export default [gothenburg, stockholm, malmo, night, jamtland, gotland, west, dala, inland]

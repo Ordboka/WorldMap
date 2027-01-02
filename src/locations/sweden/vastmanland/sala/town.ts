@@ -1,5 +1,6 @@
 // Everything around the finds: the village at the mine, the town that was moved away from the smoke, the park, the fields, the forest, and whoever is out on a morning in October.
 import * as T from 'three'
+import { carries } from '@/core/voyage'
 import { TAU, dice, hold, lerp, ramp } from '@/engine/ease'
 import type { Kit, P2 } from '@/engine/kit'
 import type { World3D } from '@/engine/world'
@@ -33,7 +34,7 @@ export function town(env: Env, ground: Ground) {
   // ---------- the town ----------
   put(church(kit, root), CHURCH[0], CHURCH[1], 0, 1.12, TOWN - 0.02); kit.area(root, GRAVEL, [[2.05, -4.6], [3.15, -4.6], [3.15, -4.95], [2.05, -4.95]], { y: TOWN - 0.045, h: 0.05 })
   kit.box(root, '#b9b2a6', 1.7, 0.05, 1.9, SQUARE[0], TOWN - 0.038, SQUARE[1] - 0.0); for (let i = 0; i < 8; i++) for (let j = 0; j < 9; j++) if ((i + j) % 2) kit.box(root, '#c6bfb2', 0.2, 0.052, 0.2, SQUARE[0] - 0.74 + i * 0.21, TOWN - 0.038, SQUARE[1] - 0.84 + j * 0.21)
-  put(townHall(kit, root), SQUARE[0], -7.42, 0, 1, TOWN - 0.02); put(museum(kit, root), AGUELI[0] + 0.05, AGUELI[1] - 0.2, 0, 1, TOWN - 0.02); put(station(kit, root), STATION[0], STATION[1], 0, 1); put(vasby(kit, root), VASBY[0], VASBY[1], 0.1, 1)
+  put(townHall(kit, root), SQUARE[0], -7.42, 0, 1, TOWN - 0.02); put(museum(kit, root), AGUELI[0] + 0.05, AGUELI[1] - 0.2, 0, 1, TOWN - 0.02); put(carries(station(kit, root), 'dala'), STATION[0], STATION[1], 0, 1); put(vasby(kit, root), VASBY[0], VASBY[1], 0.1, 1)
   kit.box(root, '#b7b0a4', 2.2, 0.06, 0.28, STATION[0], ground(STATION[0], STATION[1]) - 0.01, -11.37)
   const crossed = (x: number, z: number, w: number, d: number) => { for (const u of [-1, 0, 1]) for (const v of [-1, 0, 1]) if (ways.near(x + (u * w) / 2, z + (v * d) / 2).d < 0.045 || wet(x + (u * w) / 2, z + (v * d) / 2) < 0.12) return true; return false }
   // Streets with a ruler: rows of houses that look at them, and gardens behind.
@@ -99,7 +100,7 @@ function traffic({ kit, root, every }: Env) {
     else if (what === 'tractor') { g = kit.live(root); kit.box(g, '#3f8a4a', 0.14, 0.06, 0.07, 0.05, 0.06, 0); kit.box(g, '#33405a', 0.07, 0.08, 0.08, -0.04, 0.1, 0); kit.box(g, '#3f8a4a', 0.08, 0.012, 0.09, -0.04, 0.18, 0); for (const s of [-1, 1]) { kit.disk(g, '#22202b', 0.055, 0.03, -0.05, 0.055, s * 0.055 - 0.015, 0.055, 12).rotation.x = Math.PI / 2; kit.disk(g, '#22202b', 0.034, 0.024, 0.09, 0.034, s * 0.048 - 0.012, 0.034, 10).rotation.x = Math.PI / 2 } kit.cut(g, '#c8503a', [[-0.4, 0.05], [-0.14, 0.05], [-0.12, 0.13], [-0.42, 0.13]], 0.12); for (let i = 0; i < 9; i++) kit.ball(g, '#d9b06a', 0.026, -0.38 + 0.03 * i, 0.135, 0.03 * ((i % 3) - 1)); size = 1; axle = 0.09 }
     else g = kit.car(root, what)
     return { way, g, from, size, axle, speed, lane } })
-  const rail = ways.way('dala'), way = journey(rail.dots), sets = [{ s: train(kit, root, 'sj3000', 3), v: 1.4 }, { s: train(kit, root, 'malar', 3, { to: ['Sala', 'Stockholm C'] }), v: 1.4 }], GAP = 0.47, south = ways.way('branch'), down = journey(south.dots), local = train(kit, root, 'malar', 2, { to: ['Sala', 'Norrköping C'] })
+  const rail = ways.way('dala'), way = journey(rail.dots), sets = [{ s: train(kit, root, 'ic', 4), v: 1.4 }, { s: train(kit, root, 'malar', 3, { to: ['Sala', 'Stockholm C'] }), v: 1.4 }], GAP = 0.47, south = ways.way('branch'), down = journey(south.dots), local = train(kit, root, 'malar', 2, { to: ['Sala', 'Norrköping C'] })
   const stop = (() => { let best = 9, at = 0; rail.dots.forEach((p, i) => { const d = Math.hypot(p.x - STATION[0], p.z + 11.6); if (d < best) { best = d; at = (i / (rail.dots.length - 1)) * way.long } }); return at })()
   every((t) => {
     for (const { way, g, from, size, axle, speed, lane } of cars) { const s = ((t + from) % ROUND) * speed; g.visible = s < way.long; if (g.visible) { way.put(g, s, lane, 0.004, axle); g.scale.setScalar(Math.max(0.001, size * ramp(Math.min(s, way.long - s), 0.05, 0.4))) } }

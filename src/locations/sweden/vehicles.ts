@@ -44,6 +44,9 @@ const RAIL = {
   roslag: { body: '#3fa4df', roof: '#8fb6cf', skirt: '#2f86bd', doors: '#2f8cc4', rake: 0.3, form: 'flirt', name: [{ say: '@sl', ink: '#2374ae', up: 0.25, high: 0.14 }, { say: '720A', ink: '#ffffff', up: 0.14, at: -0.72, high: 0.06 }], face: { eyes: [[0.62, 0.26, 0.05, 0.05, 0, true], [0.5, 0.36, 0.1, 0.022, 0.1]] }, sign: AMBER },
   /** Snälltåget, Stockholm to Malmö and on to Germany: pale carriages with red ends behind a red engine (https://en.wikipedia.org/wiki/Snälltåget). */
   snall: { body: '#ece8e1', roof: '#8b9093', ends: '#d8262e', rake: 0, form: 'coach', text: { say: 'SNÄLLTÅGET', ink: '#d8262e' } },
+  /** SJ InterCity to Falun and Mora: ribbed carriages, all black, behind an Rc6 (https://commons.wikimedia.org/wiki/File:SJ_Rc6_1413_%2B_train,_Stockholm_C,_2019_(01).jpg).
+   * SJ 3000 comes to that line in 2030, and not before: https://via.tt.se/pressmeddelande/4663262/sj-moderniserar-snabbtaget-x55-for-ytterligare-20-ar-i-trafik */
+  ic: { body: '#3a3d42', roof: '#4b4f55', skirt: '#2b2d31', rake: 0, form: 'coach', text: { say: '@sj', ink: '#e6e8ea', high: 0.22 } },
   /** SJ's night train to Narvik: carriages of ribbed steel, darker below, with a red door at each end (B9, BC4 and WL4 at https://www.jarnvag.net/vagnguide). */
   night: { body: '#cfd2d3', roof: '#82888d', skirt: '#7b8289', ends: '#d3242c', rake: 0, form: 'coach', text: { say: '@sj', ink: '#3d4248', high: 0.22 } },
   /** The airport train to Arlanda, X3: pale grey, with a yellow nose (https://sv.wikipedia.org/wiki/X3_(tåg)). */
@@ -52,6 +55,7 @@ const RAIL = {
 /** What goes in front of carriages that have no driver's cab. */
 const ENGINES: Partial<Record<Rail, EngineLivery>> = {
   /** An Rc6 of SJ: grey, with a red front (the night train in Boden, February 2026: https://www.railpictures.net/photo/902441). */
+  ic: { body: '#34373c', line: '#54585f', roof: '#26282c', vents: '#1f2125', lean: 0.07 },
   night: { body: '#8b9197', line: '#b9bec2', roof: '#3d4248', nose: '#cf2530', lean: 0.07 },
   /** Snälltåget's Vectron: red, with white letters along the side. */
   snall: { body: '#d8232b', line: '#c01d25', vents: '#f4efe8', roof: '#43484e', nose: '#d8232b', lean: 0.26 },
@@ -59,7 +63,7 @@ const ENGINES: Partial<Record<Rail, EngineLivery>> = {
 /** Vy's trains from Oslo run here too, and are drawn in Norway. */
 export type Rail = keyof typeof RAIL | 'vy'
 /** The journeys in voyages.ts that you can go on with these trains wherever they are. The others run on many lines, so a scene says which journey a train is on, and only if it looks like the one that really runs there. */
-const SERVICE: Partial<Record<Rail, string[]>> = { snall: ['malmo'], night: ['night'] }
+const SERVICE: Partial<Record<Rail, string[]>> = { snall: ['malmo'], night: ['night'], ic: ['dala'], inland: ['inland'] }
 type Look = Omit<Parameters<typeof anyRailcar>[3], 'nose'>
 /** One carriage. `nose` 1 or -1 puts a driver's cab at that end, 2 at both. */
 export const railcar = (kit: Kit, g: T.Object3D, name: Rail, look: Look & { nose?: -1 | 0 | 1 | 2 }) => { g.name ||= `vehicle ${name}`; if (SERVICE[name]) carries(g, ...SERVICE[name]); return anyRailcar(kit, g, name === 'vy' ? name : RAIL[name], look) }
@@ -142,4 +146,4 @@ export function waxholmBoat(kit: Kit, g: T.Object3D, len: number) {
 
 const small = (name: Rail, n: number) => (kit: Kit, g: T.Object3D, i: number) => void wagon(kit, g, name, i, n, { len: 0.28, h: 0.13, w: 0.12, y: 0.03 })
 /** What can be boarded, small enough for the map of the country. Vy runs the trains from Oslo, and SJ Nord the ones from Trondheim. */
-export const malmoTrain = multiple('vy', 4, ['RE20 Malmö C', 'RE20 Oslo S']), stockholmTrain = multiple('sj3000', 4), merakerTrain = multiple('roros', 2), snallTrain = small('snall', 4), sleeper = small('night', 5)
+export const malmoTrain = multiple('vy', 4, ['RE20 Malmö C', 'RE20 Oslo S']), stockholmTrain = multiple('sj3000', 4), merakerTrain = multiple('roros', 2), snallTrain = small('snall', 4), sleeper = small('night', 5), westTrain = small('sj', 5), dalaTrain = small('ic', 5), inlandTrain = small('inland', 1)

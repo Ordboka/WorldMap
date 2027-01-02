@@ -1,6 +1,7 @@
+import { carries } from '@/core/voyage'
 import { defineScene } from '@/core/types'
 import { TAU, dice, lerp } from '@/engine/ease'
-import { dress, journey, shuttle } from '../land'
+import { dress, halt, journey, shuttle } from '../land'
 import { flag, home } from '../shared'
 import { train, turns } from '../vehicles'
 import { goteborg } from './goteborg'
@@ -18,7 +19,8 @@ export default defineScene(place, {
     const land = ground(), { spot, floor } = land
     kit.island(root, { r: land.rim, top: kit.water('#2f86b0', '#7fccd8'), soil: '#2c6d92', rock: '#8a7470' })
     const lines = dress(kit, root, land, { tint: june, lake: ['#2a74a6', '#8acbdc'], abroad: [['NORGE', 59.2, 11.55, 0.7, 20]] })
-    waters('gothenburg', journey(land, [[lines.ed], [lines.norge, [58.7, 12.45], [57.74, 12.03]], [lines.vastkust]], [[57.72, 12.06, 'Gothenburg']]))
+    halt(kit, root, land, lines.stambanan, [58.39, 13.85], 'west', 'SKÖVDE')
+    waters('west', journey(land, [[lines.stambanan, [59.15, 15], [57.72, 12.02]]], [[58.39, 13.85, 'Skövde'], [57.72, 12.02, 'Gothenburg']])); waters('gothenburg', journey(land, [[lines.ed], [lines.norge, [58.7, 12.45], [57.74, 12.03]], [lines.vastkust]], [[57.72, 12.06, 'Gothenburg']]))
     locate(land.locate); beyond(land)
 
     // ---------- houses, forest, fields and the churches between them ----------
@@ -47,7 +49,7 @@ export default defineScene(place, {
     flag(kit, root, harbour.x - 0.95, 0.06, harbour.z + 0.55, 0.62)
 
     // ---------- trains on their real lines, and cars ----------
-    const express = train(kit, root, 'sj', 4), locals = [turns(kit, root, every, 3, [['vy', 'gothenburg'], 'vast', 'avelia'], { to: { avelia: ['Vänersborg', 'Göteborg'] } }), train(kit, root, 'vast', 2), train(kit, root, 'vast', 1)], coast = turns(kit, root, every, 3, [['vy', 'gothenburg'], 'oresund']), cars = ['#c8402f', '#f0ead8', '#3f78b5', '#e2a93a', '#4f8a5a', '#2f3440', '#dfe3e4', '#7a4a94'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.42); return g })
+    const express = train(kit, root, 'sj', 4).map((g) => carries(g, 'west')), locals = [turns(kit, root, every, 3, [['vy', 'gothenburg'], 'vast', 'avelia'], { to: { avelia: ['Vänersborg', 'Göteborg'] } }), train(kit, root, 'vast', 2), train(kit, root, 'vast', 1)], coast = turns(kit, root, every, 3, [['vy', 'gothenburg'], 'oresund']), cars = ['#c8402f', '#f0ead8', '#3f78b5', '#e2a93a', '#4f8a5a', '#2f3440', '#dfe3e4', '#7a4a94'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.42); return g })
     let spared = false
     every((t) => {
       if (!spared) { spare(root); spared = true }

@@ -1,7 +1,7 @@
 import type * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, dice, lerp } from '@/engine/ease'
-import { dress, shuttle } from '../land'
+import { dress, journey, shuttle } from '../land'
 import { home } from '../shared'
 import { train } from '../vehicles'
 import { ground, july, wooded } from './ground'
@@ -18,10 +18,11 @@ export default defineScene(place, {
   view: { yaw: 8, pitch: 47, distance: 41, target: [0.4, 0, 0.4], portrait: { yaw: 0, pitch: 52, distance: 52, target: [0.4, 0, -0.6] } },
   // Half past eight in the evening, in the last week of July. The wheat is ripe and nobody wants to go in.
   sky: { day: ['#8fa6e0', '#ffcf9c'] },
-  build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
+  build({ kit, root, sound, sparks, secret, act, every, locate, beyond, waters }) {
     const land = ground()
     kit.island(root, { r: land.rim, top: '#b3b89f', soil: '#8a5a42', rock: '#77706c' })
     const lines = dress(kit, root, land, { tint: july, step: 0.2, lake: ['#3a7cb8', '#a9c6e6'], river: ['#3f83b8', '#b4d2e8'] })
+    waters('dala', journey(land, [[lines.dalabanan]], [[59.935, 16.64, 'Sala']]))
     locate(land.locate); beyond(land)
 
     // The camera looks in from the south, so nothing tall grows there.
@@ -55,7 +56,7 @@ export default defineScene(place, {
     }, { room: 0.28 })
 
     // ---------- trains on their real lines, one harvester, two balloons ----------
-    const express = train(kit, root, 'sj', 4), lake = train(kit, root, 'malar', 3, { to: ['Örebro C', 'Stockholm C'] }), dala = train(kit, root, 'sj3000', 3), forest = train(kit, root, 'bergslagen', 2), sala = train(kit, root, 'malar', 2, { to: ['Sala', 'Västerås C'] }), cars = ['#c8402f', '#f0ead8', '#3f78b5', '#e2a93a', '#4f8a5a', '#2f3440', '#8f9296', '#7a2f3a'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.4); return g })
+    const express = train(kit, root, 'sj', 4), lake = train(kit, root, 'malar', 3, { to: ['Örebro C', 'Stockholm C'] }), dala = train(kit, root, 'ic', 4), forest = train(kit, root, 'bergslagen', 2), sala = train(kit, root, 'malar', 2, { to: ['Sala', 'Västerås C'] }), cars = ['#c8402f', '#f0ead8', '#3f78b5', '#e2a93a', '#4f8a5a', '#2f3440', '#8f9296', '#7a2f3a'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.4); return g })
     const field = land.at(59.565, 16.36), reaper = combine(kit, root), air = [balloon(kit, root, '#e2503a', '#fbe7b8'), balloon(kit, root, '#3f7fb8', '#f6c23e')], gulls = Array.from({ length: 6 }, () => kit.gull(root, 0, 0, 0, 0.42)), clouds = [[-11, 6.6, -10, 1.2], [9, 6.8, -13, 1.1], [15, 6, 3, 0.9]].map(([x, y, z, s]) => kit.cloud(root, x, y, z, s, '#fff1e6'))
     const yachts = [[59.5, 16.75], [59.53, 16.95], [59.47, 17.02], [59.27, 15.75]].map(([a, b], i) => { const o = kit.boat(root, 0, 0, { len: 0.26, color: '#f7f5ee', cabin: '' }), p = land.at(a, b); kit.rod(o, '#8a6a4c', [0.02, 0, 0], [0.02, 0.38, 0], 0.007); kit.cut(o, i % 2 ? '#ffffff' : '#e0705a', [[0, 0.06], [-0.12, 0.06], [0, 0.36]], 0.008); kit.cut(o, '#ffffff', [[0.03, 0.06], [0.12, 0.05], [0.03, 0.32]], 0.008); return { o, p, y: land.near(p[0], p[1], 3)?.l.y ?? 0.1 } })
     every((t) => {

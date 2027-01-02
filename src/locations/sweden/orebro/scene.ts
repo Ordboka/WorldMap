@@ -24,6 +24,7 @@ export default defineScene(place, {
     // No bus stop where a celebration writes its last letter.
     land.bar(0.2, 0.3, 0.05); land.bar(0.2, 1, 0.05)
     const lines = dress(kit, root, land, { tint: april, lake: ['#2f6f9c', '#9fd0de'], river: ['#3a7fa6', '#a4d6e2'], road: '#5d5e66' })
+    waters('west', journey(land, [[lines.stambanan]]))
     halt(kit, root, land, lines.stambanan, [59.066, 15.11], 'stockholm', 'HALLSBERG')
     waters('stockholm', journey(land, [[lines.varmland, [59.25, 13.9], [58.96, 14.58]], [lines.stambanan, [58.98, 14.6], [59, 16.2]]], [[59.045, 15.1, 'Hallsberg']]))
     locate(land.locate); beyond(land)
@@ -64,7 +65,7 @@ export default defineScene(place, {
     for (let i = 0, n = 0; i < 900 && n < 46; i++) { const x = lerp(-6, 9, dice(i, 31)), z = lerp(-1, 14, dice(i, 32)), r = 0.07 + 0.09 * dice(i, 33); if (!land.own(x, z) || !farmed(x, z, land.metres(x, z)) || !land.free(x, z, r) || !land.level(x, z, r, 0.02)) continue; n++; kit.disk(root, mirror, r, 0.008, x, land.floor(x, z) + 0.004, z, r, 14).scale.z = 0.55 }
 
     // ---------- traffic: the main line, the line through the iron country, and the oldest one of all with steam ----------
-    const LOW = { h: 0.14 }, express = turns(kit, root, every, 4, [['sj3000', 'stockholm'], 'sj'], LOW), local = train(kit, root, 'bergslagen', 3, LOW), north = train(kit, root, 'bergslagen', 2, LOW), west = train(kit, root, 'varmland', 2, LOW), old = steamTrain(kit, root), cars = ['#c8402f', '#f0ead8', '#3f78b5', '#e2a93a', '#4f8a5a', '#2f3440', '#d9dde0', '#7a4a94', '#e0672c', '#5f9ab8'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.42); return g })
+    const LOW = { h: 0.14 }, express = turns(kit, root, every, 4, [['sj3000', 'stockholm'], ['sj', 'west']], LOW), local = train(kit, root, 'bergslagen', 3, LOW), north = train(kit, root, 'bergslagen', 2, LOW), west = train(kit, root, 'varmland', 2, LOW), old = steamTrain(kit, root), cars = ['#c8402f', '#f0ead8', '#3f78b5', '#e2a93a', '#4f8a5a', '#2f3440', '#d9dde0', '#7a4a94', '#e0672c', '#5f9ab8'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.42); return g })
     old.forEach((o) => o.scale.setScalar(0.8)); const puffs = Array.from({ length: 6 }, () => puff(kit, root, 0.4))
     /** Up and down a line, with the carriages out of sight at both ends. */
     const ride = (o: T.Object3D[], l: Line, t: number, v: number, [a, b]: [number, number] = [0, l.way.long], gap = 0.48) => { const own = gap * (o.length - 1), from = a + own + 0.3, to = b - 0.3, long = to - from, k = (t * v) % (2 * long + 4), back = k > long + 2; run(o, l, back ? to - own - Math.min(long, k - long - 2) : from + Math.min(long, k), back, gap); return back }

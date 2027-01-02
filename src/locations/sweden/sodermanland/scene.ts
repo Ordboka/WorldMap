@@ -25,8 +25,8 @@ export default defineScene(place, {
     const land = ground(), sea = (x: number, z: number) => land.height(x, z) < -0.02 && land.inside(x, z)
     kit.island(root, { r: land.rim, top: kit.water('#3a86ae', '#a5d6de'), soil: '#8a6a50', rock: '#77706c' })
     const lines = dress(kit, root, land, { tint: may, step: 0.2, sea: ['#3a86ae', '#a5d6de'], lake: ['#3a86ae', '#a5d6de'], river: ['#4591b8', '#b0dce2'] })
-    halt(kit, root, land, lines.vastra, [58.996, 16.208], ['stockholm', 'malmo'], 'KATRINEHOLM')
-    waters('stockholm', journey(land, [[lines.vastra, [59.07, 15.5], [59.24, 17.72]]], [[58.995, 16.2, 'Katrineholm']])); waters('malmo', journey(land, [[lines.vastra, [59.24, 17.72], [58.995, 16.2]]]))
+    halt(kit, root, land, lines.vastra, [58.996, 16.208], ['stockholm', 'malmo', 'west'], 'KATRINEHOLM')
+    for (const id of ['stockholm', 'west']) waters(id, journey(land, [[lines.vastra, [59.07, 15.5], [59.24, 17.72]]], [[58.995, 16.2, 'Katrineholm']])); waters('malmo', journey(land, [[lines.vastra, [59.24, 17.72], [58.995, 16.2]]]))
     locate(land.locate); beyond(land)
     // The camera looks in from the south, so nothing tall grows there.
     for (const [k, r] of [['harpsund', 1], ['sundby', 1], ['sigurd', 0.8], ['gripsholm', 1]] as const) { const s = land.spot(k); for (const x of [-0.8, 0, 0.8]) land.keep(s.x + x, s.z + s.r + r * 0.6, r * 0.8) }
@@ -70,7 +70,7 @@ export default defineScene(place, {
     for (let i = 0; i < 5000 && rocks.length < 95; i++) { const x = lerp(3, 16, dice(i, 51)), z = lerp(1, 14, dice(i, 52)), r = 0.05 + 0.13 * dice(i, 53) ** 2; if (!sea(x, z) || [0, 1, 2, 3, 4, 5].some((k) => !sea(x + Math.cos(k) * (r + 0.1), z + Math.sin(k) * (r + 0.1))) || Math.hypot(x - t0.x - 0.34, z - t0.z - 0.42) < 1.65 + r || wake.some((v) => Math.hypot(v.x - x, v.z - z) < r + 0.4) || ![0.5, 0.9, 1.4].some((q) => [0, 1, 2, 3, 4, 5, 6, 7].some((k) => land.own(x + Math.cos(k * 0.785) * q * 1.6, z + Math.sin(k * 0.785) * q * 1.6) && land.height(x + Math.cos(k * 0.785) * q * 1.6, z + Math.sin(k * 0.785) * q * 1.6) > 0)) || rocks.some(([a, b, q]) => Math.hypot(a - x, b - z) < r + q + 0.12)) continue; rocks.push([x, z, r]); skerry(kit, root, x, z, r, i); if (r > 0.11) blossom(kit, root, x, z, 0.03, 0.17, i) }
 
     // ---------- trains in their colours, steam at Mariefred, and boats ----------
-    const express = turns(kit, root, every, 4, ['snall', ['sj3000', 'stockholm'], 'sj']), lake = train(kit, root, 'malar', 4, { to: ['Eskilstuna C', 'Stockholm C'] }), coast = train(kit, root, 'malar', 3, { to: ['Norrköping C', 'Stockholm C'] }), cross = train(kit, root, 'malar', 2, { to: ['Sala', 'Norrköping C'] }), steam = steamTrain(kit, root), puff = smoke(kit, steam[0], [0.1, 0.22, 0], 4)
+    const express = turns(kit, root, every, 4, ['snall', ['sj3000', 'stockholm'], ['sj', 'west']]), lake = train(kit, root, 'malar', 4, { to: ['Eskilstuna C', 'Stockholm C'] }), coast = train(kit, root, 'malar', 3, { to: ['Norrköping C', 'Stockholm C'] }), cross = train(kit, root, 'malar', 2, { to: ['Sala', 'Norrköping C'] }), steam = steamTrain(kit, root), puff = smoke(kit, steam[0], [0.1, 0.22, 0], 4)
     const cars = ['#c8402f', '#f0ead8', '#3f78b5', '#e2a93a', '#4f8a5a', '#2f3440', '#dfe3e6', '#8f3b34', '#5f7f8f', '#d9d2c0'].map((c) => { const o = kit.car(root, c); o.scale.setScalar(0.42); return o })
     const maja = steamer(kit, root, 0.72), reek = smoke(kit, maja, maja.funnel, 3), mlane = new T.CatmullRomCurve3([[59.335, 17.42], [59.36, 17.55], [59.33, 17.68], [59.3, 17.55]].map(([a, b]) => land.locate(a, b).setY(0)), true), yachts = Array.from({ length: 6 }, (_, i) => yacht(kit, root, 0.42, ['#ffffff', '#24466e', '#f4efe2'][i % 3]))
     const sail = (o: T.Object3D, c: T.CatmullRomCurve3, k: number, lean = 0) => { const u = ((k % 1) + 1) % 1, p = c.getPointAt(u), d = c.getTangentAt(u); o.position.set(p.x, 0.02, p.z); o.rotation.set(lean, Math.atan2(-d.z, d.x), 0, 'YXZ') }

@@ -15,7 +15,7 @@ import type { Stage } from './stage'
 export function life({ kit, root, every, ground }: Stage) {
   const W = LAKE + 0.012, v = new T.Vector3(), w = new T.Vector3()
   // ---------- rails and roads ----------
-  const rail = journey(ways.way('rail').dots), north = journey(ways.way('north').dots), day = train(kit, root, 'sj3000', 3, { len: 0.62, h: 0.19, w: 0.16 }), inland1 = train(kit, root, 'inland', 1, { len: 0.62, h: 0.19, w: 0.16 })
+  const rail = journey(ways.way('rail').dots), north = journey(ways.way('north').dots), day = train(kit, root, 'ic', 4, { len: 0.62, h: 0.19, w: 0.16 }), inland1 = train(kit, root, 'inland', 1, { len: 0.62, h: 0.19, w: 0.16 })
   const J = (n: string) => journey(ways.way(n as 'e45').dots), e45 = J('e45'), orsa = J('orsa'), r70 = J('r70'), alv = J('alv'), vasa = J('vasa'), ox = J('oxberg'), nus = J('nusnas'), sund = J('sund'), ryssa = J('ryssa')
   const routes = [e45, e45, e45, e45, orsa, r70, r70, alv, ox, nus, sund, ryssa, vasa], cars = ['#c8402f', '#f0ead8', '#3f78b5', '#4f8a5a', '#8b93a8', '#e2a93a', '#2f3440', '#b8502f', '#dfe5ea', '#2f5490', '#8a2f3a', '#5f8a9a', '#c9b28a'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.35); return g })
   const coaches = ([['397 Älvdalen', '397 Mora station'], ['311 Mora station', '311 Malung']] as [string, string][]).map((to) => { const g = kit.live(root); bus(kit, g, 'dala', { len: 0.5, h: 0.16, w: 0.115, y: 0.03, to }); return g })

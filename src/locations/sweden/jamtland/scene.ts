@@ -19,7 +19,7 @@ export default defineScene(place, {
     const land = ground()
     kit.island(root, { ...ISLE, top: '#aeb5a2', soil: '#7d5540', rock: '#6f6d70' })
     const lines = dress(kit, root, land, { tint: autumn, lake: ['#1f5f8f', '#8fc4d6'], abroad: [['NORGE', 63.95, 12.35, 0.95, 62]] })
-    waters('jamtland', journey(land, [[lines.mittbanan, undefined, [63.18, 14.77]]], [[63.399, 13.08, 'Åre'], [63.18, 14.77, 'Östersund']]))
+    waters('inland', journey(land, [[lines.south], [lines.mittbanan, [63.055, 14.955], [63.27, 14.74]], [lines.north]], [[63.18, 14.77, 'Östersund']])); waters('jamtland', journey(land, [[lines.mittbanan, undefined, [63.18, 14.77]]], [[63.399, 13.08, 'Åre'], [63.18, 14.77, 'Östersund']]))
     locate(land.locate); beyond(land)
 
     // ---------- the big bear of Sveg ----------

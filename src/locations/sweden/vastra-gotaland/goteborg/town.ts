@@ -71,7 +71,7 @@ export function town(world: Env, ground: Ground) {
   plaza('#c7bcab', -4.1, -9.0, 1.6, 2.2, G + 0.085); put(artMuseum(kit, root), [-4.05, -10.62], 0, 0.9, G + 0.12); put(cityTheatre(kit, root), [-5.42, -8.84], Math.PI / 2, 0.84, G + 0.12); put(concertHall(kit, root), [-2.8, -9.1], -Math.PI / 2, 0.92, G + 0.12)
   { const g = put(kit.group(root), FISH, 0.42); fishChurch(kit, g).position.z = -0.12; kit.box(g, '#c9c2b3', 1.1, 0.03, 1.15, 0.02, -0.026, 0.1) }
   plaza('#c9c2b3', -3.45, 3.9, 1.45, 1.3); put(cityHall(kit, root, true), [-3.45, 4.84], Math.PI); put(cityHall(kit, root), [-2.22, 3.88], -Math.PI / 2, 0.8)
-  put(cathedral(kit, root), [-1.55, 0.7], -0.12); put(spire(kit, root, '#b9614a', '#7fb09a', 0.72, 1.1), [-1.45, 4.22], -0.18); put(kronhuset(kit, root), [-1.4, 5.1], 0.2, 0.85); put(mall(kit, root), [-5.35, 4.1], 0.04, 0.9); put(carries(station(kit, root), 'gothenburg'), [-6.95, 3.4], Math.PI, 0.95)
+  put(cathedral(kit, root), [-1.55, 0.7], -0.12); put(spire(kit, root, '#b9614a', '#7fb09a', 0.72, 1.1), [-1.45, 4.22], -0.18); put(kronhuset(kit, root), [-1.4, 5.1], 0.2, 0.85); put(mall(kit, root), [-5.35, 4.1], 0.04, 0.9); put(carries(station(kit, root), 'gothenburg', 'west'), [-6.95, 3.4], Math.PI, 0.95)
   put(opera(kit, root), [-2.35, 6.86], -0.1, 0.95); put(lipstick(kit, root), [-5.35, 7.02], 0.15); put(gothia(kit, root), [-7, -8.42], 0.6, 1); put(palmHouse(kit, root), [-6.9, -2.1], 0.5)
   // The big theatre by the moat, and the square with a horse that everybody waits under.
   { const g = put(kit.group(root), [-4.72, -3.72]); kit.box(g, '#ead9b0', 0.42, 0.34, 0.5); kit.box(g, '#d8c191', 0.3, 0.5, 0.26, 0, 0, -0.08); for (let i = 0; i < 5; i++) kit.box(g, '#f8f4ea', 0.022, 0.24, 0.022, -0.16 + i * 0.08, 0.03, 0.27); kit.box(g, '#f8f4ea', 0.4, 0.03, 0.07, 0, 0.27, 0.265) }
@@ -197,7 +197,7 @@ function traffic({ kit, root, every, waters }: Env, ground: Ground) {
     return { p, set } })
   every((t) => { for (const { p, set } of fleet) set.forEach((g, i) => p.put(g, t, i)) })
   // Centralen is the end of the line. What comes in has to go out again the same way.
-  const rail = [...ways.way('rail').dots].reverse(), way = journey(rail), sets = [{ s: turns(kit, root, every, 3, [['vy', 'gothenburg'], 'vast', 'avelia'], { to: { avelia: ['Göteborg C', 'Vänersborg C'] } }), v: 1.4 }, { s: train(kit, root, 'sj', 4), v: 1.7 }], GAP = 0.47, REST = 9, times = sets.map(({ s, v }) => (2 * (way.long - s.length * GAP - 0.35)) / v + REST + 3), all = times[0] + times[1]
+  const rail = [...ways.way('rail').dots].reverse(), way = journey(rail), sets = [{ s: turns(kit, root, every, 3, [['vy', 'gothenburg'], 'vast', 'avelia'], { to: { avelia: ['Göteborg C', 'Vänersborg C'] } }), v: 1.4 }, { s: train(kit, root, 'sj', 4).map((g) => carries(g, 'west')), v: 1.7 }], GAP = 0.47, REST = 9, times = sets.map(({ s, v }) => (2 * (way.long - s.length * GAP - 0.35)) / v + REST + 3), all = times[0] + times[1]
   every((t) => { const k = (t + 6) % all; sets.forEach(({ s, v }, j) => { const q = j ? k - times[0] : k, len = s.length * GAP, long = way.long - len - 0.35, trip = long / v, u = q < trip ? long * Math.sin((Math.max(0, q / trip) * Math.PI) / 2) : q < trip + REST ? long : long * Math.cos((Math.min(1, (q - trip - REST) / trip) * Math.PI) / 2); s.forEach((c, i) => { way.put(c, u + GAP / 2 + (s.length - 1 - i) * GAP, 0, 0.022, 0.13); c.visible = q >= 0 && q < 2 * trip + REST }) }) })
 }
 

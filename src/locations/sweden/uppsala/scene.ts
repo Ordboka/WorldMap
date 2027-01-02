@@ -18,7 +18,7 @@ export default defineScene(place, {
     const land = ground()
     kit.island(root, { r: land.rim, top: kit.water('#2f7899', '#9cc6d2'), soil: '#8a5a42', rock: '#77706c' })
     const lines = dress(kit, root, land, { tint: april, lake: ['#2c6d93', '#9cc6d6'] })
-    waters('night', journey(land, [[lines.ostkust]], [[59.86, 17.78, 'Uppsala']]))
+    waters('dala', journey(land, [[lines.ostkust, [59.33, 18], [60.04, 17.775]], [lines.dalabanan]], [[59.86, 17.78, 'Uppsala']])); waters('night', journey(land, [[lines.ostkust]], [[59.86, 17.78, 'Uppsala']]))
     // Dalarna meets this county in one single point, at the river. That is not next door, so it gets no sign.
     const corner = land.at(60.195, 16.705); locate(land.locate); beyond({ ...land, taken: (x, z) => x < corner[0] + 0.5 && z > corner[1] - 9 && z < corner[1] + 4 })
     // The camera looks in from the south, so nothing tall grows there.
@@ -60,7 +60,7 @@ export default defineScene(place, {
     })
 
     // ---------- trains in their colours, a steam train on the narrow line, and the yellow ferry to Gräsö ----------
-    const express = turns(kit, root, every, 4, ['night', 'sj3000']), local = train(kit, root, 'upp', 3, { to: ['Gävle C', 'Uppsala C'] }), west = train(kit, root, 'malar', 3, { to: ['Västerås C', 'Stockholm C'] }), dala = train(kit, root, 'bergslagen', 2), main = lines.ostkust, end = main.way.long, uppsalaC = nearest(main.way, land.locate(59.86, 17.78))
+    const express = turns(kit, root, every, 4, ['night', 'sj3000', 'ic']), local = train(kit, root, 'upp', 3, { to: ['Gävle C', 'Uppsala C'] }), west = train(kit, root, 'malar', 3, { to: ['Västerås C', 'Stockholm C'] }), dala = train(kit, root, 'bergslagen', 2), main = lines.ostkust, end = main.way.long, uppsalaC = nearest(main.way, land.locate(59.86, 17.78))
     const steam = [0, 1, 2].map((i) => { const c = kit.live(root); if (i) { kit.box(c, i > 1 ? '#7a4a30' : '#8a5636', 0.3, 0.1, 0.12, 0, 0.045, 0); kit.box(c, kit.window, 0.25, 0.035, 0.125, 0, 0.09, 0); kit.box(c, '#4a4e55', 0.32, 0.02, 0.14, 0, 0.145, 0) } else { kit.box(c, '#23262d', 0.3, 0.03, 0.12, 0, 0.035, 0); const b = kit.disk(c, '#2f5a44', 0.045, 0.18, -0.03, 0.105, 0, 0.045, 12); b.rotation.z = -Math.PI / 2; kit.box(c, '#2f5a44', 0.1, 0.12, 0.12, -0.09, 0.06, 0); kit.box(c, '#23262d', 0.12, 0.015, 0.14, -0.09, 0.18, 0); kit.disk(c, '#23262d', 0.014, 0.07, 0.11, 0.14, 0, 0.022, 8); kit.ball(c, '#e2b04a', 0.02, 0.04, 0.155, 0) } for (const u of [-0.09, 0.09]) for (const v of [-0.05, 0.05]) kit.disk(c, '#8a2f2a', 0.03, 0.012, u, 0.03, v, 0.03, 10).rotation.x = Math.PI / 2; return c }), puffs = [0, 1, 2].map(() => { const p = kit.live(root); kit.ball(p, '#f1f1ee', 0.06); return p })
     const cars = ['#c8402f', '#f0ead8', '#3f78b5', '#e2a93a', '#4f8a5a', '#2f3440', '#8f9aa3', '#a8483a', '#d8d4c8', '#54708a'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.42); return g }), ferry = roadFerry(kit, root); ferry.scale.setScalar(0.8)
     const sails = Array.from({ length: 5 }, (_, i) => { const b = kit.boat(root, 0, 0, { len: 0.26, color: '#f7f5ee', cabin: '' }); kit.rod(b, '#8a6a4c', [0.02, 0, 0], [0.02, 0.36, 0], 0.007); kit.cut(b, i % 3 ? '#ffffff' : '#e0705a', [[0, 0.06], [-0.12, 0.06], [0, 0.34]], 0.008); kit.cut(b, '#ffffff', [[0.03, 0.06], [0.12, 0.05], [0.03, 0.3]], 0.008); return b })

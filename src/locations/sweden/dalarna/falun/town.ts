@@ -1,4 +1,5 @@
 // The houses of Falun: stone round the square, small red cottages where the miners lived, the buildings of the mine, two hills for people who like to fall slowly, and gold leaves on all of it.
+import { carries } from '@/core/voyage'
 import * as T from 'three'
 import { TAU, dice, lerp } from '@/engine/ease'
 import type { Kit, P2 } from '@/engine/kit'
@@ -39,7 +40,7 @@ export function town(kit: Kit, root: T.Object3D, ground: Height) {
   heaps.forEach(([x, z, r, h], i) => { if (ways.near(x, z).d < r * 0.9 || inland(x, z) < r * 0.6) return; slag(kit, root, x, ground(x, z), z, r, h, i); taken.push([x, z, r + 0.08]) })
 
   // ---------- what everybody knows ----------
-  put(kristine(kit, root), KRISTINE, level(KRISTINE), -0.14, 0.9); put(oldChurch(kit, root), CHURCH, level(CHURCH), 0.05); put(station(kit, root), [STATION[0], STATION[1] - 0.04], level(STATION), 0.02)
+  put(kristine(kit, root), KRISTINE, level(KRISTINE), -0.14, 0.9); put(oldChurch(kit, root), CHURCH, level(CHURCH), 0.05); put(carries(station(kit, root), 'dala'), [STATION[0], STATION[1] - 0.04], level(STATION), 0.02)
   kit.box(root, '#c9c2b4', 1.5, 0.05, 0.14, STATION[0] + 0.05, level(STATION) - 0.01, STATION[1] + 0.27)
   // The square with the town hall on it, plaster and a small clock tower.
   { const [x, z] = SQUARE, y = level(SQUARE); kit.box(root, '#c3b8a6', 1.3, 0.42, 1.02, x, y - 0.402, z + 0.08); for (let i = 0; i < 8; i++) kit.box(root, '#b3a793', 1.3, 0.004, 0.012, x, y + 0.017, z - 0.38 + i * 0.13); const h = kit.group(root, x + 0.8, y, z + 0.02); h.rotation.y = -Math.PI / 2; h.scale.setScalar(0.9); kit.block(h, '#e8c98a', 0.86, 0.36, 0.28, 0, 0, { roof: '#8f5648', trim: '#f6ecd6', lit: 0.6 }); kit.box(h, '#e8c98a', 0.16, 0.5, 0.16, 0, 0, 0.06); kit.disk(h, WHITE, 0.05, 0.012, 0, 0.43, 0.142, 0.05, 14).rotation.x = Math.PI / 2; kit.lathe(h, '#6fa592', [[0.12, 0], [0.09, 0.05], [0.03, 0.1], [0.03, 0.17], [0, 0.26]], 0, 0.5, 0.06, 8) }
