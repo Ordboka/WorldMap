@@ -62,17 +62,6 @@ So you could stand in Malmö and wait for the local train, and meanwhile pass a 
 The purple trains on the map are Pågatåg, which go to every corner of Skåne. The grey ones go over the bridge to Copenhagen. There is real water outside the window.`,
       source: 'https://publicartagencysweden.com/konst/elsewhere/',
     },
-    library: {
-      name: 'A calendar with books in it',
-      icon: '📚',
-      fact: 'The city library looks out on the park through a wall of glass, eighteen metres high. The architect called it the Calendar of Light. Spring, summer, autumn and winter go by outside, and inside somebody turns a page.',
-      more: `The architect was Henning Larsen from Denmark, and the new part opened in 1997. There are about 1,400 square metres of glass towards the trees.
-
-The red castle beside it is not a castle. It was built as a museum and opened in 1901, and became a library in 1946, when the museum had moved to the real castle on the other side of the park. Between the old and the new there is a round building, so that they need not look each other in the eye.
-
-There is no need to borrow anything. You can come in, sit down by the window, and read the same book until the leaves have gone.`,
-      source: 'https://malmo.se/Uppleva-och-gora/Biblioteken/Vara-bibliotek/Stadsbiblioteket/Om-Malmo-stadsbibliotek/Om-huset-och-dess-historia.html',
-    },
     mill: {
       name: 'A mill where the guns were',
       icon: '🌬️',

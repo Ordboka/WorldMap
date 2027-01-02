@@ -86,19 +86,6 @@ It opened in August 2005, where ships had been built until not long before. For 
     },
   },
   secrets: {
-    sink: {
-      name: 'The bus that runs on leftovers',
-      icon: '🍌',
-      difficulty: 'medium',
-      clue: 'Somebody left a banana skin where a lorry comes to fetch things.',
-      fact: 'In Turning Torso the kitchen sinks have teeth. 147 flats grind their leftovers and send them down a pipe to a tank. They become biogas, and biogas is what city buses in Malmö run on. So today\'s bus may be powered by last week\'s dinner.',
-      more: `A lorry comes by and empties the tank. The scraps are left to rot in a closed place without air, and what they give off is gas.
-
-It worked so well that other builders took it up. Here in the block Fullriggaren, which is named after a full-rigged ship, there are about 600 flats with the same thing in the kitchen.
-
-Press the button, and it sounds as if something large under the sink is enjoying its dinner.`,
-      source: 'https://malmo.se/Stadsutveckling/Stadsutvecklingsomraden/Vastra-Hamnen/Hallbarhetssatsningar-i-Vastra-Hamnen.html',
-    },
     boxes: {
       name: 'One flat for you, one for a bird',
       icon: '🐦',
@@ -163,19 +150,6 @@ So nearly everything you see here stands on what used to be water: the tower, th
 
 Nobody swims to the Money Box now. But young people in Malmö still prove things to each other in the water, a few hundred metres to the west.`,
       source: 'https://malmo.se/Uppleva-och-gora/Arkitektur-och-kulturarv/Kulturarv-Malmo/Platser-och-byggnader/Vastra-hamnen.html',
-    },
-    hill: {
-      name: 'The hill that plays music',
-      icon: '🎶',
-      difficulty: 'easy',
-      clue: 'In the far north there is a bowl of grass with posts around it. Listen.',
-      fact: 'In the park by the sea there is a hill with loudspeakers in it. The head gardener of Malmö helped to think it up. You could lie in the grass and hear music and sound art, and the sea played along. Then it kept breaking down. Now you may bring your own music.',
-      more: `It is called Ljudkullen, the Sound Hill. The music used to be played by remote control, and there was often something wrong with it. So the city took that part out and left the loudspeakers.
-
-If you want to use them, you have to ask for a permit first. This is Sweden.
-
-The rest of the park, Scaniaparken, is mostly grass and sky. There are hardly any trees. The city itself says that many people in Malmö have never found it.`,
-      source: 'https://malmo.se/Uppleva-och-gora/Natur-och-parker/Parker-i-Malmo/Scaniaparken.html',
     },
     crane: {
       name: 'The tears of Malmö',

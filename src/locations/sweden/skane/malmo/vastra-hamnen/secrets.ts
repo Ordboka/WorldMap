@@ -2,49 +2,12 @@
 import * as T from 'three'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import { show } from '../../../shared'
-import { bus } from '../../../vehicles'
 import { leafy } from '../models'
 import { local, stroll, swing, type Cue, type Stage } from '../stage'
 import { G } from './land'
-import { SIZE, reach, splash, spot } from './sights'
+import { reach, splash, spot } from './sights'
 
-export function secrets(s: Stage) { sink(s); boxes(s); saab(s); heat(s); whale(s); stones(s); hill(s) }
-
-// ---------- the bus that runs on leftovers ----------
-function sink(s: Stage) {
-  const { kit, root, sound, sparks, secret } = s, g = kit.live(root, 6.1, G, -5), STEEL = '#b9c2c7'; g.rotation.y = 0.1
-  // What is always here: the lid of the tank, and a banana skin that missed.
-  kit.disk(g, '#8c9298', 0.13, 0.02, -0.1, 0, 0.1, 0.13, 20); kit.disk(g, '#6b7178', 0.1, 0.012, -0.1, 0.02, 0.1, 0.1, 20); kit.box(g, '#4a5058', 0.07, 0.012, 0.014, -0.1, 0.032, 0.1)
-  const skin = (p: T.Object3D) => { for (let i = 0; i < 4; i++) { const a = (i / 4) * TAU + 0.4; kit.tube(p, '#f2c935', [[0, 0.045, 0], [Math.cos(a) * 0.035, 0.035, Math.sin(a) * 0.035], [Math.cos(a) * 0.065, 0.006, Math.sin(a) * 0.065]], 0.011) } kit.rod(p, '#8a6a2c', [0, 0.04, 0], [0.006, 0.07, 0], 0.008) }; const lost = kit.group(g, 0.12, 0, 0.17); skin(lost)
-  // The kitchen, sawn through so that one can see where it goes.
-  const room = kit.live(g, -0.62, 0, -0.05); kit.box(room, '#f6f1e4', 0.56, 0.03, 0.42, 0, 0.3, 0); kit.box(room, '#e9d9b8', 0.56, 0.44, 0.02, 0, 0.33, -0.2); kit.box(room, '#dfe6e2', 0.02, 0.44, 0.42, -0.27, 0.33, 0); kit.box(room, kit.window, 0.16, 0.14, 0.01, 0.1, 0.52, -0.186); kit.box(room, '#8a98a0', 0.5, 0.3, 0.02, 0, 0, -0.2)
-  kit.box(room, '#3f8f8a', 0.5, 0.11, 0.13, 0, 0.33, -0.12); kit.box(room, '#f1ede2', 0.52, 0.014, 0.15, 0, 0.44, -0.12); kit.box(room, STEEL, 0.16, 0.012, 0.1, 0.02, 0.447, -0.11); kit.box(room, '#5b646a', 0.12, 0.004, 0.07, 0.02, 0.459, -0.11); kit.tube(room, STEEL, [[0.02, 0.45, -0.17], [0.02, 0.54, -0.17], [0.02, 0.55, -0.13], [0.02, 0.52, -0.12]], 0.007)
-  const teeth = kit.live(room, 0.02, 0.37, -0.03); kit.disk(teeth, '#8c9298', 0.045, 0.075, 0, -0.03, 0, 0.045, 14); kit.disk(teeth, '#e0503c', 0.047, 0.014, 0, 0, 0, 0.047, 14); const pipe: [number, number, number][] = [[0.02, 0.34, -0.03], [0.02, 0.2, -0.03], [0.1, 0.1, 0.02], [0.3, 0.06, 0.12]]; kit.tube(room, kit.glass('#cfe6ee', 0.45), pipe, 0.026)
-  const tank = kit.live(g, -0.1, 0, 0.1); kit.disk(tank, kit.glass('#cfe6ee', 0.4), 0.15, 0.2, 0, 0.0, 0, 0.15, 22); const level = kit.live(tank); kit.disk(level, '#8a7a3a', 0.138, 1, 0, 0, 0, 0.138, 20); kit.disk(tank, STEEL, 0.155, 0.014, 0, 0.2, 0, 0.155, 22)
-  const cook = local(s, room, 3, 0.34, { trousers: '#3f5b6e' }, '#e0b84a'); kit.box(cook.g, '#ffffff', 0.13, 0.19, 0.03, 0, 0.13, 0.085)
-  const scraps = [0, 1, 2, 3, 4].map((i) => { const q = kit.live(room); if (i === 0) skin(q); else if (i === 1) { kit.ball(q, '#f4ead0', 0.018, 0, 0.03, 0, 0.022); for (const y of [0.008, 0.056]) kit.disk(q, '#c8402f', 0.026, 0.008, 0, y, 0, 0.02, 10) } else if (i === 2) { kit.rod(q, '#eef0ea', [-0.05, 0.02, 0], [0.04, 0.02, 0], 0.005); for (const x of [-0.03, -0.01, 0.01]) kit.rod(q, '#eef0ea', [x, 0, 0], [x, 0.04, 0], 0.004); kit.ball(q, '#c3cfd2', 0.018, 0.05, 0.02, 0) } else if (i === 3) kit.ball(q, '#b98a55', 0.03, 0, 0.02, 0, 0.02, 0.022); else { kit.ball(q, '#5f9440', 0.03, 0, 0.02, 0, 0.018) } return q }), bits = Array.from({ length: 14 }, (_, i) => { const q = kit.live(room); kit.ball(q, ['#f2c935', '#c8402f', '#5f9440', '#b98a55'][i % 4], 0.013); return q }), run = new T.CatmullRomCurve3(pipe.map((v) => new T.Vector3(...v)))
-  // The lorry that fetches it, and the dome where it turns into gas.
-  const lorry = kit.live(g); kit.disk(lorry, '#dfe5e6', 0.075, 0.27, 0, 0, 0, 0.075, 16).rotation.z = TAU / 4; lorry.children[0].position.set(0.085, 0.13, 0); kit.box(lorry, '#2f6fb0', 0.1, 0.15, 0.14, 0.15, 0.03, 0); kit.box(lorry, '#26323c', 0.02, 0.06, 0.12, 0.193, 0.1, 0); kit.box(lorry, '#4a5058', 0.36, 0.025, 0.1, 0, 0.03, 0); for (const x of [-0.12, -0.05, 0.14]) for (const z of [-0.06, 0.06]) kit.disk(lorry, '#22242a', 0.032, 0.022, x, 0.032, z - 0.011, 0.032, 12).rotation.x = TAU / 4; const hose = kit.live(g); kit.tube(hose, '#3a4048', [[-0.1, 0.19, 0.1], [-0.06, 0.34, 0.2], [0.04, 0.28, 0.34], [0.12, 0.14, 0.42]], 0.016)
-  const dome = kit.live(g, 0.68, 0, -0.18), skinny = kit.live(dome, 0, 0.11, 0); kit.disk(dome, '#a9b0a8', 0.22, 0.12, 0, 0, 0, 0.22, 26); kit.ball(skinny, '#5f9a4a', 0.215, 0, 0, 0, 0.17, 0.215); const bubbles = Array.from({ length: 9 }, (_, i) => { const q = kit.live(g); kit.ball(q, kit.lit('#b8ec8a'), 0.022 + 0.01 * (i % 3)); return q })
-  const line = kit.live(g); kit.tube(line, '#e2b04a', [[0.72, 0.07, 0.02], [0.75, 0.05, 0.14], [0.66, 0.05, 0.28], [0.6, 0.07, 0.36]], 0.012)
-  const coach = kit.live(g); bus(kit, coach, 'skaneCity', { len: 0.5, h: 0.17, w: 0.13, y: 0.035 }); kit.sign(coach, 'BANAN', 0.045, 0, 0.215, 0.0, { bg: '#26323c', ink: '#ffd24a' }); const sgn = coach.children[coach.children.length - 1]; sgn.position.set(0, 0.235, 0)
-  secret('sink', g, {
-    seconds: 17, cues: [...[1, 1.6, 2.2, 2.8, 3.4].map((t, i): Cue => [t + 0.45, () => sound.note(62 + i * 2, { voice: 'wood', dur: 0.07, vol: 0.15 })]), [4.2, () => { sound.glide(70, 130, { dur: 1.9, vol: 0.14, type: 'sawtooth' }); sound.hiss({ from: 700, to: 1900, dur: 1.9, vol: 0.1 }) }], [6.0, () => sound.tune('43:.25 41:.5', { bpm: 150, voice: 'wood', vol: 0.2 })], [7.0, () => sound.glide(110, 80, { dur: 0.9, vol: 0.07, type: 'sawtooth' })], [8.0, () => sound.hiss({ from: 400, to: 900, dur: 1.3, vol: 0.1 })], [10.3, () => sound.glide(90, 130, { dur: 0.9, vol: 0.06, type: 'sawtooth' })], ...[10.9, 11.3, 11.7, 12.1].map((t, i): Cue => [t, () => sound.note(52 + i * 3, { voice: 'glass', dur: 0.25, vol: 0.1 })]), [13.4, () => { sound.tune('67:.5 72:1', { bpm: 190, voice: 'brass', vol: 0.12 }); sparks.burst(spot(g, 0.45, 0.35, 0.45), { n: 10, colors: ['#b8ec8a', '#f2c935'], up: 0.5, size: 0.03 }) }], [14, () => sound.glide(80, 140, { dur: 1.6, vol: 0.07, type: 'sawtooth' })]],
-    play(t) {
-      const k = pop(part(t, 0.1, 0.7)) * (1 - ramp(t, 16.2, 16.9)); show(room, t > 0 ? k : 0); show(tank, t > 0 ? pop(part(t, 0.3, 0.9)) * (1 - ramp(t, 16.2, 16.9)) : 0); level.scale.y = Math.max(0.004, 0.16 * ramp(t, 5, 6.4) * (1 - ramp(t, 8, 9.3)) + 0.01)
-      cook.g.position.set(0.02, 0.33, 0.07); cook.g.rotation.set(0, Math.PI, 0); cook.g.visible = t > 0; reach(cook.arms, 0.9 + 0.8 * Math.max(0, Math.sin((t - 1) * 10.4)) * hold(t, 0.9, 1, 3.8, 4)); if (t > 4) { reach(cook.arms, 0.5 + 0.9 * hold(t, 4, 4.2, 6, 6.3), 0.1); cook.g.rotation.y = lerp(Math.PI, 0.3, ramp(t, 6.3, 6.9)) }
-      scraps.forEach((q, i) => { const at = 1 + i * 0.6, f = part(t, at, at + 0.45), gone = part(t, 4.2 + i * 0.25, 4.5 + i * 0.25); q.visible = t > at - 0.3 && gone < 1; q.position.set(lerp(0.12, 0.02, f) + (i - 2) * 0.012, lerp(0.55, 0.455, f) + 0.12 * 4 * f * (1 - f) - 0.05 * gone, lerp(0.02, -0.11, f)); q.scale.setScalar(Math.max(0.01, ramp(t, at - 0.3, at) * (1 - gone))); q.rotation.y = t * 3 + i })
-      const grind = hold(t, 4.1, 4.3, 5.9, 6.1); teeth.position.x = 0.02 + 0.006 * Math.sin(t * 90) * grind; room.rotation.z = 0.004 * Math.sin(t * 70) * grind; bits.forEach((q, i) => { const f = part(t, 4.6 + i * 0.11, 5.6 + i * 0.11); q.visible = f > 0 && f < 1; if (q.visible) run.getPointAt(f, q.position) })
-      // Across the yard to the dome, and then the dome does the thinking.
-      const come = ramp(t, 6.4, 7.7), on = ramp(t, 9.5, 10.9), lx = lerp(lerp(-0.9, 0.02, come), 0.62, on); show(lorry, hold(t, 6.3, 6.6, 11.3, 11.8)); lorry.position.set(lx, 0, lerp(0.5, 0.46, come)); lorry.rotation.y = 0; hose.visible = t > 7.8 && t < 9.4; hose.scale.setScalar(Math.max(0.01, hold(t, 7.8, 8, 9.2, 9.4)))
-      show(dome, t > 0 ? pop(part(t, 6.6, 7.2)) * (1 - ramp(t, 16.3, 16.9)) : 0); skinny.scale.y = 0.7 + 0.4 * ramp(t, 10.6, 12.2) - 0.2 * ramp(t, 12.6, 13.6) + 0.03 * boing(t, 12.2, 14, 3); bubbles.forEach((q, i) => { const f = part(t, 10.7 + i * 0.17, 11.9 + i * 0.17); q.visible = f > 0 && f < 1; q.position.set(0.68 + 0.1 * Math.sin(i * 2.4 + f * 5), 0.2 + 0.42 * f, -0.18 + 0.08 * Math.cos(i * 3)); q.scale.setScalar(Math.max(0.01, hop(f, 0, 1))) })
-      const arrive = ramp(t, 11.3, 12.5), leave = part(t, 13.7, 16.4) ** 2; show(line, hold(t, 12.4, 12.7, 13.4, 13.6)); show(coach, hold(t, 11.2, 11.6, 15.9, 16.4)); coach.position.set(lerp(lerp(1.4, 0.42, arrive), -1.35, leave), 0.008 * Math.abs(Math.sin(t * 20)) * (t > 13.7 ? 1 : 0), 0.46); coach.rotation.set(0, Math.PI, 0); sgn.rotation.y = Math.PI
-      lost.rotation.y = 0.2 * boing(t, 0.1, 20, 4)
-    },
-    idle(t) { lost.rotation.z = 0.12 * Math.max(0, Math.sin(t * 1.7)) ** 8 },
-    focus: 0.085, look: [-0.02, 0.52, 0.1], walk: [[0, -14, 24, 0.68], [6, -8, 26, 0.76], [9.6, 6, 30, 0.82], [17, 12, 30, 0.9]], photo: 13.5,
-  })
-}
+export function secrets(s: Stage) { boxes(s); saab(s); heat(s); whale(s); stones(s); hill(s) }
 
 // ---------- one flat for you, one for a bird ----------
 function boxes(s: Stage) {
@@ -194,28 +157,10 @@ function stones(s: Stage) {
   })
 }
 
-// ---------- the hill that plays music ----------
-function hill(s: Stage) {
-  const { kit, root, sound, sparks, secret } = s, g = kit.live(root, 9.2, G, -6.6), GREEN = '#8fb567'
+// ---------- the hill with loudspeakers ----------
+function hill({ kit, root }: Stage) {
+  const g = kit.group(root, 9.2, G, -6.6), GREEN = '#8fb567'
   const bowl = kit.lathe(g, GREEN, [[1.0, 0], [0.9, 0.1], [0.76, 0.18], [0.68, 0.17], [0.58, 0.1], [0.4, 0.025], [0, 0.02]], 0, 0, 0, 40); bowl.receiveShadow = true
-  const TALK = [0.9, 2.15, 3.4, 4.65, 5.9].map((a) => { const q = kit.live(g, Math.cos(a) * 0.72, 0.17, Math.sin(a) * 0.72); q.rotation.y = -a - TAU / 4; kit.box(q, '#5b646a', 0.045, 0.2, 0.045); const box = kit.live(q, 0, 0.19, 0); kit.box(box, '#3a4048', 0.12, 0.17, 0.085); for (const [y, r] of [[0.055, 0.04], [0.125, 0.022]]) { kit.disk(box, '#c9ced2', r, 0.006, 0, y, 0.043, r, 16).rotation.x = TAU / 4; kit.disk(box, '#22242a', r * 0.75, 0.008, 0, y, 0.044, r * 0.6, 16).rotation.x = TAU / 4 } return { q, box, a } })
-  const waves = TALK.flatMap(({ a }, i) => [0, 1].map((n) => { const q = kit.live(g); const r = kit.ring(q, kit.lit('#fff3c8'), 0.07, 0.005); r.castShadow = false; q.rotation.y = -a - TAU / 4; return { q, a, i, n } })), notes = Array.from({ length: 10 }, (_, i) => { const q = kit.live(g), c = ['#e0503c', '#3f7fb5', '#f2c230', '#7d5a93', '#3f8f8a'][i % 5]; kit.ball(q, c, 0.026, 0, 0, 0, 0.019, 0.014); kit.rod(q, c, [0.022, 0, 0], [0.022, 0.095, 0], 0.005); kit.box(q, c, 0.036, 0.014, 0.008, 0.038, 0.082, 0); return q })
-  const lying = [0, 1, 2, 3].map((i) => { const c = local(s, g, i * 2 + 1, SIZE, { trousers: ['#39506e', '#4a4247', '#8f8468', '#5b6b86'][i] }), a = [0.35, 1.6, 2.75, 5.3][i]; return { ...c, a, x: Math.cos(a) * 0.43, z: Math.sin(a) * 0.43 } }), boss = local(s, g, 6, 0.33, { hat: '#8f8468', trousers: '#4f6a48' }, '#5a8f5a'), dj = local(s, g, 9, 0.32, { trousers: '#26262e', hair: '#d86a9a' }, '#f2c230'), player = kit.live(g, 0.02, 0.025, 0.02); kit.box(player, '#e0503c', 0.13, 0.07, 0.05); for (const e of [-1, 1]) kit.disk(player, '#f4f1e6', 0.022, 0.006, e * 0.035, 0.035, 0.026, 0.022, 12).rotation.x = TAU / 4; const cable = kit.live(g); kit.tube(cable, '#26262e', [[0.06, 0.035, 0], [0.25, 0.03, -0.12], [0.42, 0.04, -0.22], [TALK[4].q.position.x - 0.05, 0.19, TALK[4].q.position.z + 0.05]], 0.007)
-  // A tune of no particular name, which was made up for this hill.
-  const ONE = '60:1 67:1 64:.5 65:.5 67:2 69:1 67:1 64:1', TWO = '72:.5 72:.25 74:.25 76:.5 79:.5 76:.5 74:.5 72:.5 69:.5 72:.5 76:.5 74:1 72:1', beat = (t: number) => Math.max(0, Math.sin(t * Math.PI * 2 * 1.05)) ** 3
-  secret('hill', g, {
-    seconds: 16, cues: [[0.5, () => sound.hiss({ from: 300, to: 700, dur: 3, vol: 0.05 })], [0.8, () => sound.tune(ONE, { bpm: 126, voice: 'glass', vol: 0.13 })], [5, () => { sound.hiss({ from: 3000, to: 800, dur: 0.4, vol: 0.12 }); sound.glide(400, 90, { dur: 0.5, vol: 0.09, type: 'sawtooth' }); sparks.burst(spot(g, TALK[1].q.position.x, 0.5, TALK[1].q.position.z), { n: 12, colors: ['#ffd24a', '#8c9298'], up: 0.4, size: 0.025 }) }], [6.9, () => sound.note(40, { voice: 'wood', dur: 0.12, vol: 0.25 })], [7.3, () => sound.note(40, { voice: 'wood', dur: 0.12, vol: 0.25 })], [9.1, () => sound.note(76, { voice: 'wood', dur: 0.06, vol: 0.18 })], [9.5, () => sound.tune(TWO, { bpm: 132, voice: 'brass', vol: 0.11 })], ...Array.from({ length: 11 }, (_, i): Cue => [9.5 + i * 0.455, () => (i % 2 ? sound.hiss({ from: 2600, to: 1600, dur: 0.06, vol: 0.06 }) : sound.note(36, { voice: 'wood', dur: 0.1, vol: 0.22 }))])],
-    play(t) {
-      const first = hold(t, 0.6, 1, 4.7, 5), second = hold(t, 9.3, 9.6, 14.6, 15.1), loud = first * 0.6 + second, sad = hold(t, 5, 5.3, 8.8, 9.2)
-      TALK.forEach(({ box }, i) => { box.scale.setScalar(1 + 0.16 * loud * beat(t + i * 0.02)); box.rotation.z = i === 1 ? 0.35 * sad + 0.3 * boing(t, 6.9, 24, 6) + 0.3 * boing(t, 7.3, 24, 6) : 0.06 * second * Math.sin(t * 6.6 + i) })
-      waves.forEach(({ q, a, n }) => { const k = (t * 1.05 + n * 0.5) % 1; q.visible = loud > 0.05; q.position.set(Math.cos(a) * (0.66 - 0.34 * k), 0.43 - 0.08 * k, Math.sin(a) * (0.66 - 0.34 * k)); q.scale.setScalar(Math.max(0.01, (0.4 + 1.5 * k) * Math.min(1, loud) * (k > 0.8 ? (1 - k) * 5 : 1))) })
-      notes.forEach((q, i) => { const k = (t * 0.42 + i / 10) % 1, a = i * 2.3; q.visible = loud > 0.05 && (i % 2 === 0 || second > 0); q.position.set(Math.cos(a) * 0.4 + 0.06 * Math.sin(t * 3 + i), 0.35 + 0.75 * k, Math.sin(a) * 0.3); q.rotation.z = 0.25 * Math.sin(t * 4 + i); q.scale.setScalar(Math.max(0.01, 1.3 * Math.min(1, loud) * hop(k, 0, 1))) })
-      // On their backs in the grass, until there is something to get up for.
-      lying.forEach((c, i) => { const up = ramp(t, 9.8 + i * 0.25, 10.4 + i * 0.25) * (1 - ramp(t, 14.9, 15.7)), look = hold(t, 5.2 + i * 0.1, 5.6, 8.6, 9) * (1 - up); c.g.rotation.order = 'YXZ'; c.g.position.set(c.x, lerp(0.065, 0.045, up) + 0.07 * Math.abs(Math.sin(t * 6.6 + i * 0.4)) * up * second, c.z); c.g.rotation.set(lerp(-1.15 + 0.6 * look, 0, up), -c.a - TAU / 4 + 0.5 * Math.sin(t * 3.3 + i) * up, 0.12 * Math.sin(t * 6.6) * up); reach(c.arms, up > 0.3 ? 2.2 + 0.7 * Math.sin(t * 6.6 + i) : 0.2 + 2.6 * (1 - look) * (i % 2), 0.3); c.g.visible = true })
-      const bx = TALK[1].q.position.x, bz = TALK[1].q.position.z; boss.g.visible = t > 5.3 && t < 9.9; const go = stroll(boss.g, t, [[5.3, -1.2, 0.95, 0], [6.5, bx - 0.1, bz + 0.2, 0.13], [8.5, bx - 0.1, bz + 0.2, 0.13], [9.8, -1.2, 0.95, 0]], Math.PI - 0.4); boss.g.scale.setScalar(0.33 * Math.max(0.01, hold(t, 5.3, 5.6, 9.5, 9.9))); if (go) swing(boss.arms, t, true); else reach(boss.arms, 1.3, 0.1); boss.arms[1].rotation.x = go ? boss.arms[1].rotation.x : -1.4 - 1.2 * (hold(t, 6.6, 6.8, 6.85, 6.95) + hold(t, 7.0, 7.2, 7.25, 7.35)) + 1.1 * ramp(t, 7.7, 8)
-      dj.g.visible = t > 7.6 && t < 15.8; const walk = stroll(dj.g, t, [[7.6, 0.15, 1.15, 0], [8.0, 0.1, 0.78, 0.18], [8.8, 0.02, 0.2, 0.03], [15, 0.02, 0.2, 0.03], [15.8, 0.1, 0.78, 0.18]], Math.PI); if (!walk) { dj.g.rotation.y = lerp(Math.PI, 0, ramp(t, 9.3, 9.6)); dj.g.position.y += 0.06 * Math.abs(Math.sin(t * 6.6)) * second } dj.g.scale.setScalar(0.32 * Math.max(0.01, hold(t, 7.6, 7.9, 15.4, 15.8))); if (walk) swing(dj.arms, t, true); else reach(dj.arms, 1.4 + 1.4 * second, 0.3 * Math.sin(t * 6.6) * second); show(player, hold(t, 8.9, 9.1, 15, 15.3)); player.scale.y *= 1 + 0.2 * second * beat(t); show(cable, hold(t, 8.95, 9.15, 15, 15.3))
-    },
-    idle(t) { TALK.forEach(({ box }, i) => box.scale.setScalar(1 + 0.07 * beat(t * 0.6 + i * 0.1))); notes.forEach((q, i) => { const k = (t * 0.2 + i / 10) % 1; q.visible = i % 4 === 0; q.position.set(Math.cos(i) * 0.3, 0.35 + 0.6 * k, Math.sin(i) * 0.3); q.scale.setScalar(Math.max(0.01, 1.1 * hop(k, 0, 1))) }) },
-    focus: 0.085, look: [0, 0.38, 0], walk: [[0, -12, 34, 1], [8, 4, 32, 0.92], [16, 16, 34, 1]], photo: 12.4,
-  })
+  for (const a of [0.9, 2.15, 3.4, 4.65, 5.9]) { const q = kit.group(g, Math.cos(a) * 0.72, 0.17, Math.sin(a) * 0.72); q.rotation.y = -a - TAU / 4; kit.box(q, '#5b646a', 0.045, 0.2, 0.045); kit.box(q, '#3a4048', 0.12, 0.17, 0.085, 0, 0.19, 0); for (const [y, r] of [[0.245, 0.04], [0.315, 0.022]]) { kit.disk(q, '#c9ced2', r, 0.006, 0, y, 0.043, r, 16).rotation.x = TAU / 4; kit.disk(q, '#22242a', r * 0.75, 0.008, 0, y, 0.044, r * 0.6, 16).rotation.x = TAU / 4 } }
 }
+

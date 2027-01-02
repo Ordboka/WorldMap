@@ -81,7 +81,9 @@ It has been on television since 1979, and every summer since 1990. The words use
 
 The house is from 1905. Over the door to the garden is a sundial, and in Latin it says: “The sun, the sun is my joy.” His studio is upstairs, with tall windows to the north, where the light stays the same all day. He bought pictures from his friends, as many as the walls could take, and then he built a gallery with more walls.
 
-“Next to art,” he wrote in a letter, “I think that flowers are my greatest joy.” When he died in 1947 everything went to the Swedish people, and the next summer they were let in. There are still fresh flowers in the rooms, as in his day.`,
+“Next to art,” he wrote in a letter, “I think that flowers are my greatest joy.” When he died in 1947 everything went to the Swedish people, and the next summer they were let in. There are still fresh flowers in the rooms, as in his day.
+
+Many of them stand in a [pot he drew himself](flowerpot) in 1915: white, with eight sides. Many Swedes have one on the windowsill.`,
       source: 'https://sv.wikipedia.org/wiki/Prins_Eugens_Waldemarsudde',
     },
     rosendal: {
@@ -231,19 +233,6 @@ The garden is run by a foundation, and everything grows without poison or artifi
 On the way home you will meet many people on the tram with flowers in their arms. They all look a little as if they had got away with something.`,
       source: 'https://www.rosendalstradgard.se/sjalvplock/',
     },
-    pot: {
-      name: 'A flowerpot, by His Royal Highness',
-      icon: '🪴',
-      difficulty: 'hidden',
-      clue: 'A greenhouse stands east of the painter’s villa. On the bench is a white pot with eight sides, and an elegant gentleman is not quite satisfied with it.',
-      fact: 'Most princes leave palaces behind. [Prince Eugen](eugen) left a flowerpot too. He drew it himself in 1915, white and with eight sides, and many Swedes have one on the windowsill. It is still made from his models, and the prince’s signature is on the bottom of every one.',
-      more: `He had about a dozen of them in a row, on a chest of drawers under a portrait of his mother, Queen Sophia. They are still there, and there is always something in flower in them.
-
-He thought that things for the home should be built up of simple shapes. This one has straight grooves down the sides and waves around the edge. It has been for sale in the shop of his house since 1952. In Sweden it is what you give somebody who has everything, or at least has a windowsill.
-
-So the prince has paintings in the museums, and a few works in churches and town halls. But what most people have at home by him is a pot. He would hardly have minded. He cared a great deal about what was in it.`,
-      source: 'https://webshop.waldemarsudde.se/en/info/inspiration-2.html',
-    },
     oaks: {
       name: 'Reserved for the navy',
       icon: '🌳',
@@ -259,6 +248,11 @@ An old oak is a town of its own, with beetles, bats and owls in it, and mushroom
     },
   },
   topics: {
+    flowerpot: {
+      name: 'The prince’s flowerpot',
+      text: 'Prince Eugen drew it himself in 1915: white, with eight sides, straight grooves and waves around the edge. He had about a dozen of them in a row, on a chest of drawers under a portrait of his mother. It is still made from his models, with his signature on the bottom.',
+      source: 'https://webshop.waldemarsudde.se/en/info/inspiration-2.html',
+    },
     abba: {
       name: 'ABBA',
       when: 'Pop group, from 1972',

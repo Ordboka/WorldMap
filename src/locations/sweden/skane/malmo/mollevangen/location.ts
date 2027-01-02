@@ -5,7 +5,7 @@ export default defineLocation({
   kind: 'area',
   tagline: 'The mill meadow of Malmö, which everybody calls Möllan. Workers built it, argued about it and danced in it. Later people came from all over the world and opened a shop.',
   coords: [55.5896, 13.0038],
-  was: ['sweden/skane/malmo#statue', 'sweden/skane/malmo#mice'],
+  was: ['sweden/skane/malmo#mice'],
   sights: {
     market: {
       name: 'The square that wanted cash',
@@ -43,19 +43,6 @@ The eyes first looked at people in 1906. Half a century later the designer Olle 
 
 At its best the factory made hundreds of different things, and the streets around it smelled of chocolate. It closed in 1992. Since 2006 the building has been a house of culture, and the smell is gone.`,
       source: 'https://malmo.se/Uppleva-och-gora/Arkitektur-och-kulturarv/Malmos-historia/Foretag-och-organisationer/Mazetti.html',
-    },
-    church: {
-      name: 'A street with a surprise in it',
-      icon: '🌹',
-      fact: 'The city engineer Anders Nilsson loved crooked old streets. So in 1904 he gave Friisgatan a bend. Walk up from the south-east and you see only houses, and then, all at once, a church. The street that was later named after him is dead straight.',
-      more: `Nilsson was an engineer and an officer, and he was very fond of towns from the Middle Ages, with their crooked streets, uneven blocks and small open places. There are several streets with a bend in Malmö, and they are his.
-
-The church is St Johannes, finished in 1907. The architect was Axel Anderberg. It is full of roses, carved and painted, and people call it the church of roses. The tower stands at one corner instead of in the middle.
-
-His own street is called Major Nilssonsgatan.
-
-Cars used to come along here as well. Since the summer of 2025 this part of Friisgatan belongs to people on foot all the year round.`,
-      source: 'https://malmo.se/Uppleva-och-gora/Arkitektur-och-kulturarv/Malmos-historia/Platser-och-byggnader/Gator-broar-och-vagar/Friisgatan.html',
     },
     triangeln: {
       name: 'Anna and Katrin under the street',
@@ -185,19 +172,6 @@ By the sixties the house was waiting to be pulled down, which is a good moment t
 The street carried on. It is full of cafés, and no longer smells of anything but coffee.`,
       source: 'https://malmo.se/Uppleva-och-gora/Arkitektur-och-kulturarv/Malmos-historia/Platser-och-byggnader/Gator-broar-och-vagar/Friisgatan.html',
     },
-    spa: {
-      name: 'All the waters of Europe',
-      icon: '🥛',
-      difficulty: 'medium',
-      clue: 'In an old garden near the People\'s Park a gentleman is serving something that fizzes.',
-      fact: 'In 1836 a chemist called Barkman opened a spa on a farm here. You could drink the famous waters of Karlsbad, Ems, Marienbad and Spa without going there. They were artificial. Over a hundred guests came the first summers, and on Sundays there was a ball.',
-      more: `Drinking water from the right spring was the great cure of the age. In Malmö a doctor told you which one you needed, and a machine made it. Any other famous water in Europe could be had to order. There were concerts, steam baths down by the harbour, and even ice cream.
-
-The farm, Möllevångsgården, was a fine country house from 1796, and was also called Lugnet, which means peace and quiet. There were few rooms, so most guests lived in the town, and a carriage went to and fro.
-
-Then came some bad summers, and somebody in Lund began to do the same. After ten years it was over. What is left is a small garden with the old name.`,
-      source: 'https://malmo.se/Uppleva-och-gora/Arkitektur-och-kulturarv/Malmos-historia/Foretag-och-organisationer/Malmo-Brunnsinrattning.html',
-    },
     paintings: {
       name: 'The guests that could not go home',
       icon: '🖼️',
@@ -225,19 +199,6 @@ From 2002 to 2021 Björkman was in charge of Melodifestivalen, the contest where
 
 On ordinary days people skate here.`,
       source: 'https://en.wikipedia.org/wiki/Christer_Bj%C3%B6rkman',
-    },
-    statue: {
-      name: 'A stone of the right size',
-      icon: '🪨',
-      difficulty: 'easy',
-      clue: 'On the market square some people have been carrying the same thing since 1931. Nobody has offered to help.',
-      fact: 'On Möllevångstorget a group of people in bronze lift a huge granite block with the skyline of Malmö on it. The first block was too small. The sculptor ordered a bigger one, which was far too big, so he had to carve it down until it was just right.',
-      more: `The statue is called Arbetets ära, “the honour of work”, and Axel Ebbe made it in 1929, when this was a district of factories. On the stone you can count the chimneys.
-
-It was not easy to decide where such a thing should stand. So somebody built a copy in wood, put it on wheels, and pushed it around the square until everybody agreed.
-
-Lunch is on the same square. In Malmö that means [falafel](falafel).`,
-      source: 'https://sv.wikipedia.org/wiki/Arbetets_%C3%A4ra',
     },
     mice: {
       name: 'Open for mice',

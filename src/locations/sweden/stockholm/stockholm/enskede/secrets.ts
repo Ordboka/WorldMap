@@ -1,4 +1,4 @@
-// The small things: a ball on a ball, a man with a saw, a man in an armchair, and in the forest a door and a light.
+// The small things: a ball on a ball, a man in an armchair, and in the forest a door and a light.
 import * as T from 'three'
 import { TAU, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import type { P2, P3 } from '@/engine/kit'
@@ -12,30 +12,15 @@ import { at, here, spot } from './sights'
 import { aside } from './sun'
 
 type Stage = World3D
-export function secrets(s: Stage) { skyview(s); girl(s); song(s); tree(s); snow(s); nisse(s); angel(s); candles(s) }
+export function secrets(s: Stage) { skyview(s); girl(s); song(s); garden(s); snow(s); nisse(s); angel(s); candles(s) }
 
-/** Globen itself stands still here. When it is the Sun, in sun.ts, it does not move either. */
-function skyview({ kit, root, sound, sparks, secret }: Stage) {
+/** Globen itself, with the lift on its outside. When it is the Sun, in sun.ts, it does not move either. */
+function skyview({ kit, root }: Stage) {
   const X = -0.34, Z = -8.72, R = 0.78, y = ground(X, Z) - 0.01, stand = kit.group(root, X, y, Z); globe(kit, stand, R); kit.disk(root, '#cfcabf', 1.0, 0.015, X, y, Z, 1.0, 40)
-  const g = kit.live(root, X, y + R * 0.82, Z), LOW = 1.72, HIGH = 0.16; g.rotation.y = -0.62 // the rails run up towards the south-west
+  const g = kit.group(root, X, y + R * 0.82, Z), LOW = 1.72, HIGH = 0.16; g.rotation.y = -0.62 // the rails run up towards the south-west
   const on = (a: number, r: number, x = 0): P3 => [x, Math.cos(a) * r, Math.sin(a) * r]
   for (const s of [-0.075, 0.075]) for (const u of [-0.028, 0.028]) kit.tube(g, '#8f99a3', Array.from({ length: 14 }, (_, i) => on(lerp(LOW, HIGH, i / 13), R + 0.03, s + u)), 0.007); for (let i = 0; i < 12; i++) { const a = lerp(LOW, HIGH, i / 11), o = kit.group(g, ...on(a, R + 0.008)); o.rotation.x = a; kit.box(o, '#b4bcc2', 0.24, 0.016, 0.012) }
-  const glass = kit.glass('#8fd0ee', 0.5), cab = [0, 1].map((i) => { const o = kit.live(g); kit.mesh(o, new T.SphereGeometry(0.1, 16, 12), glass); kit.ring(o, '#2f6f96', 0.101, 0.008).rotation.x = Math.PI / 2; kit.disk(o, '#6a7480', 0.07, 0.012, 0, -0.056, 0); for (let k = 0; k < (i ? 0 : 3); k++) { const [x, z] = around(3, 0.036, 0.5)[k]; kit.box(o, ['#e0503c', '#f2c23a', '#3f7fc0'][k], 0.03, 0.05, 0.024, x, -0.044, z); kit.ball(o, '#f0c09a', 0.013, x, 0.008, z); kit.ball(o, ['#6d4630', '#e2c07a', '#2b2430'][k], 0.013, x, 0.013, z - 0.003) } return o }), halo = kit.live(g); kit.halo(halo, '#fff2c0', 0.5, 0, 0, 0, { always: true, strength: 0.35 })
-  const gull = kit.gull(g, 0, 0, 0, 0.42), flash = kit.live(g); kit.ball(flash, kit.lit('#ffffff'), 0.03)
-  const place = (o: T.Object3D, k: number, x: number) => o.position.set(...on(lerp(LOW - 0.06, HIGH + 0.04, k), R + 0.13, x))
-  const pose = (t: number) => {
-    const k = ramp(t, 0.8, 5.6) * (1 - ramp(t, 8.6, 12.4)); place(cab[0], k, -0.075); place(cab[1], 0.04 + 0.5 * hold(t, 2, 5, 9, 12), 0.075); cab[0].position.y += t > 0 ? 0.003 * Math.sin(t * 6) * (k > 0 && k < 1 ? 1 : 0) : 0
-    halo.visible = t > 5.4 && t < 8.8; halo.position.copy(cab[0].position); halo.scale.setScalar(Math.max(0.01, hold(t, 5.4, 5.9, 8.2, 8.7)))
-    const off = ramp(t, 5.3, 7.4); gull.visible = off < 0.99 || t > 13.2; gull.position.set(lerp(0.02, 1.2, off), R + 0.05 + 0.7 * off, lerp(-0.03, -0.9, off)); gull.rotation.y = lerp(1.2, 0.7, off); gull.scale.setScalar(0.42 * (off > 0.8 && t < 13 ? Math.max(0.01, 1 - (off - 0.8) * 5) : t > 13.2 ? part(t, 13.2, 13.7) : 1)); gull.flap(off > 0 && off < 1 ? t * 14 : 0)
-    if (t > 13.2) { gull.position.set(0.02, R + 0.05, -0.03); gull.rotation.y = 1.2 } const c = [6.4, 7.1, 7.9].some((a) => t > a && t < a + 0.12); flash.visible = c; flash.position.copy(cab[0].position)
-  }
-  secret('skyview', g, {
-    seconds: 14,
-    cues: [cue(0.8, () => sound.tune('67:.5 72:.5', { bpm: 180, voice: 'bell', vol: 0.08 })), cue(1, () => sound.glide(110, 260, { dur: 4.5, vol: 0.05 })), ...Array.from({ length: 8 }, (_, i) => cue(1.4 + i * 0.52, () => sound.note(60 + i * 2, { voice: 'glass', dur: 0.3, vol: 0.06 }))), cue(5.5, () => { sound.glide(900, 650, { dur: 0.25, vol: 0.06 }); sound.glide(950, 640, { dur: 0.3, vol: 0.06, delay: 0.3 }) }), ...[6.4, 7.1, 7.9].map((t) => cue(t, () => sound.note(96, { voice: 'wood', dur: 0.05, vol: 0.12 }))), cue(5.8, () => sparks.burst(spot(g, 0, R + 0.3, 0.1), { n: 12, colors: ['#ffffff', '#cfeaf6'], up: 0.4 })), cue(8.7, () => sound.glide(260, 110, { dur: 3.6, vol: 0.045 }))],
-    play: pose, idle(t) { const s = 0.5 + 0.5 * Math.sin(t * 0.5); place(cab[0], 0.06 * s, -0.075); gull.visible = true; gull.position.set(0.02, R + 0.05, -0.03); gull.rotation.y = 1.2 + 0.2 * Math.sin(t * 0.7); gull.flap(0) },
-    focus: 0.1, look: [0, 0.5, 0.2], walk: [[0, -58, 20]], photo: 5.4,
-  })
-  pose(0)
+  for (const [a, x] of [[1.72, -0.075], [0.9, 0.075]]) { const o = kit.group(g, ...on(a, R + 0.13, x)); kit.mesh(o, new T.SphereGeometry(0.1, 16, 12), kit.glass('#8fd0ee', 0.5)); kit.ring(o, '#2f6f96', 0.101, 0.008).rotation.x = Math.PI / 2; kit.disk(o, '#6a7480', 0.07, 0.012, 0, -0.056, 0) }
 }
 
 /** She starts alone. Then the others come in, and the lights. The tune is our own. */
@@ -80,30 +65,13 @@ function song({ kit, root, sound, sparks, secret }: Stage) {
   pose(0)
 }
 
-/** A man with a plan, and another man with a list. */
-function tree({ kit, root, sound, sparks, secret }: Stage) {
+/** One garden seen from close by, with a swing in the oak. */
+function garden({ kit, root }: Stage) {
   const g = at(kit, root, 1, 0.95, 0.12); kit.box(g, '#9ccb63', 1.3, 0.012, 0.95, 0, 0, 0)
-  const ochre = kit.live(g, -0.3, 0, -0.2), pink = kit.live(g, -0.3, 0, -0.2); for (const [o, c] of [[ochre, '#e9c46e'], [pink, '#f06ab0']] as const) { kit.house(o, c, 0, 0, { w: 0.4, d: 0.42, h: 0.28, roof: '#a5523a', pitch: 0.75, trim: WHITE, chimney: true }) }
-  const oak = kit.live(g, 0.38, 0, -0.06); kit.disk(oak, '#7a5a42', 0.06, 0.5, 0, 0, 0, 0.042, 8); kit.rod(oak, '#7a5a42', [0, 0.4, 0], [0.22, 0.52, 0.06], 0.022); const crown = kit.live(oak, 0, 0.42, 0); for (const [x, y, z, r] of [[0, 0.3, 0, 0.27], [0.22, 0.2, 0.02, 0.19], [-0.19, 0.2, 0.03, 0.18], [0.02, 0.22, -0.16, 0.18], [0.04, 0.48, 0, 0.17]]) lump(kit, crown, ['#7fb553', '#8fc05a', '#6fa54b'][Math.round(r * 50) % 3], r, x, y, z)
+  kit.house(g, '#e9c46e', -0.3, -0.2, { w: 0.4, d: 0.42, h: 0.28, roof: '#a5523a', pitch: 0.75, trim: WHITE, chimney: true })
+  const oak = kit.group(g, 0.38, 0, -0.06); kit.disk(oak, '#7a5a42', 0.06, 0.5, 0, 0, 0, 0.042, 8); kit.rod(oak, '#7a5a42', [0, 0.4, 0], [0.22, 0.52, 0.06], 0.022); const crown = kit.group(oak, 0, 0.42, 0); for (const [x, y, z, r] of [[0, 0.3, 0, 0.27], [0.22, 0.2, 0.02, 0.19], [-0.19, 0.2, 0.03, 0.18], [0.02, 0.22, -0.16, 0.18], [0.04, 0.48, 0, 0.17]]) lump(kit, crown, ['#7fb553', '#8fc05a', '#6fa54b'][Math.round(r * 50) % 3], r, x, y, z)
   for (let i = 0; i < 13; i++) { lump(kit, g, i % 2 ? '#5f9444' : '#6a9f4c', 0.06, -0.62 + i * 0.104, 0.06, 0.43, 0.075, 0.05) }
-  const man = actor(kit, g, '#5a7a9a', { trousers: '#5b4636', hair: '#d9a85a', size: 0.6 }), saw = kit.live(man.R, 0.02, -0.19, 0); kit.cut(saw, '#c3cad0', [[0, -0.02], [0.02, 0.03], [0.26, 0.012], [0.26, -0.01]], 0.008).rotation.y = -Math.PI / 2; kit.box(saw, '#8a5a34', 0.02, 0.06, 0.05, 0, -0.02, 0)
-  const brush = kit.live(man.R, 0.02, -0.19, 0); kit.rod(brush, '#b98a55', [0, 0, 0], [0, 0, 0.16], 0.008); kit.box(brush, '#f06ab0', 0.06, 0.03, 0.05, 0, -0.015, 0.17)
-  const clerk = actor(kit, g, '#3a3e4a', { hat: '#2b2e38', trousers: '#3a3e4a', hair: '#6d4630', size: 0.6 }), list = kit.live(clerk.L, -0.02, -0.18, 0.02); kit.box(list, '#fffaf0', 0.13, 0.3, 0.008, 0, -0.1, 0.02); for (let i = 0; i < 7; i++) kit.box(list, '#8a8a90', 0.09, 0.008, 0.012, 0, 0.16 - i * 0.035, 0.02)
-  const swing = kit.live(g, 0.56, 0.49, 0.0); for (const s of [-0.05, 0.05]) kit.rod(swing, '#d9c9a0', [s, 0, 0], [s, -0.34, 0], 0.005); kit.box(swing, '#9b3a2c', 0.14, 0.014, 0.06, 0, -0.35, 0)
-  const pose = (t: number) => {
-    const no1 = hold(t, 2.9, 3.1, 4.4, 4.7), no2 = hold(t, 7.5, 7.7, 8.7, 9), sawing = hold(t, 1, 1.2, 2.6, 2.8), paint = hold(t, 5.5, 5.8, 7.3, 7.5)
-    saw.visible = t < 4.9 || t > 14.2; saw.rotation.y = 0; brush.visible = t > 5.1 && t < 9.2; const bad = t > 6.5 && t < 9.1; pink.visible = bad; ochre.visible = !bad; const jolt = 1 + 0.06 * hop(t, 6.5, 6.8) + 0.06 * hop(t, 9.1, 9.4); for (const o of [pink, ochre]) o.scale.set(1, jolt, 1)
-    const sit = ramp(t, 10.4, 11) * (1 - ramp(t, 14, 14.4)), a = 0.55 * Math.sin((t - 11) * 2.6) * hold(t, 11, 12, 13.4, 14); swing.rotation.x = a
-    if (t < 4.8 || t > 14.4) man.at(0.24, 0.012, 0.16, 2.35); else if (t < 5.5) man.walk([0.24, 0.16], [-0.08, 0.2], ramp(t, 4.8, 5.4), 0.012); else if (t < 9.6) man.at(-0.08, 0.012, 0.2, -2.6); else man.walk([-0.08, 0.2], [0.56, 0.16], ramp(t, 9.6, 10.4), 0.012); if (sit > 0) { man.at(0.56, lerp(0.012, 0.49 - 0.33 * Math.cos(a) - 0.1, sit), lerp(0.16, -0.34 * Math.sin(a), sit), 0); man.d.rotation.x = -a * 0.7 } else man.d.rotation.x = 0
-    man.arms(sit > 0.5 ? 2.2 : 0.3 + 1.2 * paint, sit > 0.5 ? 2.2 : t < 4.8 || t > 14.4 ? 1.2 + 0.28 * Math.sin(t * 12) * sawing - 0.9 * no1 : t < 9.3 ? 1.5 * paint + 0.5 * Math.sin(t * 8) * paint + 0.3 : 0.3)
-    clerk.seen(hold(t, 2.5, 2.9, 13.6, 14.1)); clerk.at(t < 5 ? -0.02 : -0.3 + 0.28 * (1 - ramp(t, 5, 5.8)), 0.012, 0.3, lerp(1.9, lerp(2.9, 1.5, ramp(t, 10, 10.5)), ramp(t, 5, 5.8))); clerk.d.rotation.y += 0.35 * Math.sin(t * 13) * Math.max(no1, no2); clerk.arms(1.35, 2.5 * Math.max(no1, no2) + 2.6 * hold(t, 11.3, 11.7, 12.6, 13)); crown.rotation.z = 0.05 * Math.sin(t * 16) * sawing + 0.03 * Math.sin(t * 2.6) * hold(t, 11, 12, 13.4, 14)
-  }
-  secret('tree', g, {
-    seconds: 15,
-    cues: [...Array.from({ length: 4 }, (_, i) => cue(1 + i * 0.42, () => sound.hiss({ from: i % 2 ? 900 : 1400, to: i % 2 ? 1400 : 900, dur: 0.35, vol: 0.09 }))), ...[2.95, 7.55].map((t) => cue(t, () => sound.tune('55:.4 50:.9', { bpm: 170, voice: 'brass', vol: 0.09 }))), cue(5.7, () => sound.hiss({ from: 1600, to: 1100, dur: 0.7, vol: 0.05 })), cue(6.5, () => sound.tune('76:.3 80:.3 83:.6', { bpm: 190, voice: 'glass', vol: 0.09 })), cue(9.1, () => sound.tune('67:.5 64:.5', { bpm: 190, voice: 'wood', vol: 0.15 })), ...[11, 12.2, 13.4].map((t) => cue(t, () => { sound.glide(330, 420, { dur: 0.5, vol: 0.04 }); sound.note(67 + (t > 12 ? 5 : 0), { voice: 'glass', dur: 0.5, vol: 0.08 }) })), cue(11.5, () => sparks.burst(spot(g, 0.4, 0.95, 0), { n: 12, colors: ['#8fc05a', '#ffffff'], up: 0.4 }))],
-    play: pose, idle(t) { man.arms(0.3, 1.2 + 0.05 * Math.sin(t * 2)); crown.rotation.z = 0.015 * Math.sin(t) }, focus: 0.07, look: [0.05, 0.36, 0.05], walk: [[0, -10, 28]], photo: 7.9,
-  })
-  pose(0)
+  const swing = kit.group(g, 0.56, 0.49, 0.0); for (const s of [-0.05, 0.05]) kit.rod(swing, '#d9c9a0', [s, 0, 0], [s, -0.34, 0], 0.005); kit.box(swing, '#9b3a2c', 0.14, 0.014, 0.06, 0, -0.35, 0)
 }
 
 /** Snow from the north, up the ramp by hand, and one short flight. */

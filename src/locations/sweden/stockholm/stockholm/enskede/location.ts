@@ -124,19 +124,6 @@ The edge of it all, where the wind from the Sun slows down, is in Kiruna, north 
     },
   },
   secrets: {
-    skyview: {
-      name: 'A ball on a ball',
-      icon: '🔮',
-      difficulty: 'easy',
-      clue: 'A small glass ball sits at the foot of a very big one, and would like to get to the top.',
-      fact: 'In 2010 Globen got a lift, on the outside. Two balls of glass, four and a half metres across, climb over the curve on rails, with up to 16 people in each. However steep it gets, the floor stays level. At the top you are 130 metres above the sea.',
-      more: `It was built by a firm from Östersund in the north that is called, simply, the Lift Builders. From the idea to the first ride took six years. The track is a hundred metres long and runs up the west side.
-
-That first June one of the balls stopped, 45 metres up, with fifteen people in it. It took up to two hours to get them down. They had paid for twenty minutes.
-
-If you would like to try it, look up first whether it is running.`,
-      source: 'https://sv.wikipedia.org/wiki/SkyView',
-    },
     betterday: {
       name: 'One girl, one song',
       icon: '🎤',
@@ -162,17 +149,6 @@ On the first day of the season they walk here together from Södermalm, over the
 
 Everybody calls the team Bajen. Some have the words of the song tattooed on them, in case they should forget.`,
       source: 'https://africa.espn.com/football/story/_/id/37417532/the-story-hammarby-long-awaited-return-sweden-allsvenskan',
-    },
-    tree: {
-      name: 'Did you ask the tree?',
-      icon: '🪚',
-      difficulty: 'medium',
-      clue: 'In a garden in the heart of Gamla Enskede a man has brought a saw. He has not brought a permit.',
-      fact: 'Whoever built a house in Enskede got the rules with the plot. The city had to approve the colour. No sheds. One kitchen, so that nobody let out half the house. No strangers as lodgers. And not one tree could be cut down without permission.',
-      more: `It was all in the contract, for sixty years. It sounds strict, but there was a thought behind each rule. The inner city was overcrowded, and those who had a room often let out a part of it to strangers. That was not to begin again out here.
-
-The house had to stand at least three metres from the street and could have two floors. There had to be a proper fence, of a kind that was approved. And the house should be “practical and tasteful”. The contract does not say who decides what is tasteful, but it was not you.`,
-      source: 'https://stockholmskallan.stockholm.se/postfiles/KUL/SSM_Gamla_Enskede__byggnadsinventering_1974_1977_00.pdf',
     },
     snow: {
       name: 'Snow by train, up by basket',

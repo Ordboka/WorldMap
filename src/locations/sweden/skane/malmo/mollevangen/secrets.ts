@@ -1,6 +1,6 @@
-// What you have to look for, among the blocks: a hall with a guitar in it, a paper that came out all the same, a glass of water, and a pram.
+// What you have to look for, among the blocks: a hall with a guitar in it, a paper that came out all the same, and a pram.
 import * as T from 'three'
-import { TAU, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
+import { TAU, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import { show } from '../../../shared'
 import { hip } from '../models'
 import { local, stroll, swing, type Cue, type Stage } from '../stage'
@@ -8,7 +8,7 @@ import { G } from './land'
 import { SIZE, bead, beat, extra, point, reach, spot } from './parts'
 import { beyond } from './away'
 
-export function secrets(s: Stage) { lodge(s); paper(s); waters(s); pram(s); beyond(s) }
+export function secrets(s: Stage) { lodge(s); paper(s); lugnet(s); pram(s); beyond(s) }
 
 // ---------- guitars and cocoa ----------
 function lodge(s: Stage) {
@@ -62,29 +62,11 @@ function paper(s: Stage) {
   })
 }
 
-// ---------- all the waters of Europe ----------
-function waters(s: Stage) {
-  const { kit, root, sound, secret } = s, g = kit.live(root, 11.98, G, -6.3), W = '#f4efe0'; kit.area(g, '#9cc476', [[-0.56, -0.5], [0.56, -0.5], [0.56, 0.56], [-0.56, 0.56]], { y: 0.003, h: 0.008, soft: false }); kit.disk(g, '#e3d4b0', 0.48, 0.006, 0, 0.011, 0.08, 0.48, 30)
-  // A rotunda, and inside it a machine that can taste like Karlsbad.
-  for (let i = 0; i < 7; i++) { const a = Math.PI * 0.98 + (i / 6 - 0.5) * 4.6; kit.disk(g, W, 0.016, 0.3, Math.sin(a) * 0.3, 0.012, -0.16 + Math.cos(a) * 0.22, 0.014, 10) } kit.disk(g, W, 0.35, 0.03, 0, 0.31, -0.16, 0.35, 30); kit.lathe(g, '#6fa593', [[0.34, 0], [0.26, 0.09], [0.12, 0.15], [0, 0.17]], 0, 0.34, -0.16, 26); kit.ball(g, '#e2b04a', 0.02, 0, 0.525, -0.16)
-  kit.box(g, '#8a6240', 0.5, 0.1, 0.09, 0, 0.012, 0.03); kit.box(g, W, 0.52, 0.012, 0.11, 0, 0.112, 0.03); const pot = kit.live(g, 0, 0.125, -0.12); kit.lathe(pot, '#c8763c', [[0.02, 0], [0.075, 0.01], [0.1, 0.06], [0.08, 0.115], [0.03, 0.13], [0.025, 0.16], [0, 0.165]], 0, 0, 0, 20); kit.disk(pot, '#fffdf4', 0.035, 0.008, 0, 0.065, 0.094, 0.035, 16).rotation.x = TAU / 4; const needle = kit.live(pot, 0, 0.065, 0.106); kit.box(needle, '#c8202c', 0.006, 0.03, 0.003)
-  const taps = ['KARLSBAD', 'EMS', 'SPA'].map((n, i) => { const x = (i - 1) * 0.17; kit.rod(g, '#e2b04a', [x, 0.12, 0.02], [x, 0.18, 0.02], 0.007); kit.rod(g, '#e2b04a', [x, 0.18, 0.02], [x, 0.17, 0.065], 0.006); kit.sign(g, n, 0.03, x, 0.065, 0.077, { bg: '#fbf6e6', ink: '#24539c' }); return x })
-  const keeper = local(s, g, 2, SIZE * 1.05, { hat: '#1d1d22', tall: true, trousers: '#3a3a40' }, '#5a3a2c'); kit.box(keeper.g, '#ffffff', 0.1, 0.14, 0.01, 0, 0.14, 0.1); const guests = [0, 1, 2].map((i) => { const d = local(s, g, i * 3 + 1, SIZE, { hat: ['#f0e0c8', '#3a3a46', '#e8c8d0'][i], ...(i % 2 ? { trousers: '#c9b48a', tall: true } : { skirt: ['#a9c3d6', '', '#e0a8b8'][i] }) }, ['#a9c3d6', '#4a5a78', '#e0a8b8'][i]), glass = kit.live(d.arms[1], 0.02, -0.2, 0.03); kit.disk(glass, kit.glass('#cfeaf2', 0.7), 0.026, 0.07, 0, 0, 0, 0.032, 12); kit.disk(glass, ['#8fd0e6', '#a8dca0', '#f0d080'][i], 0.022, 0.045, 0, 0.006, 0, 0.026, 12); return { ...d, glass, i } })
-  const fizz = Array.from({ length: 12 }, (_, i) => bead(kit, g, kit.lit('#e8f8ff'), 0.012 + 0.004 * (i % 3))), cloud = kit.cloud(g, 0, 0.85, 0.1, 0.42, '#8f9aa6'), rain = Array.from({ length: 16 }, () => { const q = kit.live(g); kit.box(q, '#7fb4d6', 0.006, 0.05, 0.006); return q }), brolly = kit.live(g); for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU, m = kit.cone(brolly, i % 2 ? '#3f6f5a' : '#5a8f74', 0.07, 0.06, Math.sin(a) * 0.06, 0, Math.cos(a) * 0.06, 8); void m } kit.disk(brolly, '#3f6f5a', 0.15, 0.012, 0, -0.002, 0, 0.14, 20); kit.rod(brolly, '#3a2c28', [0, -0.16, 0], [0, 0.07, 0], 0.005)
-  const ice = kit.live(keeper.arms[1], 0.02, -0.19, 0.04); kit.lathe(ice, '#bfe0ec', [[0.02, 0], [0.008, 0.02], [0.035, 0.05], [0, 0.05]], 0, 0, 0, 12); kit.ball(ice, '#fff6e0', 0.03, 0, 0.065, 0); kit.ball(ice, '#f6b8c4', 0.024, 0.008, 0.095, 0)
-  secret('spa', g, {
-    seconds: 17, focus: 0.046, look: [0, 0.4, 0.06], walk: [[0, 10, 30, 0.95], [4, 2, 26, 0.82], [9, -8, 28, 0.9], [17, 2, 32, 0.95]], photo: 5.6,
-    cues: [[0.9, () => sound.glide(140, 320, { dur: 0.8, vol: 0.06 })], ...[1.8, 2.4, 3].map((t): Cue => [t, () => sound.hiss({ from: 3400, to: 2400, dur: 0.4, vol: 0.07 })]), [4.5, () => sound.note(88, { voice: 'glass', dur: 0.3, vol: 0.11 })], ...[5.5, 5.9, 6.35].map((t, i): Cue => [t, () => sound.glide(420 + i * 90, 760 + i * 90, { dur: 0.1, vol: 0.12 })]), [7.1, () => sound.tune('60:1 67:.5 67:.5 62:1 67:.5 67:.5 64:1 72:.5 71:.5 69:1 67:2', { bpm: 190, voice: 'bell', vol: 0.1 })], [11, () => { sound.note(33, { voice: 'organ', dur: 1, vol: 0.14 }) }], [11.5, () => sound.hiss({ from: 2200, to: 1600, dur: 3.2, vol: 0.07 })], [15, () => sound.tune('64:.5 67:1', { bpm: 150, voice: 'glass', vol: 0.1 })]],
-    play(t) {
-      const on = t > 0, boil = on ? hold(t, 0.8, 1.2, 3.6, 4.2) : 0, dance = hold(t, 7.1, 7.5, 10.9, 11.3), wet = hold(t, 11.2, 11.8, 15.4, 16.2); pot.rotation.z = 0.05 * Math.sin(t * 24) * boil; pot.scale.set(1 + 0.04 * Math.sin(t * 17) * boil, 1 - 0.04 * Math.sin(t * 17) * boil, 1); needle.rotation.z = 1.2 - 2.4 * ramp(t, 0.9, 1.8) + 2.4 * ramp(t, 15, 16.4)
-      // Three guests, three glasses, and three different ways of finding out that it has bubbles in it.
-      keeper.g.position.set(lerp(0, 0.26, ramp(t, 12.4, 13.4)) - 0.26 * ramp(t, 16, 16.9), 0.018, lerp(-0.04, 0.2, ramp(t, 12.4, 13.4)) - 0.24 * ramp(t, 16, 16.9)); keeper.g.rotation.y = 0.5 * Math.sin(t * 2.4) * hold(t, 1, 1.4, 3.3, 3.7); reach(keeper.arms, 1.1 * hold(t, 1.2, 1.5, 3.3, 3.7)); ice.visible = on && t > 13.2 && t < 16; if (t > 13) point(keeper, 1.3 + 0.85 * Math.max(0, Math.sin((t - 13) * 3)) * hold(t, 13.2, 13.5, 15.6, 16))
-      guests.forEach(({ g: p, arms, glass, i }) => { const x = taps[i], go = stroll(p, t, [[0, x * 2.2, 0.5], [1.4, x, 0.17], [4, x * 1.4, 0.3], [7, x * 1.4, 0.3], [11.4, x * 1.4, 0.3], [12.6 + i * 0.15, (i - 1 || 0.6) * 0.75, 0.66], [99, (i - 1 || 0.6) * 0.75, 0.66]], t < 3.6 ? Math.PI : 0, t > 11 ? 18 : 11), hic = Math.max(0, hop(t, 5.45 + i * 0.42, 5.75 + i * 0.42)); show(p, on ? hold(t, 0, 0.3, 12.3, 12.9) : 0, SIZE); swing(arms, t, go, t > 11 ? 18 : 11); glass.visible = t > 2 + i * 0.3 && t < 7; if (t > 1.6 && t < 7) point({ g: p, arms }, 1.3 + 0.9 * hold(t, 4.3, 4.6, 5.2, 5.4)); p.position.y += 0.014 + 0.11 * hic; if (dance > 0) { const a = t * 2 + i * 2.1; p.position.set(lerp(p.position.x, Math.sin(a) * 0.22, dance), 0.014 + 0.015 * Math.abs(Math.sin(t * 5)), lerp(p.position.z, 0.3 + Math.cos(a) * 0.14, dance)); p.rotation.y = t * 3.4 + i * 2; reach(arms, 1.4, 0.9) } if (wet > 0 && t > 11.4) reach(arms, 2.9, 0) })
-      fizz.forEach((q, i) => { const k = (t * 0.9 + i * 0.137) % 1, src = i % 3; show(q, on ? hold(t, 1.8, 2.2, 6.6, 7) * (1 - k * k) : 0); q.position.set(taps[src] * (t > 3.8 ? 1.4 : 1) + 0.03 * Math.sin(i * 3 + t * 4), 0.17 + 0.25 * k, t > 3.8 ? 0.34 : 0.08) })
-      show(cloud, wet, 0.42); cloud.position.x = lerp(-0.7, 0, ramp(t, 11, 12)) + 0.8 * ramp(t, 15.2, 16.3); rain.forEach((q, i) => { const k = (t * 1.5 + dice(i)) % 1; show(q, t > 11.7 && t < 15.3 ? 1 : 0); q.position.set(-0.42 + 0.84 * dice(i, 2), 0.78 - 0.76 * k, -0.05 + 0.5 * dice(i, 3)) }); show(brolly, on ? hold(t, 12.3, 12.6, 15.5, 16) : 0); brolly.position.set(keeper.g.position.x - 0.01, 0.27, keeper.g.position.z)
-    },
-    idle(t) { needle.rotation.z = 1.2 + 0.12 * Math.sin(t * 2.3); pot.rotation.z = 0.02 * Math.sin(t * 9) * Math.max(0, Math.sin(t * 0.6)) },
-  })
+// ---------- what is left of a country house: a small garden ----------
+function lugnet({ kit, root }: Stage) {
+  const g = kit.group(root, 11.98, G, -6.3); kit.area(g, '#9cc476', [[-0.56, -0.5], [0.56, -0.5], [0.56, 0.56], [-0.56, 0.56]], { y: 0.003, h: 0.008, soft: false }); kit.disk(g, '#e3d4b0', 0.3, 0.006, 0, 0.011, 0.04, 0.3, 30); kit.disk(g, '#8fbd6a', 0.19, 0.008, 0, 0.013, 0.04, 0.19, 26)
+  for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU; kit.ball(g, ['#e8506a', '#f2c64a', '#ffffff'][i % 3], 0.022, Math.sin(a) * 0.14, 0.035, 0.04 + Math.cos(a) * 0.14) }
+  for (const [x, z, k] of [[-0.4, -0.34, 1], [0.38, -0.36, 1.15], [-0.42, 0.4, 0.8], [0.42, 0.36, 0.9]]) { kit.rod(g, '#7a5a42', [x, 0, z], [x, 0.24 * k, z], 0.018); kit.ball(g, k > 0.95 ? '#6fa54b' : '#86b85a', 0.15 * k, x, 0.33 * k, z) }
 }
 
 // ---------- 1926 ----------

@@ -108,17 +108,6 @@ It has had other names. One is Vattenståndet, the Water Level, and that is rude
 Göteborg is proud of its puns. The worse they are, the longer they last.`,
       source: 'https://sv.wikipedia.org/wiki/G%C3%B6teborgshumor',
     },
-    palms: {
-      name: 'Palms from the lawn mower factory',
-      icon: '🌴',
-      fact: 'In 1878 Göteborg wanted a palm house like London’s Crystal Palace. It was ordered from a firm in Arbroath in Scotland, Alexander Shanks & Son. What they were really known for was lawn mowers.',
-      more: `The house is nearly fifteen metres high in the middle and has five parts, each with a climate of its own. It cost 165,000 kronor. The town had not got that, so people lent it the money.
-
-Shanks had patented a mowing machine in 1842. Iron was iron, and if you could make one that cut grass without stopping, you could also make one that stood still.
-
-By 1980 rust had got the better of it, and it took five years to mend. In the 2020s it was the same again, one part at a time. A glass house in a town where it rains this much is never really finished.`,
-      source: 'https://sv.wikipedia.org/wiki/Palmhuset,_G%C3%B6teborg',
-    },
     bastion: {
       name: 'Free walls, to be collected',
       icon: '🧱',
@@ -192,19 +181,6 @@ Jonason opened his studio by the canal in 1879, and for a time it was the larges
 
 His pictures are in the archives. The joke is the one people remember. There is a tram named after him.`,
       source: 'https://sv.wikipedia.org/wiki/Aron_Jonason',
-    },
-    clay: {
-      name: 'A match in the butter',
-      icon: '🧈',
-      difficulty: 'easy',
-      clue: 'Behind the palm house some men are driving down a pole. It is going better than they had hoped. It is going much too well.',
-      fact: 'This garden was laid out in 1842 on blue clay. When they tried to drive in piles, one vanished at the first blow, “like a match in a pat of butter”. What helped was compost, and two years of droppings from the artillery’s horses.',
-      more: `It is the whole story of Göteborg, really. The town was put in a swamp because that was easy to defend, and everything in it has been sinking ever since.
-
-The society that made the garden sold plants to pay for it, and taught boys to be gardeners. In 1987 a priest named Göte Haglund gave it his collection of roses. Now there are about 1,200 kinds, and they smell their best in early July.
-
-Nobody mentions the horses. But a rose knows what it owes them.`,
-      source: 'https://sv.wikipedia.org/wiki/Tr%C3%A4dg%C3%A5rdsf%C3%B6reningen,_G%C3%B6teborg',
     },
     lily: {
       name: 'White on the first night',

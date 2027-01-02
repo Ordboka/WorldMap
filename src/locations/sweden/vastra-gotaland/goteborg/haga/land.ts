@@ -37,12 +37,12 @@ const metres = (x: number, z: number) => { const r = Math.hypot(x, z) || 1e-6, k
 
 /** Where things are. */
 export const FORT: P2 = a(6960, 9553), SQUARE: P2 = [-0.55, 7.7], CHURCH: P2 = [12.35, 1.96], TOWER: P2 = [14.6, 5.15], CINEMA: P2 = [1.87, 9.66], LIBRARY: P2 = [-2.05, 7.4], BATH: P2 = [-3.25, 7.2], SUBURB: P2 = [-5.3, 4.35], YARD: P2 = [-5.5, 6.33], ALLEY: P2 = [-9.4, 7.35], CHUTE: P2 = [-2.2, 3.55], BROOK: P2 = [1.35, -0.6], HOUSE: P2 = [-1.12, 5.42]
-export const MUSEUM: P2 = [3.0, -10], PLIKTA: P2 = [5.95, -9.6], STAGE: P2 = [9.3, -9.3], START: P2 = [4.6, -12.9], HAY: P2 = [4.65, -15.65], PENGUINS: P2 = [10.7, -12.9], ELK: P2 = [10.6, -14.9]
+export const MUSEUM: P2 = [3.0, -10], PLIKTA: P2 = [5.95, -9.6], STAGE: P2 = [9.3, -9.3], START: P2 = [4.6, -12.9], PENGUINS: P2 = [10.7, -12.9], ELK: P2 = [10.6, -14.9]
 export const FORT_Y = G + 2.05, CHURCH_Y = G + 1.75, PARK_Y = G + 0.3, TOWER_Y = G + 0.03
 /** Nobody builds or plants here: [x, z, half the width, half the depth, how high it is]. */
 const PLOTS: [number, number, number, number, number][] = [
   [...SQUARE, 0.95, 0.75, G], [...CINEMA, 0.75, 0.52, G], [...LIBRARY, 0.48, 0.42, G], [...BATH, 0.6, 0.5, G], [...SUBURB, 1.25, 0.8, G], [...YARD, 0.9, 0.48, G], [...ALLEY, 2, 0.28, G], [...CHUTE, 0.85, 0.6, G + 0.1], [...BROOK, 0.62, 0.85, G + 0.1], [...HOUSE, 1.2, 0.76, G], [...TOWER, 0.6, 0.4, TOWER_Y],
-  [...MUSEUM, 1.3, 0.95, PARK_Y], [...PLIKTA, 0.75, 0.6, PARK_Y], [...STAGE, 1.3, 1.15, PARK_Y], [...START, 2.1, 1.08, PARK_Y], [...SEALS, 1.1, 1.1, G], [...HAY, 1.1, 0.75, PARK_Y], [...PENGUINS, 0.65, 0.65, G], [...ELK, 0.7, 0.6, PARK_Y],
+  [...MUSEUM, 1.3, 0.95, PARK_Y], [...PLIKTA, 0.75, 0.6, PARK_Y], [...STAGE, 1.3, 1.15, PARK_Y], [...START, 2.1, 1.08, PARK_Y], [...SEALS, 1.1, 1.1, G], [...PENGUINS, 0.65, 0.65, G], [...ELK, 0.7, 0.6, PARK_Y],
 ]
 const hills = (x: number, z: number) => {
   let y = G + Math.max(0, metres(x, z) - 10) * 0.018; for (const [p, q, w, d, h] of PLOTS) y = lerp(h, y, ramp(Math.hypot(Math.max(0, Math.abs(x - p) - w), Math.max(0, Math.abs(z - q) - d)), 0.08, 0.9))

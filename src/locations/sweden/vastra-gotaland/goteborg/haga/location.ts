@@ -185,19 +185,6 @@ The dirty water was no respecter of class and left by the same pipe.
 In 1956 it closed, because by then people had bathrooms. The pool was a theatre and a club for some years. Since 1997 you can bathe here again. It is a spa now, and costs rather more, and the second class has gone. People come to get away from their bathrooms.`,
       source: 'https://sv.wikipedia.org/wiki/Hagabadet',
     },
-    hay: {
-      name: 'The governor’s hay',
-      icon: '🌾',
-      difficulty: 'medium',
-      clue: 'Far inside the park a fine gentleman is guarding a meadow. Somebody has brought a picnic.',
-      fact: 'In 1624 the king let the people of Göteborg enjoy themselves in this forest in summer, if they left the trees and the deer alone. Later the governor got it as part of his pay. He complained that they trampled his hay, and marked off a small corner for them.',
-      more: `The king was [Gustav II Adolf](gustav2), and his answer is friendly as royal letters go. The citizens, with their wives and children, could come and amuse themselves here, as long as they did not “commit any other mischief”.
-
-A hundred and fifty years later the governor was Anders Rudolf du Rietz. He had counted his losses. From then on people could walk on one hill only, with marks round it, and not just any people: it was for citizens and “more honourable inhabitants”.
-
-It took another hundred years. In the 1870s the city made the forest a park for everybody. You may walk on the grass, play on it and sleep on it. Nobody has made hay of it since, in any way.`,
-      source: 'https://sv.wikipedia.org/wiki/Slottsskogen',
-    },
     whale: {
       name: 'The whale that opens for elections',
       icon: '🐋',

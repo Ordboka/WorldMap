@@ -6,7 +6,7 @@ import { GOLD, WHITE, belfry, crown, ridge } from '../models'
 import { flower, knock, pad, spot, type Stage } from './parts'
 import { oak } from './town'
 
-export function secrets(s: Stage) { cobra(s); potato(s); herons(s); hands(s); newYear(s); pick(s); pot(s); oaks(s) }
+export function secrets(s: Stage) { cobra(s); potato(s); herons(s); hands(s); newYear(s); pick(s); oaks(s) }
 
 /** Houdini, a king cobra, on his one and only outing. */
 function cobra({ kit, root, sound, sparks, secret }: Stage) {
@@ -156,29 +156,6 @@ function pick({ kit, root, sound, sparks, secret }: Stage) {
     },
     idle(t) { beds.forEach((b, i) => { b.o.rotation.z = 0.05 * Math.sin(t * 1.4 + i) }); needle.rotation.z = 0 },
     focus: 0.105, look: [0, 0.22, 0.05], walk: [[0, 10, 32]], photo: 11.9,
-  })
-}
-
-/** The flowerpot of a prince. */
-function pot({ kit, root, sound, sparks, secret }: Stage) {
-  const g = pad(kit, root, 6.3, 6.2, 1.25, 0.95, -0.1, '#d6c9a8', '#a89c8a')
-  for (let i = 0; i < 7; i++) { const x = -0.48 + i * 0.16; kit.rod(g, WHITE, [x, 0.01, -0.14], [x, 0.3, -0.14], 0.008); kit.rod(g, WHITE, [x, 0.3, -0.14], [x, 0.46, -0.28], 0.008); kit.rod(g, WHITE, [x, 0.46, -0.28], [x, 0.3, -0.42], 0.008) } kit.box(g, kit.glass(), 0.97, 0.28, 0.008, 0, 0.02, -0.42); for (const s of [-1, 1]) kit.box(g, kit.glass(), 0.008, 0.28, 0.28, s * 0.485, 0.02, -0.28); for (const [y, z] of [[0.3, -0.14], [0.46, -0.28], [0.3, -0.42]]) kit.rod(g, WHITE, [-0.49, y, z], [0.49, y, z], 0.01); kit.box(g, WHITE, 1.0, 0.05, 0.02, 0, 0.01, -0.14)
-  kit.box(g, '#8a5a3c', 1.02, 0.022, 0.16, 0, 0.17, -0.03); for (const s of [-1, 1]) kit.box(g, '#6b4632', 0.03, 0.17, 0.13, s * 0.46, 0.005, -0.03)
-  /** White, eight sides, wider at the top, on a small foot. */
-  const make = (p: ReturnType<typeof kit.live>, k: number) => { const o = kit.live(p), q = kit.group(o); q.scale.setScalar(k); kit.disk(q, WHITE, 0.06, 0.02, 0, 0, 0, 0.055, 8); kit.disk(q, WHITE, 0.058, 0.11, 0, 0.02, 0, 0.088, 8); kit.disk(q, WHITE, 0.097, 0.025, 0, 0.125, 0, 0.097, 8); kit.disk(q, '#5a4030', 0.078, 0.008, 0, 0.145, 0, 0.078, 8); for (let i = 0; i < 8; i++) { const a = ((i + 0.5) / 8) * TAU; kit.box(q, '#e3ddcd', 0.03, 0.06, 0.006, Math.sin(a) * 0.069, 0.045, Math.cos(a) * 0.069).rotation.y = a } return o }
-  const big = make(g, 2.1), HUES = ['#e0503c', '#c97aa0', '#f2c23a', '#ffffff', '#7a6ac0', '#f08a3c'], row = HUES.map((c, i) => { const o = make(g, 0.72); o.position.set(-0.42 + i * 0.168, 0.192, -0.03); const plants = kit.live(o, 0, 0.1, 0); for (const [x, z, h] of [[0, 0, 0.13], [0.03, 0.01, 0.09], [-0.03, 0.01, 0.1]]) { const f = kit.group(plants, x, 0, z); flower(kit, f, c, h, 0.02) } return { o, plants } }), bloom = kit.live(g); for (let i = 0; i < 7; i++) { const a = (i / 7) * TAU, f = kit.group(bloom, Math.cos(a) * 0.07, 0, Math.sin(a) * 0.07); f.rotation.set(0.25 * Math.sin(a), 0, -0.25 * Math.cos(a)); flower(kit, f, '#e0503c', 0.18 + 0.05 * (i % 2), 0.034) }
-  const mark = kit.live(big, 0, -0.008, 0); const sign = kit.sign(mark, 'Eugen', 0.075, 0, 0, 0, { bg: '#fbf8ef', ink: '#2f5a8a' }); sign.rotation.x = Math.PI / 2
-  const man = actor(kit, g, '#e9e2d0', { trousers: '#8a8272', hat: '#e6d8b0', hair: '#8a7a66', size: 0.6 }), sheet = kit.live(g, 0.06, 0.03, 0.22); kit.box(sheet, '#fffdf4', 0.34, 0.34, 0.012, 0, 0, 0); const LINE: [number, number, number, number][] = [[-0.07, 0.07, 0.07, 0.07], [0.07, 0.07, 0.11, 0.22], [0.11, 0.22, 0.12, 0.26], [0.12, 0.26, -0.12, 0.26], [-0.12, 0.26, -0.11, 0.22], [-0.11, 0.22, -0.07, 0.07], [-0.11, 0.22, 0.11, 0.22], [-0.025, 0.07, -0.04, 0.22], [0.025, 0.07, 0.04, 0.22]], ink = LINE.map(([a, b, c, d]) => { const o = kit.live(sheet, a, b, 0.012); o.rotation.z = Math.atan2(d - b, c - a); const l = Math.hypot(c - a, d - b); kit.box(o, '#3a5a8a', l, 0.008, 0.006, l / 2, -0.004, 0); return o })
-  secret('pot', g, {
-    seconds: 14,
-    cues: [...LINE.map((_, i) => cue(1.0 + i * 0.3, () => sound.hiss({ from: 2400 + i * 90, to: 2000, dur: 0.15, vol: 0.05 }))), cue(4.4, () => sound.note(67, { voice: 'glass', dur: 0.5, vol: 0.15 })), cue(5.6, () => sound.tune('72:.3 74:.3 76:.3 79:.3 81:.3 84:1', { bpm: 130, voice: 'glass', vol: 0.11 })), cue(8.2, () => sound.glide(300, 480, { dur: 0.8, vol: 0.06 })), cue(9.3, () => { sound.tune('67:.5 72:1', { bpm: 130, voice: 'bell', vol: 0.12 }); sparks.burst(spot(g, 0.06, 0.55, 0.3), { n: 16, colors: ['#ffffff', '#bfd6f0'], up: 0.4 }) })],
-    play(t) {
-      const live = t > 0.02 && t < 13.8; man.seen(hold(t, 0.1, 0.5, 13, 13.6)); man.at(-0.32, 0.01, 0.28, t < 4 ? 1.1 : lerp(1.1, 0.4, ramp(t, 4, 4.4))); man.arms(0.3 + 1.6 * hold(t, 8.0, 8.6, 11.6, 12.2), t > 0.9 && t < 3.8 ? 1.5 + 0.3 * Math.sin(t * 9) : 0.3 + 1.6 * hold(t, 8.0, 8.6, 11.6, 12.2))
-      show(sheet, hold(t, 0.2, 0.6, 4, 4.4)); ink.forEach((o, i) => { const q = part(t, 1 + i * 0.3, 1.3 + i * 0.3); o.visible = q > 0.02; o.scale.x = Math.max(0.01, q) })
-      const tip = hold(t, 8, 9, 11.4, 12.2); show(big, live ? pop(part(t, 4.2, 4.7)) * (1 - ramp(t, 13, 13.5)) : 0); big.position.set(0.06, 0.02 + 0.3 * tip, 0.24 - 0.05 * tip); big.rotation.set(-1.45 * tip, t < 8 ? (t - 4.2) * 0.5 : 1.9 * (1 - tip), 0); show(bloom, pop(part(t, 5, 5.8)) * (1 - ramp(t, 7.6, 8)) + (t > 12 ? pop(part(t, 12.1, 12.6)) * (1 - ramp(t, 13, 13.5)) : 0)); bloom.position.set(0.06, 0.32, 0.24)
-      row.forEach(({ o, plants }, i) => { const a = 5.6 + i * 0.14; show(o, !live ? 1 : t < 1 ? 1 - ramp(t, 0.1, 0.5) : pop(part(t, a, a + 0.3))); show(plants, !live ? 1 : t < 1 ? 1 : pop(part(t, a + 0.3, a + 0.8))); plants.rotation.z = 0.05 * Math.sin(t * 2 + i) })
-    },
-    focus: 0.085, look: [0.02, 0.24, 0.05], walk: [[0, 12, 24]], photo: 9.9,
   })
 }
 

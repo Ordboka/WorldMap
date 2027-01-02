@@ -1,10 +1,10 @@
-// Two that used to be told on the map of the whole city: the people with the stone, and the smallest restaurant in Bergsgatan.
+// Two that used to be told on the map of the whole city: the people with the stone, who only stand there now, and the smallest restaurant in Bergsgatan.
 import * as T from 'three'
-import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
+import { hold, lerp, part, ramp } from '@/engine/ease'
 import type { P2 } from '@/engine/kit'
 import { show } from '../../../shared'
 import { BRICK, GOLD, PLINTH, WHITE, bearer, boulder, house, plinth } from '../models'
-import { V, cast, local, stroll, swing, type Cue, type Stage } from '../stage'
+import { local, stroll, swing, type Cue, type Stage } from '../stage'
 import { G } from './land'
 
 /** They were made for people half as big again as the ones who live here. */
@@ -12,41 +12,13 @@ const K = 0.65
 export function square(s: Stage) { statue(s); mice(s) }
 const steps = (sound: Stage['sound'], from: number, to: number, gap = 0.28): Cue[] => Array.from({ length: Math.floor((to - from) / gap) }, (_, i) => [from + i * gap, () => sound.hiss({ from: 1700, to: 900, dur: 0.05, vol: 0.03 })])
 
-// ---------- too small, too big ----------
-function statue({ kit, root, sound, sparks, secret }: Stage) {
-  const g = kit.live(root, 7.56, G + 0.012, -3.3), S = 0.6, UP = PLINTH * 0.55, stand = plinth(kit, g); stand.scale.set(0.9, 0.55, 0.72); g.rotation.y = -0.12; g.scale.setScalar(K)
-  const men = ([[-0.2, 0.07, 0.35], [0.0, 0.13, 0.05], [0.2, 0.06, -0.35], [-0.11, -0.11, 0.2], [0.12, -0.12, -0.2]] as const).map(([x, z, r], i) => { const b = bearer(kit, g, i); b.g.position.set(x, UP, z); b.g.rotation.y = r; return b }), stone = boulder(kit, g), HOLD = UP + 0.305 * S
+// ---------- the honour of work, and lunch ----------
+function statue({ kit, root }: Stage) {
+  const g = kit.group(root, 7.56, G + 0.012, -3.3), S = 0.6, UP = PLINTH * 0.55, stand = plinth(kit, g), stone = boulder(kit, g); stand.scale.set(0.9, 0.55, 0.72); g.rotation.y = -0.12; g.scale.setScalar(K); stone.scale.setScalar(S); stone.position.y = UP + 0.305 * S
+  for (const [i, [x, z, r]] of [[-0.2, 0.07, 0.35], [0.0, 0.13, 0.05], [0.2, 0.06, -0.35], [-0.11, -0.11, 0.2], [0.12, -0.12, -0.2]].entries()) { const b = bearer(kit, g, i); b.g.position.set(x, UP, z); b.g.rotation.y = r; b.pose(1, i % 2 ? 0.4 : 0.7) }
   // The cart with the dish of the city.
   const cart = kit.group(g, 0.82, 0, 0.12); cart.rotation.y = -0.5; kit.box(cart, '#4f8f5a', 0.3, 0.12, 0.16, 0, 0.03, 0); kit.box(cart, '#e6e8e8', 0.32, 0.012, 0.18, 0, 0.15, 0); for (const x of [-0.1, 0.1]) kit.disk(cart, '#2b2d34', 0.034, 0.18, x, 0.034, -0.09, 0.034, 12).rotation.x = Math.PI / 2; for (const x of [-0.14, 0.14]) kit.rod(cart, WHITE, [x, 0.15, -0.06], [x, 0.36, -0.06], 0.006); for (let i = 0; i < 6; i++) { const r = kit.box(cart, i % 2 ? WHITE : '#4f8f5a', 0.056, 0.012, 0.24, -0.14 + i * 0.056, 0.35, 0.02); r.rotation.x = 0.2 } for (let i = 0; i < 9; i++) kit.ball(cart, '#9a6a34', 0.016, -0.09 + (i % 5) * 0.024, 0.172 + 0.02 * Math.floor(i / 5), 0.02); kit.ball(cart, '#6fae3f', 0.03, 0.08, 0.17, 0.0, 0.015); kit.ball(cart, '#d9402f', 0.018, 0.12, 0.172, 0.03)
-  const cook = local({ kit }, g, 3, 0.44, { hat: WHITE }, '#f4f1ea'); cook.g.position.set(0.9, 0, -0.04); cook.g.rotation.y = -0.6
-  const man = cast({ kit }, g, '#5a5048', { trousers: '#3a3640', hair: '#8d8a86', hat: '#3a3338' }, 0.46), chisel = kit.live(man.arms[1], 0.03, -0.17, 0.02); kit.rod(chisel, '#7a5a3c', [0, 0, 0], [0, 0, 0.09], 0.01); kit.box(chisel, '#5a636b', 0.03, 0.05, 0.03, 0, -0.025, 0.09)
-  const roll = kit.live(man.arms[1], 0.025, -0.175, 0.03); kit.lathe(roll, '#f1dfb4', [[0.012, 0], [0.032, 0.12], [0, 0.12]], 0, -0.05, 0, 10); for (const [x, z, c] of [[0, 0.012, '#9a6a34'], [0.014, -0.008, '#9a6a34'], [-0.014, -0.006, '#6fae3f'], [0.004, -0.016, '#d9402f']] as const) kit.ball(roll, c, 0.015, x, 0.077, z)
-  // The copy, sawn from planks by somebody who was not a sculptor.
-  const copy = kit.live(g), W1 = '#c9a06a', W2 = '#b98a52'; kit.box(copy, '#8a6a4c', 0.62, 0.03, 0.4, 0, 0.07, 0); for (const x of [-0.24, 0.24]) for (const z of [-0.2, 0.18]) kit.disk(copy, '#4a3a32', 0.05, 0.03, x, 0.05, z, 0.05, 12).rotation.x = Math.PI / 2; for (const x of [-0.18, 0, 0.18]) { kit.box(copy, W2, 0.06, 0.13, 0.05, x, 0.1, 0); kit.box(copy, W1, 0.08, 0.02, 0.07, x, 0.23, 0); kit.ball(copy, W1, 0.032, x, 0.28, 0); for (const s of [-1, 1]) kit.box(copy, W2, 0.018, 0.13, 0.02, x + s * 0.04, 0.22, 0) } kit.box(copy, W1, 0.54, 0.15, 0.3, 0, 0.35, 0); for (const y of [0.4, 0.45]) kit.box(copy, W2, 0.545, 0.008, 0.305, 0, y, 0)
-  const crew = [0, 1].map((i) => local({ kit }, g, i * 3 + 2, 0.44, { hat: '#4a4038' }, ['#6f7f9a', '#a8743c'][i])), pebble = kit.live(g); kit.ball(pebble, '#a89c92', 0.034, 0, 0.022, 0, 0.024)
-  const shade = kit.live(g), chips = Array.from({ length: 18 }, () => { const c = kit.live(g); kit.box(c, '#a89c92', 0.03, 0.02, 0.026); return c }); kit.disk(shade, '#7f756c', 0.5, 0.002, 0, 0.001, 0, 0.5, 24)
-  const aim = kit.live(g), CUTS = [5.0, 5.45, 5.9, 6.35, 6.8, 7.25], round = (k: number): [number, number, number] => { const a = 0.6 + k * TAU, x = 0.54 * Math.cos(a), z = 0.18 + 0.42 * Math.sin(a); return [x, z, Math.atan2(0.42 * Math.cos(a), -0.54 * Math.sin(a))] }
-  const pose = (t: number) => {
-    const live = t > 0; 
-    // Nothing, a pebble, a mountain, and then what was left of the mountain.
-    const away = live ? hold(t, 0.15, 0.6, 4.1, 4.12) : 0, fell = live ? ramp(t, 4.0, 4.28) : 1, cut = live ? CUTS.reduce((n, a) => n + pop(part(t, a, a + 0.14)) * (t > a ? 1 : 0), 0) / 6 : 1, size = lerp(1.62, S, cut), squash = live ? (t < 4.26 ? 0 : 1) * (1 - cut) : 0, tug1 = hold(t, 15.0, 15.25, 15.7, 15.85)
-    show(stone, live && t < 4 ? 1 - away : 1, t < 1 || !live ? S : size); stone.position.set(0, (live && t < 0.7 ? HOLD + 0.5 * away : lerp(2.6, lerp(HOLD, UP + 0.06, squash), fell * fell)) , 0); stone.rotation.set(0.02 * Math.sin(t * 14) * squash, 0, 0.05 * boing(t, 4.28, 20, 4) + 0.2 * tug1 + 0.06 * boing(t, 15.85, 18, 4)); shade.visible = live && t > 3.2 && t < 4.3; shade.scale.set(0.3 + part(t, 3.2, 4.2), 1, 0.2 + 0.7 * part(t, 3.2, 4.2)); shade.position.y = UP + 0.004
-    men.forEach((b, i) => { const lone = i === 1 ? hold(t, 2.0, 2.2, 3.6, 3.8) : 0, hands = live ? Math.max(1 - hold(t, 0.3, 0.7, 3.6, 3.95), lone) : 1; b.g.scale.set(1 + 0.25 * squash, 1 - 0.72 * squash, 1 + 0.25 * squash); b.pose(hands, i % 2 ? 0.4 : 0.7); b.torso.rotation.y = (i === 1 ? 0 : (b.g.position.x > 0 ? -1 : 1) * 0.5) * hold(t, 2.3, 2.5, 3.3, 3.5) - (b.g.rotation.y - 0.9) * hold(t, 14.2, 14.5, 15.8, 16.4) * 0.8; if (i === 1) b.arms[0].rotation.x = lerp(b.arms[0].rotation.x, 0, lone); if (i === 2) { b.arms[1].rotation.x = lerp(b.arms[1].rotation.x, -1.3, tug1); b.arms[1].rotation.z = 0.5 * tug1 } b.torso.position.y = 0.13 - 0.008 * Math.abs(Math.sin(t * 11)) * squash })
-    pebble.visible = live && t > 0.9 && t < 4.05; { const k = ramp(t, 1.75, 2.1); pebble.position.set(lerp(man.g.position.x - 0.05, 0.035, k), lerp(0.18, UP + 0.29, k) + 0.08 * Math.sin(k * Math.PI), lerp(man.g.position.z + 0.02, 0.13, k)) } pebble.scale.setScalar(t > 4.02 ? 0.01 : 1.1)
-    // The sculptor: with a pebble, then on a mountain, then with an opinion, then with lunch.
-    const top = lerp(UP + 0.06, HOLD, cut) + 0.385 * size, on = live && t > 4.55 && t < 7.65, up = hop(t, 4.4, 4.75) + hop(t, 7.45, 7.8), go = stroll(man.g, t, [[0, 0.52, 0.5], [0.4, 0.52, 0.5], [0.9, 0.85, 0.62], [1.7, 0.3, 0.42], [3.0, 0.3, 0.42], [3.5, 0.5, 0.5], [4.4, 0.5, 0.5], [4.75, 0.06, 0.05], [7.45, 0.06, 0.05], [7.8, 0.42, 0.52], [12.6, 0.42, 0.52], [13.1, 0.68, 0.36], [13.7, 0.68, 0.36], [14.2, 0.4, 0.46], [99, 0.4, 0.46]], t < 3.6 ? -2.6 : t < 7.7 ? 0 : t < 12.6 ? -1.4 : t < 13.8 ? 0.9 : t < 16 ? -2.5 : 0.2)
-    if (!live) { man.g.position.set(0.4, 0, 0.46); man.g.rotation.y = -2.5 } man.g.position.y = (on || (t > 4.4 && t < 7.8) ? lerp(0, top, live ? hold(t, 4.4, 4.72, 7.45, 7.8) : 0) : 0) + 0.12 * up; swing(man.arms, t, go); chisel.visible = on; roll.visible = live && t > 13.4 && t < 16.8
-    const call = hold(t, 3.1, 3.3, 3.9, 4.1), direct = hold(t, 8.2, 8.4, 12.2, 12.5), offer = hold(t, 14.2, 14.5, 15.4, 15.6), eat = hold(t, 15.9, 16.1, 16.9, 17.1); man.arms[0].rotation.x += -2.6 * call - (1.4 + 0.5 * Math.sin(t * 6)) * direct; man.arms[1].rotation.x += -(on ? 1.1 + 0.9 * Math.abs(Math.sin((t - 5) * 6.98)) : 0) - (1.4 + 0.5 * Math.cos(t * 6)) * direct - 2.2 * offer - (1.95 + 0.25 * Math.sin(t * 12)) * eat - 1.2 * hold(t, 13.3, 13.5, 14.2, 14.4)
-    chips.forEach((c, i) => { const a = CUTS[i % 6] + 0.05, k = part(t, a, a + 0.7), d = dice(i, 1) * TAU; show(c, live && k > 0 && k < 1 ? 1 - k * k : 0); c.position.set(Math.cos(d) * (0.4 + 0.5 * k), UP + 0.5 + 0.35 * Math.sin(k * 2.6) - 0.5 * k, Math.sin(d) * (0.3 + 0.4 * k)); c.rotation.set(t * 9, i, t * 7) })
-    // Round and round it goes, until nobody can say no any more.
-    const spin = part(t, 8.0, 12.4), s0 = live ? hold(t, 7.9, 8.2, 12.4, 12.7) : 0, [cx, cz, ca] = round(-spin * 1.55); show(copy, s0, 0.62); copy.position.set(cx, 0, cz); copy.rotation.set(0, ca + Math.PI / 2 + Math.PI, 0.05 * Math.sin(t * 13)); crew.forEach((c, i) => { const [x, z, a] = round(-spin * 1.55 + (0.115 + i * 0.05)); c.g.position.set(x, 0.01 * Math.abs(Math.sin(t * 12 + i)), z); c.g.rotation.set(0.25, a + Math.PI, 0); show(c.g, s0, 0.44); swing(c.arms, t + i, true); c.arms.forEach((m) => (m.rotation.x = -1.5)) })
-    cook.arms.forEach((m, k) => (m.rotation.x = -0.9 - 0.25 * Math.sin(t * 6 + k * 2) - 0.8 * hold(t, 13.1, 13.2, 13.4, 13.6))); aim.position.set(lerp(0.05, 0.2, hold(t, 13, 14, 17, 17.6)), lerp(0.26, 0.42, hold(t, 3.4, 4, 7.4, 8)), 0.15)
-  }
-  secret('statue', g, {
-    seconds: 18, play: pose, look: aim, focus: 0.06, walk: [[0, 6, 40, 1]], photo: 5.3, idle: (t) => { stone.position.y = HOLD + 0.012 * Math.max(0, Math.sin(t * 1.3)); men.forEach((b, i) => b.pose(1, (i % 2 ? 0.4 : 0.7) - 0.25 * Math.max(0, Math.sin(t * 1.3)))) },
-    cues: [[0.3, () => sound.glide(200, 500, { dur: 0.4, vol: 0.08 })], ...steps(sound, 0.9, 1.7), [2.1, () => sound.note(91, { voice: 'glass', dur: 0.1, vol: 0.12 })], [2.6, () => sound.tune('76:.4 r:.3 74:.8', { bpm: 170, voice: 'glass', vol: 0.09 })], [3.4, () => sound.glide(1100, 180, { dur: 0.85, vol: 0.09 })], [4.27, () => { sound.note(28, { voice: 'wood', dur: 0.8, vol: 0.34 }); sound.hiss({ from: 700, to: 120, dur: 0.6, vol: 0.18 }); sparks.burst(g.localToWorld(V(0, 0.1, 0.25)), { n: 26, colors: ['#d8ccb8', '#bfae96', '#f1ece0'], up: 0.8, speed: 1 }) }],
-      ...CUTS.map((a, i): Cue => [a, () => { sound.note(70 + i * 2, { voice: 'bell', dur: 0.12, vol: 0.13 }); sound.hiss({ from: 1500, to: 500, dur: 0.15, vol: 0.08 }) }]), [7.5, () => sound.tune('67:.4 71:.4 74:1', { bpm: 210, voice: 'brass', vol: 0.1 })], ...Array.from({ length: 11 }, (_, i): Cue => [8.2 + i * 0.38, () => sound.glide(260 + 60 * (i % 2), 330 + 60 * (i % 2), { dur: 0.16, vol: 0.035 })]), [12.45, () => sound.tune('72:.4 76:.4 79:1', { bpm: 230, voice: 'glass', vol: 0.12 })], [13.3, () => sound.hiss({ from: 3200, to: 2200, dur: 0.7, vol: 0.06 })], [14.5, () => sound.tune('72:.5 74:.8', { bpm: 170, voice: 'brass', vol: 0.07 })], [15.3, () => sound.glide(180, 120, { dur: 0.4, vol: 0.12 })], [15.85, () => sound.note(43, { voice: 'wood', dur: 0.2, vol: 0.24 })], ...[16.2, 16.55, 16.9].map((a): Cue => [a, () => sound.hiss({ from: 2400, to: 1400, dur: 0.07, vol: 0.08 })])],
-  }); pose(0)
+  const cook = local({ kit }, g, 3, 0.44, { hat: WHITE }, '#f4f1ea'); cook.g.position.set(0.9, 0, -0.04); cook.g.rotation.y = -0.6; for (const m of cook.arms) m.rotation.x = -0.9
 }
 
 // ---------- on your knees ----------
