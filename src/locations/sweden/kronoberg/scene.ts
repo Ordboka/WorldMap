@@ -19,8 +19,8 @@ export default defineScene(place, {
     const land = ground()
     kit.island(root, { ...ISLE, top: '#aeb5a2', soil: '#7d5a45', rock: '#77706c' })
     const lines = dress(kit, root, land, { tint: may, lake: ['#2b6f96', '#a8dbe4'], river: ['#2f7fa4', '#a8dbe4'] })
-    halt(kit, root, land, lines.stambanan, [56.899, 14.556], 'malmo', 'ALVESTA')
-    waters('malmo', journey(land, [[lines.stambanan, [57.6, 14.7], [56.05, 13.7]]], [[56.899, 14.53, 'Alvesta']]))
+    halt(kit, root, land, lines.stambanan, [56.899, 14.556], 'malmo', 'ALVESTA'); halt(kit, root, land, lines.kust, [56.895, 14.84], 'kust', 'VÄXJÖ')
+    waters('malmo', journey(land, [[lines.stambanan, [57.6, 14.7], [56.05, 13.7]]], [[56.899, 14.53, 'Alvesta']])); waters('kust', journey(land, [[lines.kust]], [[56.895, 14.84, 'Växjö']]))
     locate(land.locate); beyond(land)
     // The camera looks in from the south, so nothing tall grows there.
     for (const [k, r] of [['glass', 0.9], ['cake', 0.7], ['flatpack', 0.8], ['singer', 0.8], ['vaxjo', 0.7], ['thor', 0.7]] as const) { const s = land.spot(k); for (const x of [-0.7, 0, 0.7]) land.keep(s.x + x, s.z + s.r + r * 0.6, r) }
@@ -60,7 +60,7 @@ export default defineScene(place, {
     const clouds = ([[-12, 6.6, -5, 1.1], [-5, 7, -10, 0.9], [13, 6.4, 5, 0.8]] as const).map(([x, y, z, s]) => kit.cloud(root, x, y, z, s, '#fffaf0'))
 
     // ---------- trains to Malmö and Kalmar, timber on the road, and somebody in a canoe on every lake ----------
-    const express = turns(kit, root, every, 4, ['snall', 'sj']), oresund = train(kit, root, 'oresund', 3), krosa = train(kit, root, 'krosa', 2, { to: ['Växjö', 'Värnamo'] }), local = train(kit, root, 'krosa', 2, { to: ['Växjö', 'Hässleholm'] }), cars = ['#c8402f', '#f0ead8', '#3f78b5', '#e2a93a', '#4f8a5a', '#2f3440', '#d98a4a'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.42); return g })
+    const express = turns(kit, root, every, 4, ['snall', 'sj']), oresund = turns(kit, root, every, 3, ['oresund', ['ic', 'kust']]), krosa = train(kit, root, 'krosa', 2, { to: ['Växjö', 'Värnamo'] }), local = train(kit, root, 'krosa', 2, { to: ['Växjö', 'Hässleholm'] }), cars = ['#c8402f', '#f0ead8', '#3f78b5', '#e2a93a', '#4f8a5a', '#2f3440', '#d98a4a'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.42); return g })
     const lorries = ['#2f6fae', '#d8402f', '#3f7a4c'].map((c) => { const g = kit.live(root); kit.box(g, c, 0.09, 0.11, 0.1, 0.17, 0.03, 0); kit.box(g, '#33405a', 0.02, 0.045, 0.085, 0.21, 0.085, 0); kit.box(g, '#4c5058', 0.34, 0.02, 0.09, -0.03, 0.035, 0); for (let i = 0; i < 6; i++) kit.rod(g, ['#c49a68', '#b98a58'][i % 2], [-0.2, 0.07 + Math.floor(i / 3) * 0.028, ((i % 3) - 1) * 0.03], [0.1, 0.07 + Math.floor(i / 3) * 0.028, ((i % 3) - 1) * 0.03], 0.014); for (const x of [-0.14, 0.15]) kit.box(g, '#23232b', 0.05, 0.04, 0.105, x, 0.0, 0); return g })
     const canoes = ([[56.86, 13.7, 0.5, '#d8402f'], [56.64, 14.7, 0.32, '#3f8a5a'], [56.66, 14.17, 0.22, '#e2a93a'], [57.0, 14.932, 0.2, '#d8402f'], [56.76, 15.33, 0.2, '#3f78b5']] as const).map(([lat, lon, r, c]) => { const [x, z] = land.at(lat, lon), y = (land.near(x, z, 1)?.l.y ?? 0.1) + 0.01, b = kit.boat(root, 0, 0, { len: 0.24, color: c, cabin: '' }); kit.ball(b, '#f0c09a', 0.022, -0.03, 0.09, 0); kit.box(b, '#f0b428', 0.035, 0.05, 0.04, -0.03, 0.025, 0); const o = kit.live(b, 0.01, 0.07, 0); kit.rod(o, '#a87a4c', [0, -0.05, 0.06], [0, 0.06, -0.03], 0.005); return { b, o, x, z, y, r } })
     const main = lines.stambanan, cross = lines.kust, alvesta = nearest(main.way, land.locate(56.9, 14.53)), junction = nearest(cross.way, land.locate(56.915, 14.5))

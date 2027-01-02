@@ -1,6 +1,7 @@
 import { carries } from '@/core/voyage'
 import { defineScene } from '@/core/types'
 import { TAU, dice, lerp } from '@/engine/ease'
+import { onLake } from '../canal'
 import { dress, halt, journey, shuttle } from '../land'
 import { flag, home } from '../shared'
 import { train, turns } from '../vehicles'
@@ -19,8 +20,8 @@ export default defineScene(place, {
     const land = ground(), { spot, floor } = land
     kit.island(root, { r: land.rim, top: kit.water('#2f86b0', '#7fccd8'), soil: '#2c6d92', rock: '#8a7470' })
     const lines = dress(kit, root, land, { tint: june, lake: ['#2a74a6', '#8acbdc'], abroad: [['NORGE', 59.2, 11.55, 0.7, 20]] })
-    halt(kit, root, land, lines.stambanan, [58.39, 13.85], 'west', 'SKÖVDE')
-    waters('west', journey(land, [[lines.stambanan, [59.15, 15], [57.72, 12.02]]], [[58.39, 13.85, 'Skövde'], [57.72, 12.02, 'Gothenburg']])); waters('gothenburg', journey(land, [[lines.ed], [lines.norge, [58.7, 12.45], [57.74, 12.03]], [lines.vastkust]], [[57.72, 12.06, 'Gothenburg']]))
+    halt(kit, root, land, lines.stambanan, [58.39, 13.85], 'west', 'SKÖVDE'); halt(kit, root, land, lines.kust, [57.7, 12.94], 'kust', 'BORÅS')
+    waters('kust', journey(land, [[lines.vastkust, [57.722, 12.1], [57.69, 12.25]], [lines.kust]], [[57.722, 12.1, 'Gothenburg'], [57.7, 12.94, 'Borås']])); waters('west', journey(land, [[lines.stambanan, [59.15, 15], [57.72, 12.02]]], [[58.39, 13.85, 'Skövde'], [57.72, 12.02, 'Gothenburg']])); waters('gothenburg', journey(land, [[lines.ed], [lines.norge, [58.7, 12.45], [57.74, 12.03]], [lines.vastkust]], [[57.72, 12.06, 'Gothenburg']]))
     locate(land.locate); beyond(land)
 
     // ---------- houses, forest, fields and the churches between them ----------
@@ -49,15 +50,15 @@ export default defineScene(place, {
     flag(kit, root, harbour.x - 0.95, 0.06, harbour.z + 0.55, 0.62)
 
     // ---------- trains on their real lines, and cars ----------
-    const express = train(kit, root, 'sj', 4).map((g) => carries(g, 'west')), locals = [turns(kit, root, every, 3, [['vy', 'gothenburg'], 'vast', 'avelia'], { to: { avelia: ['Vänersborg', 'Göteborg'] } }), train(kit, root, 'vast', 2), train(kit, root, 'vast', 1)], coast = turns(kit, root, every, 3, [['vy', 'gothenburg'], 'oresund']), cars = ['#c8402f', '#f0ead8', '#3f78b5', '#e2a93a', '#4f8a5a', '#2f3440', '#dfe3e4', '#7a4a94'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.42); return g })
-    let spared = false
+    const express = train(kit, root, 'sj', 4).map((g) => carries(g, 'west')), east = train(kit, root, 'ic', 4).map((g) => carries(g, 'kust')), locals = [turns(kit, root, every, 3, [['vy', 'gothenburg'], 'vast', 'avelia'], { to: { avelia: ['Vänersborg', 'Göteborg'] } }), train(kit, root, 'vast', 2), train(kit, root, 'vast', 1)], coast = turns(kit, root, every, 3, [['vy', 'gothenburg'], 'oresund']), cars = ['#c8402f', '#f0ead8', '#3f78b5', '#e2a93a', '#4f8a5a', '#2f3440', '#dfe3e4', '#7a4a94'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.42); return g })
+    let spared = false; const juno = onLake(kit, root, 0.8, [1, 0.15, -8.8, 1.3])
     every((t) => {
       if (!spared) { spare(root); spared = true }
-      shuttle(express, lines.stambanan, t + 6, 0.75, [0.5, lines.stambanan.way.long - 0.5]); shuttle(locals[0], lines.norge, t + 20, 0.6, [0.5, lines.norge.way.long - 0.5]); shuttle(locals[1], lines.bohus, t + 3, 0.5, [0.4, lines.bohus.way.long - 0.4]); shuttle(locals[2], lines.kinne, t + 9, 0.45, [0.5, lines.kinne.way.long - 0.4]); shuttle(coast, lines.vastkust, t + 2, 0.6, [0.5, lines.vastkust.way.long - 0.5])
+      shuttle(express, lines.stambanan, t + 6, 0.75, [0.5, lines.stambanan.way.long - 0.5]); shuttle(east, lines.kust, t + 13, 0.65, [0.5, lines.kust.way.long - 0.4]); shuttle(locals[0], lines.norge, t + 20, 0.6, [0.5, lines.norge.way.long - 0.5]); shuttle(locals[1], lines.bohus, t + 3, 0.5, [0.4, lines.bohus.way.long - 0.4]); shuttle(locals[2], lines.kinne, t + 9, 0.45, [0.5, lines.kinne.way.long - 0.4]); shuttle(coast, lines.vastkust, t + 2, 0.6, [0.5, lines.vastkust.way.long - 0.5])
       ;[lines.e6, lines.e20, lines.r40, lines.r26].forEach((l, i) => { shuttle([cars[i * 2]], l, t + i * 9, 0.55, undefined, 0.48, 0.03); shuttle([cars[i * 2 + 1]], l, t + i * 9 + l.way.long, 0.5, undefined, 0.48, 0.03) })
       sails.forEach((b, i) => { const [x, z, r] = [[-15.4, -5.4, 0.9], [-14.6, 0.6, 1.0], [-13.2, 4.0, 1.0], [-10.2, 10.2, 0.9], [-15, -8.8, 0.8]][i], a = t * 0.09 * (i % 2 ? 1 : -1) + i * 1.7, d = i % 2 ? 1 : -1; b.position.set(x + Math.cos(a) * r, 0, z + Math.sin(a) * r * 1.3); b.rotation.set(0.1 * Math.sin(t * 0.7 + i), Math.atan2(-Math.cos(a) * 1.3 * d, -Math.sin(a) * d), 0, 'YXZ') })
       gulls.forEach((b, i) => { const a = t * 0.4 + i * (TAU / 7), far = i < 4; b.position.set((far ? harbour.x : -8.6) + Math.cos(a) * (1.0 + 0.12 * i), 1.25 + 0.2 * Math.sin(t * 0.6 + i), (far ? harbour.z : 7.2) + Math.sin(a) * 0.9); b.rotation.y = -a - Math.PI / 2; b.flap(t * 7 + i) }); clouds.forEach((q, i) => { q.position.x += 0.0012 * Math.sin(t * 0.05 + i) })
-      ferry(t); stroll(t)
+      ferry(t); stroll(t); juno(t)
     })
 
     const world = { kit, root, sound, sparks, secret, act }

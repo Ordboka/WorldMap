@@ -1,13 +1,12 @@
 // The stone town inside the zigzag, its trams, its boats and everybody who is waiting for one of them.
 import * as T from 'three'
-import { carries } from '@/core/voyage'
 import { known } from '@/engine/answers'
 import { TAU, dice, ramp } from '@/engine/ease'
 import type { Kit, P2 } from '@/engine/kit'
 import type { World3D } from '@/engine/world'
 import { journey, pave } from '@/locations/norway/buskerud/kongsberg/ways'
 import { flag, limb } from '../../../shared'
-import { train, turns } from '../../../vehicles'
+import { turns } from '../../../vehicles'
 import { COPPER, PLANK, cityHall, cityTheatre, crane, flats, glazier, paddan, shuttleBoat, spire, station, stone, tram, works } from '../models'
 import { leafy } from '../quick'
 import { person } from '../town'
@@ -125,7 +124,7 @@ function traffic({ kit, root, every }: Env) {
   const fleet = lines().map((l) => { const p = plan(l), rail = p.size > 1; return { p, set: rail ? Array.from({ length: p.n }, (_, i) => tram(kit, root, i === 0 ? 1 : i === p.n - 1 ? -1 : 0, p.what === 'old', l.to)) : [kit.car(root, p.what)] as T.Object3D[] } })
   every((t) => { for (const { p, set } of fleet) set.forEach((g, i) => p.put(g, t, i)) })
   // Two trains at the station, where Sweden’s railway from Stockholm ends. One is always about to leave.
-  ;['rail1', 'rail2'].forEach((name, k) => { const w = journey(ways.way(name).dots.filter((p) => Math.hypot(p.x, p.z) < R - 0.1)), cars = k ? train(kit, root, 'sj', 3).map((g) => carries(g, 'west')) : turns(kit, root, every, 3, [['vy', 'gothenburg'], 'vast', 'avelia'], { to: { avelia: ['Vänersborg C', 'Göteborg C'] } }); every((t) => { const u = ((t + k * 40) % 80) / 80, out = ramp(u, 0.35, 0.6) - ramp(u, 0.75, 1); cars.forEach((g, i) => { const d = 0.5 + (cars.length - 1 - i) * 0.62 + out * (w.long + 1); g.visible = d < w.long - 0.3; if (g.visible) { w.put(g, d, 0, 0.03, 0.2); g.scale.setScalar(Math.max(0.001, 0.9 * ramp(w.long - d, 0.3, 0.7))) } }) }) })
+  ;['rail1', 'rail2'].forEach((name, k) => { const w = journey(ways.way(name).dots.filter((p) => Math.hypot(p.x, p.z) < R - 0.1)), cars = k ? turns(kit, root, every, 3, [['sj', 'west'], ['ic', 'kust']]) : turns(kit, root, every, 3, [['vy', 'gothenburg'], 'vast', 'avelia'], { to: { avelia: ['Vänersborg C', 'Göteborg C'] } }); every((t) => { const u = ((t + k * 40) % 80) / 80, out = ramp(u, 0.35, 0.6) - ramp(u, 0.75, 1); cars.forEach((g, i) => { const d = 0.5 + (cars.length - 1 - i) * 0.62 + out * (w.long + 1); g.visible = d < w.long - 0.3; if (g.visible) { w.put(g, d, 0, 0.03, 0.2); g.scale.setScalar(Math.max(0.001, 0.9 * ramp(w.long - d, 0.3, 0.7))) } }) }) })
 }
 
 /** Padda boats in the moat, where the bridges are higher, the free ferry, and the cranes that are left. */

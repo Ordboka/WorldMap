@@ -6,7 +6,7 @@ import { words } from './letters'
 type P = T.Object3D
 type P2 = [number, number]
 const WHITE = '#f8f9f7', DARK = '#262d37', GREY = '#767d84', STEEL = '#dfe6ea', BOAT = '#f08a24'
-const tag = (g: P, name: string) => { g.name ||= 'vehicle ' + name }
+export const tag = (g: P, name: string) => { g.name ||= 'vehicle ' + name }
 
 /** The side of a ship between two heights. `plan` gives its outline from above at a height, so a bow can lean forward and widen as it rises, which a flat area with a height cannot. */
 function skin(kit: Kit, p: P, color: string, plan: (y: number) => P2[], low: number, high: number, lid = true) {

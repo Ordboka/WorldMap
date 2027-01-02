@@ -1,5 +1,6 @@
 import type * as T from 'three'
 import { defineScene } from '@/core/types'
+import { carries } from '@/core/voyage'
 import { dice, lerp } from '@/engine/ease'
 import type { P2 } from '@/engine/kit'
 import { dress, halt, journey, shuttle } from '../land'
@@ -20,8 +21,8 @@ export default defineScene(place, {
     const land = ground(), visings = isle()
     kit.island(root, { r: land.rim, top: '#aeb5a2', soil: '#7d5a48', rock: '#77706c' })
     const lines = dress(kit, root, land, { tint: frost, lake: ['#2c5f8f', '#8fbcd0'], river: ['#3a78a4', '#a5cfdc'], road: '#75757c' })
-    halt(kit, root, land, lines.stambanan, [57.652, 14.694], 'malmo', 'NÄSSJÖ')
-    waters('malmo', journey(land, [[lines.stambanan]], [[57.652, 14.7, 'Nässjö']]))
+    halt(kit, root, land, lines.stambanan, [57.652, 14.694], 'malmo', 'NÄSSJÖ'); halt(kit, root, land, lines.kust, [57.186, 14.06], 'kust', 'VÄRNAMO')
+    waters('malmo', journey(land, [[lines.stambanan]], [[57.652, 14.7, 'Nässjö']])); waters('kust', journey(land, [[lines.kust]], [[57.186, 14.06, 'Värnamo']]))
     locate(land.locate); beyond(land)
     // The camera looks in from the south, so nothing tall grows there.
     for (const k of ['polkagris', 'chaparral', 'mower', 'match', 'lan'] as const) { const s = land.spot(k); for (const x of [-0.6, 0, 0.6]) land.keep(s.x + x, s.z + s.r + 0.45, 0.6) }
@@ -66,10 +67,10 @@ export default defineScene(place, {
     const stoves = homes.filter((h) => h.i % 3 === 0 && Math.hypot(h.x, h.z) < 15).filter((_, i) => i % 6 === 2).slice(0, 10).map((h) => smoke(kit, root, h.x, h.y + 0.36, h.z, 0.8))
 
     // ---------- trains and cars, and the ferry to the island ----------
-    const express = turns(kit, root, every, 4, ['snall', 'sj']), krosa = ([['Jönköping', 'Skövde'], ['Halmstad', 'Jönköping'], ['Vetlanda', 'Nässjö']] as [string, string][]).map((to) => train(kit, root, 'krosa', 2, { to })), cars = ['#c8402f', '#f0ead8', '#3f78b5', '#e2a93a', '#4f8a5a', '#2f3440', '#b9bec4'].map((q) => { const g = kit.car(root, q); g.scale.setScalar(0.42); return g }), boat = ferry(kit, root), clouds = [[-11, 6.6, -9, 1.2], [9, 6.8, -13, 1.1], [15, 6.2, 4, 0.9]].map(([x, y, z, s]) => kit.cloud(root, x, y, z, s, '#fff2ee'))
+    const express = turns(kit, root, every, 4, ['snall', 'sj']), coasts = train(kit, root, 'ic', 4).map((g) => carries(g, 'kust')), krosa = ([['Jönköping', 'Skövde'], ['Halmstad', 'Jönköping'], ['Vetlanda', 'Nässjö']] as [string, string][]).map((to) => train(kit, root, 'krosa', 2, { to })), cars = ['#c8402f', '#f0ead8', '#3f78b5', '#e2a93a', '#4f8a5a', '#2f3440', '#b9bec4'].map((q) => { const g = kit.car(root, q); g.scale.setScalar(0.42); return g }), boat = ferry(kit, root), clouds = [[-11, 6.6, -9, 1.2], [9, 6.8, -13, 1.1], [15, 6.2, 4, 0.9]].map(([x, y, z, s]) => kit.cloud(root, x, y, z, s, '#fff2ee'))
     faint(boat); const [ax, az] = land.at(58.022, 14.45), [bx, bz] = land.at(58.03, 14.375), sea = vattern()
     every((t) => {
-      shuttle(express, lines.stambanan, t + 6, 0.8); shuttle(krosa[0], lines.jonkopingsbanan, t + 4, 0.55, [0.3, lines.jonkopingsbanan.way.long - 0.5]); shuttle(krosa[1], lines.hnj, t + 12, 0.5, [0.7, lines.hnj.way.long - 0.3]); shuttle(krosa[2], lines.eksjobanan, t + 2, 0.5, [0.6, lines.eksjobanan.way.long - 0.3])
+      shuttle(express, lines.stambanan, t + 6, 0.8); shuttle(coasts, lines.kust, t + 3, 0.65, [0.5, lines.kust.way.long - 0.5]); shuttle(krosa[0], lines.jonkopingsbanan, t + 4, 0.55, [0.3, lines.jonkopingsbanan.way.long - 0.5]); shuttle(krosa[1], lines.hnj, t + 12, 0.5, [0.7, lines.hnj.way.long - 0.3]); shuttle(krosa[2], lines.eksjobanan, t + 2, 0.5, [0.6, lines.eksjobanan.way.long - 0.3])
       ;[lines.e4, lines.r40, lines.r40east, lines.r27, lines.r31].forEach((l, i) => { shuttle([cars[i]], l, t + i * 9, 0.55, undefined, 0.48, 0.03) }); shuttle([cars[5]], lines.e4, t + lines.e4.way.long, 0.5, undefined, 0.48, 0.03); shuttle([cars[6]], lines.e4, t + 40, 0.52, undefined, 0.48, 0.03)
       { const k = (t * 0.05) % 2.4, q = k < 1 ? k : k < 1.2 ? 1 : k < 2.2 ? 2.2 - k : 0; boat.position.set(lerp(ax, bx, q), sea - 0.03, lerp(az, bz, q)); boat.rotation.y = Math.atan2(-(bz - az), bx - ax) }
       fog.forEach(({ q, x, i }) => { q.position.x = x + 0.14 * Math.sin(t * 0.11 + i * 1.7); q.scale.y = 1 + 0.25 * Math.sin(t * 0.17 + i) }); stoves.forEach((f) => f(t)); clouds.forEach((q, i) => { q.position.x += 0.0012 * Math.sin(t * 0.05 + i) })

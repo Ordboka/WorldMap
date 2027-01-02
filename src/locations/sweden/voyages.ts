@@ -148,4 +148,42 @@ const inland = defineVoyage({
   ],
 })
 
-export default [gothenburg, stockholm, malmo, night, jamtland, gotland, west, dala, inland]
+const kust = defineVoyage({
+  id: 'kust', kind: 'train',
+  by: 'SJ',
+  name: 'The Coast-to-Coast Line', own: 'Kust till kust-banan',
+  from: 'Gothenburg', to: 'Kalmar',
+  // Train 327 there, and 336 back.
+  source: 'https://transitous.org',
+  vessel: () => import('./vehicles').then((m) => m.kustTrain), cars: 4, gap: 0.3,
+  stops: [
+    { port: 'Gothenburg', place: 'vastra-gotaland/goteborg', at: [57.72, 12.02], leave: at(1, 10, 4), back: { arrive: at(1, 15, 55) } },
+    { port: 'Borås', place: 'vastra-gotaland', at: [57.52, 13.05], arrive: at(1, 10, 57), leave: at(1, 10, 59), back: { arrive: at(1, 14, 55), leave: at(1, 14, 57) }, via: [[57.6, 12.06], [57.42, 12.35], [57.42, 12.75]], over: [['sweden/vastra-gotaland', 1]] },
+    { port: 'Värnamo', place: 'jonkoping', at: [57.19, 14.04], arrive: at(1, 12, 9), back: { arrive: at(1, 13, 46), leave: at(1, 13, 47) }, via: [[57.4, 13.5]], over: [['sweden/vastra-gotaland', 0.45], ['sweden/jonkoping', 1]] },
+    { port: 'Växjö', place: 'kronoberg', at: [57.1, 14.95], arrive: at(1, 12, 47), leave: at(1, 12, 48), back: { arrive: at(1, 13, 6) }, via: [[57.13, 14.45]], over: [['sweden/jonkoping', 0.35], ['sweden/kronoberg', 1]] },
+    { port: 'Kalmar', place: 'kalmar/kalmar', at: [56.67, 16.3], arrive: at(1, 14, 6), back: { leave: at(1, 11, 52) }, via: [[56.96, 15.45], [56.72, 15.62], [56.72, 15.95]], over: [['sweden/kronoberg', 0.5], ['sweden/kalmar', 1]] },
+  ],
+})
+
+// She sails from May to September, and the programme says that all times are about right. This is the one of 2026.
+const juno = defineVoyage({
+  id: 'juno', kind: 'ship',
+  by: 'Rederi AB Göta Kanal',
+  name: 'The Göta Canal', own: 'Göta kanal',
+  from: 'Gothenburg', to: 'Stockholm',
+  // The other way: https://www.gotacanal.se/globalassets/misc/dagsprogram/2026/classic-canal-cruise-sto-4days-2026.pdf
+  source: 'https://www.gotacanal.se/globalassets/misc/dagsprogram/2026/classic-canal-cruise-got-4days-2026.pdf',
+  vessel: () => import('./canal').then((m) => m.vessel),
+  stops: [
+    { port: 'Gothenburg', place: 'vastra-gotaland/goteborg', at: [57.72, 11.7], leave: at(1, 9), back: { arrive: at(4, 16) }, note: 'Juno is from 1874. She only sails from May to September, and here she makes an exception.' },
+    { port: 'Trollhättan', place: 'vastra-gotaland', at: [58.22, 12.5], arrive: at(1, 14, 45), leave: at(1, 17, 30), back: { arrive: at(4, 8, 30), leave: at(4, 11, 15) }, note: 'Four locks lift her 32 metres, past the falls.', mark: () => import('./canal').then((m) => m.lock), via: [[57.9, 11.85], [58.03, 12.2]] },
+    { port: 'Sjötorp', place: 'vastra-gotaland', at: [58.85, 14.02], arrive: at(2, 3, 30), leave: at(2, 5, 45), back: { arrive: at(3, 21, 30), leave: at(3, 23) }, note: 'The Göta Canal begins here. It has 58 narrow locks.', mark: () => import('./canal').then((m) => m.lock), via: [[58.45, 12.5], [58.75, 12.75], [58.97, 13.3], [58.95, 13.75]] },
+    { port: 'Karlsborg', place: 'vastra-gotaland', at: [58.5, 14.62], arrive: at(2, 17), leave: at(2, 19, 15), back: { arrive: at(3, 8), leave: at(3, 10) }, note: 'In a war, the king, the government and the gold were to move into this fortress.', mark: () => import('./canal').then((m) => m.fortress), via: [[58.72, 14.2], [58.62, 14.47]] },
+    { port: 'Motala', place: 'ostergotland', at: [58.54, 15.03], arrive: at(2, 21, 30), leave: at(3, 4), back: { arrive: at(2, 22, 15), leave: at(3, 5, 45) }, note: 'She sleeps here tonight. She was built in this town.', mark: () => import('./canal').then((m) => m.works) },
+    { port: 'Berg', place: 'ostergotland', at: [58.49, 15.5], arrive: at(3, 10, 20), leave: at(3, 13), back: { arrive: at(2, 12, 55), leave: at(2, 15, 35) }, note: 'Fifteen locks take two hours and a half. There is time to walk to the church in Vreta and back.', via: [[58.55, 15.27]] },
+    { port: 'Söderköping', place: 'ostergotland', at: [58.47, 16.35], arrive: at(3, 20, 30), leave: at(3, 21, 30), back: { arrive: at(2, 4, 30), leave: at(2, 5) }, note: 'One hour in town, which is known for its ice cream.', mark: () => import('./canal').then((m) => m.ice), via: [[58.48, 15.9]] },
+    { port: 'Stockholm', place: 'stockholm/stockholm', at: [59.32, 17.62], arrive: at(4, 16), back: { leave: at(1, 9) }, via: [[58.45, 16.8], [58.5, 17.2], [58.75, 17.65], [59.0, 17.8], [59.16, 17.72], [59.25, 17.58]] },
+  ],
+})
+
+export default [gothenburg, stockholm, malmo, night, jamtland, gotland, west, dala, kust, inland, juno]

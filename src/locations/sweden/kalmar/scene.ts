@@ -2,9 +2,9 @@ import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { dice, lerp } from '@/engine/ease'
 import { clock } from '@/engine/kit'
-import { dress, shuttle, type Line } from '../land'
+import { dress, journey, shuttle, type Line } from '../land'
 import { home } from '../shared'
-import { train } from '../vehicles'
+import { train, turns } from '../vehicles'
 import { FACE, ISLE, YAW, alvar, farmed, ground, october, oland } from './ground'
 import place from './location'
 import { church, lighthouse, mill, oak, pine, pumpkin, ruin, tourboat, wall } from './models'
@@ -16,11 +16,11 @@ export default defineScene(place, {
   view: { yaw: YAW, pitch: 46, distance: 43, target: [0.4, 0, 2.0], portrait: { yaw: YAW, pitch: 52, distance: 60, target: [0.3, 0, 0] } },
   // The first week of October, late in the afternoon: a low sun and a sky like the inside of a shell.
   sky: { day: ['#7c9fc9', '#ffd3a1'] },
-  build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
+  build({ kit, root, sound, sparks, secret, act, every, locate, beyond, waters }) {
     const land = ground(), front: [number, number] = [Math.sin(FACE), Math.cos(FACE)]
     kit.island(root, { ...ISLE, top: kit.water('#2f6d93', '#94c6cc'), soil: '#8a6248', rock: '#77706c' })
     const lines = dress(kit, root, land, { tint: october, step: 0.2, sea: ['#2f6d93', '#94c6cc'] })
-    locate(land.locate); beyond(land)
+    locate(land.locate); beyond(land); waters('kust', journey(land, [[lines.kustkust, [56.85, 14.8], [56.675, 16.35]]], [[56.675, 16.35, 'Kalmar']]))
 
     // Nothing tall between a find and the camera, which is in the south-east.
     for (const k of ['kalmar', 'mills', 'fort', 'birds', 'stone', 'thermo', 'carver', 'wels'] as const) { const s = land.spot(k); for (const n of [0.55, 1.3]) for (const w of [-0.7, 0, 0.7]) land.keep(s.x + front[0] * (s.r + n) + front[1] * w, s.z + front[1] * (s.r + n) - front[0] * w, 0.5) }
@@ -74,7 +74,7 @@ export default defineScene(place, {
 
     // ---------- traffic ----------
     const small = <O extends T.Object3D>(o: O, k: number) => { o.scale.setScalar(k); return o }, cars = ['#c8402f', '#f0ead8', '#3f78b5', '#e2a93a', '#4f8a5a', '#2f3440', '#d9dde0', '#b5462f'].map((c) => small(kit.car(root, c), 0.42)), drive = (o: T.Object3D, l: Line, t: number, v: number) => shuttle([o], l, t, v, undefined, 0.48, 0.03)
-    const coast = train(kit, root, 'krosa', 2, { to: ['Linköping', 'Kalmar'] }), west = train(kit, root, 'oresund', 3), north = train(kit, root, 'krosa', 2, { to: ['Linköping', 'Västervik'] })
+    const coast = train(kit, root, 'krosa', 2, { to: ['Linköping', 'Kalmar'] }), west = turns(kit, root, every, 3, ['oresund', ['ic', 'kust']]), north = train(kit, root, 'krosa', 2, { to: ['Linköping', 'Västervik'] })
     // The narrow track to Västervik still has its red railbuses.
     const railbus = kit.live(root); kit.box(railbus, '#b5382c', 0.36, 0.1, 0.12, 0, 0.03, 0); kit.box(railbus, '#f0e3c0', 0.365, 0.05, 0.124, 0, 0.09, 0); kit.box(railbus, '#33405a', 0.37, 0.03, 0.128, 0, 0.1, 0); kit.box(railbus, '#8d8f94', 0.35, 0.02, 0.11, 0, 0.14, 0)
     const ferry = tourboat(kit, root, '#f7f6f0', '#2f5f8a', 0.5), yachts = Array.from({ length: 7 }, (_, i) => { const b = kit.boat(root, 0, 0, { len: 0.27, color: '#f7f5ee', cabin: '' }); kit.rod(b, '#8a6a4c', [0.02, 0, 0], [0.02, 0.38, 0], 0.007); kit.cut(b, i % 3 ? '#ffffff' : '#e8792b', [[0, 0.06], [-0.12, 0.06], [0, 0.36]], 0.008); kit.cut(b, '#ffffff', [[0.03, 0.06], [0.12, 0.05], [0.03, 0.3]], 0.008); return b })

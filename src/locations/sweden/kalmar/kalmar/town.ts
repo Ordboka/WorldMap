@@ -1,4 +1,5 @@
 // Everything around the finds: the island with its straight streets, the castle’s ramparts, the harbour, the suburbs on the mainland, and the two bridges at the edge.
+import { carries } from '@/core/voyage'
 import * as T from 'three'
 import { TAU, dice, lerp } from '@/engine/ease'
 import type { Kit, P2 } from '@/engine/kit'
@@ -20,7 +21,7 @@ export function town(env: Env) {
 
   // ---------- the new town of the 1640s ----------
   kit.box(root, PAVE, 1.04, 0.06, 0.82, 1.2, G - 0.012, -1.25); for (let i = 0; i < 9; i++) for (let j = 0; j < 7; j++) if ((i + j) % 2) kit.box(root, '#c4b89f', 0.1, 0.062, 0.1, 1.2 - 0.46 + i * 0.115, G - 0.012, -1.25 - 0.345 + j * 0.115)
-  kit.box(root, PAVE, 1.04, 0.05, 0.9, DOM[0], G - 0.012, DOM[1]); put(cathedral(kit, root), DOM[0], DOM[1], 0, 0.78, G + 0.03); put(townHall(kit, root), HALL[0], HALL[1], 0, 0.88); put(waterTower(kit, root), TOWER[0], TOWER[1]); put(gate(kit, root), GATE[0], GATE[1], Math.PI / 2, 0.9); put(museum(kit, root), 4.62, -0.22, 0, 0.94); put(theatre(kit, root), THEATRE[0], THEATRE[1]); put(station(kit, root), STATION[0], STATION[1], -0.81, 0.86)
+  kit.box(root, PAVE, 1.04, 0.05, 0.9, DOM[0], G - 0.012, DOM[1]); put(cathedral(kit, root), DOM[0], DOM[1], 0, 0.78, G + 0.03); put(townHall(kit, root), HALL[0], HALL[1], 0, 0.88); put(waterTower(kit, root), TOWER[0], TOWER[1]); put(gate(kit, root), GATE[0], GATE[1], Math.PI / 2, 0.9); put(museum(kit, root), 4.62, -0.22, 0, 0.94); put(theatre(kit, root), THEATRE[0], THEATRE[1]); put(carries(station(kit, root), 'kust'), STATION[0], STATION[1], -0.81, 0.86)
   kit.box(root, PAVE, 0.86, 0.045, 1.0, -3.6, G - 0.012, -1.72); fountain(env, -3.6, -1.72)
   const crossed = (x: number, z: number, w: number, d: number) => { for (const u of [-1, -0.33, 0.33, 1]) for (const v of [-1, 0, 1]) if (near(x + (u * w) / 2, z + (v * d) / 2) < 0.03 || wet(x + (u * w) / 2, z + (v * d) / 2) < 0.1) return true; return false }
   let nr = 0; const row = (x0: number, x1: number, z: number, turn = 0) => { for (let x = x0; x < x1 - 0.2; ) { let w = 0.3 + 0.2 * dice(nr, 1); if (x + w > x1 - 0.22) w = x1 - x; const c = x + w / 2, d = 0.26, h = 0.24 + 0.05 * Math.floor(4 * dice(nr, 2)); if (!kept(c, z, 0.08) && !crossed(c, z, w, d)) { house(kit, root, c, z, G - 0.01, w - 0.025, d, h, turn, { wall: WALLS[(nr * 5) % 12], roof: ROOFS[nr % 4], floors: h > 0.3 ? 3 : 2, shop: Math.abs(z + 1.75) < 0.5 && nr % 2 ? ['#c8472f', '#2f6aa6', '#4f8f5a'][nr % 3] : undefined }); took(c, z, Math.max(w, d) / 2) } nr++; x += w } }

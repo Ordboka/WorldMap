@@ -8,6 +8,7 @@ import { onRails } from '@/engine/lane'
 import type { World3D } from '@/engine/world'
 import { journey, pave } from '@/locations/norway/buskerud/kongsberg/ways'
 import { leafy } from '@/locations/sweden/vastra-gotaland/goteborg/quick'
+import { juno } from '../../canal'
 import { doll, flag, home } from '../../shared'
 import { bus, turns } from '../../vehicles'
 import { steamer, yacht } from '../models'
@@ -183,6 +184,7 @@ function water({ kit, root, every }: Env) {
   every((t) => fleet.forEach((b, i) => { const { g, c, lean } = b; spot(b, t, p); c.getTangentAt((b.off + (t * b.rounds) / TIME) % 1, q); g.position.set(p.x, 0.012 + 0.006 * Math.sin(t * 1.7 + i), p.z); g.rotation.set(lean, Math.atan2(-q.z, q.x), 0, 'YXZ') }))
   // At the quays: the white boats in a row, a ferry to Finland, and small ones wherever there is a ring in the wall.
   for (const [x, z, t, len] of [[0.55, -4.32, -0.12, 0.8], [6.4, -5.86, 0.02, 0.9], [7.7, -5.82, -0.04, 0.75]]) if (wet(x, z) < 0) { const g = steamer(kit, root, len); g.position.set(x, 0.01, z); g.rotation.y = t; g.userData.live = false }
+  { const g = juno(kit, root, 0.62); g.position.set(1.47, 0.01, 2.4); g.rotation.y = 1.338 } // at Skeppsbrokajen
   { const g = liner(kit, root, 2.7); g.position.set(10.35, 0.01, 7.4); g.rotation.y = -0.1; g.userData.live = false }
   for (let i = 0, k = 0; i < 500 && k < 46; i++) { const x = -19 + 34 * dice(i, 31), z = -6 + 13 * dice(i, 32), d = wet(x, z); if (d > -0.1 || d < -0.2 || [SEA, LAKE, HOP, NORTH, BAY].some((c) => c.getSpacedPoints(60).some((o) => Math.hypot(o.x - x, o.z - z) < 0.5)) || Math.hypot(x + 10.8, z - 0.2) < 2 || kept(x, z, 0.15) || driven(x, z, 0.2)) continue; k++; const e = 0.1, a = Math.atan2(wet(x + e, z) - wet(x - e, z), wet(x, z + e) - wet(x, z - e)), g = i % 3 ? kit.boat(root, x, z, { color: ['#ffffff', '#9c5a32', '#e8e2d2', '#2f5f8f'][k % 4], len: 0.3, turn: a }) : yacht(kit, root, 0.36, ['#ffffff', '#24466e'][k % 2], true); g.position.set(x, 0.01, z); g.rotation.y = a; g.userData.live = false }
   const gulls = Array.from({ length: 8 }, (_, i) => ({ g: kit.gull(root, 0, 0, 0, 0.36), x: [1.2, -11, 7][i % 3], z: [-1.8, 1.2, 5][i % 3] })); every((t) => gulls.forEach(({ g, x, z }, i) => { const a = t * 0.45 + i * 1.3; g.position.set(x + Math.cos(a) * (0.9 + i * 0.08), 1.3 + 0.14 * Math.sin(t * 0.8 + i) + i * 0.05, z + Math.sin(a) * 0.8); g.rotation.y = -a - Math.PI / 2; g.flap(t * 8 + i) }))

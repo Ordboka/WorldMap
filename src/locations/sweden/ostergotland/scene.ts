@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, dice, lerp } from '@/engine/ease'
+import { onLake } from '../canal'
 import { dress, journey, nearest, shuttle, type Line } from '../land'
 import { home } from '../shared'
 import { bus, train, turns } from '../vehicles'
@@ -74,8 +75,9 @@ export default defineScene(place, {
     const storm = kit.live(root, 9.6, 4.1, -13); storm.userData.cloud = 1; for (const [x, y, r] of [[0, 0, 1.0], [1.1, -0.1, 0.8], [-1.1, -0.05, 0.85], [0.3, 0.75, 0.85], [-0.55, 0.65, 0.7], [0.1, 1.5, 0.6], [2, -0.2, 0.5], [-1.9, -0.2, 0.55]]) kit.ball(storm, y > 0.5 ? '#c9cbd8' : '#7d8299', r, x, y, 0, r * 0.75, r * 0.8); const shower = new T.MeshBasicMaterial({ color: '#8d9ab8', transparent: true, opacity: 0.26, depthWrite: false, side: T.DoubleSide }), veil = kit.mesh(storm, new T.CylinderGeometry(1.35, 1.6, 3.7, 14, 1, true), shower, 0.1, -2.2, 0); veil.castShadow = false; veil.scale.z = 0.6
     const flash = kit.live(root, 9.6, 0, -12.2); kit.cut(flash, kit.lit('#fff3a8'), [[0.3, 3.8], [-0.3, 2.7], [-0.02, 2.75], [-0.5, 1.5], [-0.12, 1.65], [-0.45, 0.2], [0.18, 2.0], [-0.12, 1.92], [0.36, 3.0], [0.06, 2.95], [0.6, 3.8]], 0.03)
     const drive = (o: T.Object3D[], l: Line, t: number, v: number) => shuttle(o, l, t, v, undefined, 0.48, 0.03)
+    const juno = onLake(kit, root, 0.75, [-14.2, 0.29, -5.8, 0.55])
     every((t) => {
-      shuttle(express, stam, t + 14, 0.8, [0.6, station - 0.3]); shuttle(locals[0], stam, t + 4, 0.55, [station + 1.4, south]); shuttle(locals[1], lines.godsstrak, t + 20, 0.5, [2.4, lines.godsstrak.way.long * 0.4]); shuttle(krosa[0], lines.stangadal, t + 9, 0.5, [0.5, lines.stangadal.way.long - 0.4]); shuttle(krosa[1], lines.tjust, t + 3, 0.5, [0.5, lines.tjust.way.long - 0.4])
+      juno(t); shuttle(express, stam, t + 14, 0.8, [0.6, station - 0.3]); shuttle(locals[0], stam, t + 4, 0.55, [station + 1.4, south]); shuttle(locals[1], lines.godsstrak, t + 20, 0.5, [2.4, lines.godsstrak.way.long * 0.4]); shuttle(krosa[0], lines.stangadal, t + 9, 0.5, [0.5, lines.stangadal.way.long - 0.4]); shuttle(krosa[1], lines.tjust, t + 3, 0.5, [0.5, lines.tjust.way.long - 0.4])
       ;[lines.e4, lines.e22, lines.r50].forEach((l, i) => { drive([cars[i * 2]], l, t + i * 9, 0.5); drive([cars[i * 2 + 1]], l, t + i * 9 + l.way.long, 0.5); drive([buses[i]], l, t + i * 9 + l.way.long * 0.6, 0.5) })
       sails.forEach((b, i) => { const [x, z, r] = [[-14.2, -3.4, 0.9], [-15.0, 1.0, 0.8], [-12.2, -7.4, 0.6], [-15.6, 4.2, 0.6], [-12.6, -5.4, 0.6], [16.7, -1.4, 0.6], [16.6, 3.2, 0.6]][i], d = i % 2 ? 1 : -1, a = t * 0.08 * d + i * 1.7; b.position.set(x + Math.cos(a) * r, 0.02 + (x < 0 ? 0.27 : 0), z + Math.sin(a) * r * 1.3); b.rotation.set(0.05 * Math.sin(t * 0.7 + i), Math.atan2(-Math.cos(a) * 1.3 * d, -Math.sin(a) * d), 0, 'YXZ') })
       gulls.forEach((b, i) => { const a = t * 0.35 + i * 1.05, [cx, cz] = i < 3 ? [14.6, 2] : [-12.2, -2.4]; b.position.set(cx + Math.cos(a) * (0.9 + 0.12 * i), 1.55 + 0.15 * Math.sin(t * 0.6 + i), cz + Math.sin(a) * 0.9); b.rotation.y = -a - Math.PI / 2; b.flap(t * 7 + i) })

@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { defineScene } from '@/core/types'
-import { carries } from '@/core/voyage'
+import { carries, type Voyage } from '@/core/voyage'
 import { PARENT } from '@/engine/beyond'
 import { within } from '@/engine/border'
 import { cutting, distance, legs, rails } from '@/engine/journey'
@@ -14,8 +14,9 @@ import { coffee, islands, lucia } from './finds'
 import { PLAIN as NEXT, nextDoor } from './nextdoor'
 import { BLUE, YELLOW, doll, limb, show } from './shared'
 import data from './terrain.json'
+import { LEVEL, bridged, dug, fairway, juno, water as canal } from './canal'
 import { liner } from './gotland/models'
-import { dalaTrain, inlandTrain, malmoTrain, merakerTrain, sleeper, snallTrain, stockholmTrain, westTrain } from './vehicles'
+import { dalaTrain, inlandTrain, kustTrain, malmoTrain, merakerTrain, sleeper, snallTrain, stockholmTrain, westTrain } from './vehicles'
 import voyages from './voyages'
 import water from './water.json'
 
@@ -36,9 +37,12 @@ export default defineScene(place, {
     for (const l of lakes) if (shires.open(...l.mid)) { const hs = l.ring.map(([x, z]) => flatMap.height(x, z)).sort((a, b) => a - b); l.y = Math.max(LAKE, hs[Math.floor(hs.length / 4)] - 0.03) }
     const sites = Object.entries(SITES).map(([id, [lat, lon, r]]) => { const v = flatMap.locate(lat, lon); return { id, x: v.x, z: v.z, r, y: v.y } })
     // The railways get a level bed, and run on over the flat land on the other side of the border.
-    const ways = Object.fromEntries(voyages.map((v) => [v.id, v.kind === 'ship' ? legs(v, flatMap.locate) : rails(v, flatMap.locate, flatMap.height)])), tracks = voyages.filter((v) => v.kind === 'train').map((v) => ways[v.id]), beds = tracks.map(cutting), offRail = tracks.map(distance)
+    const waterway = fairway(voyages.find((v) => v.id === 'juno')!, flatMap.locate), dig = dug(waterway), route = (v: Voyage) => v.stops.flatMap((s) => [...(s.via ?? []), s.at]).map(([lat, lon]) => flatMap.locate(lat, lon))
+    // Her lakes are as high as her canal, so that she gets from one to the other.
+    for (const l of lakes) if (waterway.some((leg) => leg.getSpacedPoints(60).some((v) => within(l.ring, v.x, v.z)))) l.y = LEVEL
+    const ways = Object.fromEntries(voyages.map((v) => [v.id, v.id === 'juno' ? waterway : v.kind === 'ship' ? legs(v, flatMap.locate) : rails(v, flatMap.locate, bridged(waterway, flatMap.height, new T.CatmullRomCurve3(route(v), false, 'centripetal').getSpacedPoints(300)))])), tracks = voyages.filter((v) => v.kind === 'train').map((v) => ways[v.id]), beds = tracks.map(cutting), offRail = tracks.map(distance)
     routes(ways)
-    const land = readTerrain(data as TerrainData, { rise: 0.74, size: SIZE, shape: (y, x, z) => beds.reduce((h, bed) => bed(h, x, z), lie(y, x, z)) })
+    const land = readTerrain(data as TerrainData, { rise: 0.74, size: SIZE, shape: (y, x, z) => dig(beds.reduce((h, bed) => bed(h, x, z), lie(y, x, z)), x, z) })
     function lie(y: number, x: number, z: number) {
       const lake = lakeAt(x, z); if (lake) return lake.y - 0.05
       if (!shires.open(x, z)) return PLAIN
@@ -59,6 +63,7 @@ export default defineScene(place, {
     shires.draw(kit, root, land.height)
     const blue = kit.water('#23699a', '#7fc4d8')
     for (const { ring, mid, y } of lakes) if (flatMap.height(...mid) > 0 && shires.of(...mid)) kit.area(root, shires.open(...mid) ? blue : '#8fb4c0', ring, { y: y - 0.03, h: 0.03, soft: false })
+    canal(kit, root, waterway, (x, z) => flatMap.height(x, z) > 0 && !lakeAt(x, z))
     const spot = (lat: number, lon: number) => land.locate(lat, lon), { country: abroad } = nextDoor(kit, root, { size: SIZE, rim: RIM, spot, height: land.height })
     const ground = (x: number, z: number) => Math.max(land.height(x, z), abroad(x, z) ? NEXT : 0)
     country((x, z) => (land.height(x, z) > 0 ? undefined : abroad(x, z)))
@@ -137,9 +142,9 @@ export default defineScene(place, {
     // ---------- life ----------
     // Each train keeps to its own part of the rails that several lines share.
     const lay = layer(kit, root, ground), railways = Object.fromEntries(voyages.filter((v) => v.kind === 'train').map((v) => [v.id, lay(ways[v.id])])), wagons = (n: number, draw: typeof malmoTrain, id: string) => Array.from({ length: n }, (_, i) => { const g = kit.live(root); draw(kit, g, i); return carries(g, id) })
-    const trains = ([['gothenburg', wagons(4, malmoTrain, 'gothenburg'), 0.05, 0.9, 0.02, 0.3], ['stockholm', wagons(4, stockholmTrain, 'stockholm'), 0.05, 0.68, 0.021, 0.55], ['malmo', wagons(4, snallTrain, 'malmo'), 0.3, 0.86, 0.022, 0.1], ['night', wagons(5, sleeper, 'night'), 0.05, 0.95, 0.011, 0.35], ['jamtland', wagons(2, merakerTrain, 'jamtland'), 0.08, 0.92, 0.04, 0.2], ['west', wagons(5, westTrain, 'west'), 0.52, 0.9, 0.03, 0.8], ['dala', wagons(5, dalaTrain, 'dala'), 0.4, 0.85, 0.034, 0.4], ['inland', wagons(1, inlandTrain, 'inland'), 0.03, 0.9, 0.008, 0.1]] as const)
-    const ferry = liner(kit, root, 0.62); carries(ferry, 'gotland')
-    const boats = ([[ferry, ways.gotland, 0.12, 0]] as const)
+    const trains = ([['gothenburg', wagons(4, malmoTrain, 'gothenburg'), 0.05, 0.9, 0.02, 0.3], ['stockholm', wagons(4, stockholmTrain, 'stockholm'), 0.05, 0.68, 0.021, 0.55], ['malmo', wagons(4, snallTrain, 'malmo'), 0.3, 0.86, 0.022, 0.1], ['night', wagons(5, sleeper, 'night'), 0.05, 0.95, 0.011, 0.35], ['jamtland', wagons(2, merakerTrain, 'jamtland'), 0.08, 0.92, 0.04, 0.2], ['west', wagons(5, westTrain, 'west'), 0.52, 0.9, 0.03, 0.8], ['dala', wagons(5, dalaTrain, 'dala'), 0.4, 0.85, 0.034, 0.4], ['kust', wagons(4, kustTrain, 'kust'), 0.2, 0.5, 0.06, 0.25], ['inland', wagons(1, inlandTrain, 'inland'), 0.03, 0.9, 0.008, 0.1]] as const)
+    const ferry = liner(kit, root, 0.62); carries(ferry, 'gotland'); const steamer = juno(kit, root, 0.5)
+    const boats = ([[ferry, ways.gotland, 0.12, 0], [steamer, [new T.CatmullRomCurve3(waterway.flatMap((l, i) => l.points.slice(+(i > 0))), false, 'centripetal')], 0.035, 1.5]] as const)
     const gulls = [0, 1].map((i) => kit.gull(ferry, 0, 0.5, 0, 0.5 + i * 0.1)), clouds = [[-7.5, 5.6, -14, 1], [7.5, 5.4, 4, 0.9], [-13, 5.2, 6, 0.8]].map(([x, y, z, k]) => kit.cloud(root, x, y, z, k))
     every((t) => {
       for (const [id, cars, from, to, pace, start] of trains) drive(cars, railways[id], shuttle(from, to, t * pace + start))

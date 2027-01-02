@@ -55,7 +55,7 @@ test('only the trains that really run a journey take you on it', async () => {
   expect(await trains('sweden/vasternorrland')).toEqual(['night: night', 'norrtag: none', 'sj3000: none'])
 }, 30_000)
 /** Whose trains they are. `npm run operators` asks the real timetables whether `by` in voyages.ts is right, and this makes sure that the train on the map belongs to that company. */
-const FLEET: Record<string, string[]> = { Vy: ['vy', 'bergen'], SJ: ['sj', 'sj3000', 'night', 'ic'], Inlandsbanan: ['inland'], 'SJ Nord': ['dovre', 'nordland', 'roros', 'rauma'], 'Go-Ahead': ['sorlandet'], Snälltåget: ['snall'], Hurtigruten: ['hurtigruten'], 'Fjord Line': ['fjordline'], 'Destination Gotland': ['gotland'] }
+const FLEET: Record<string, string[]> = { Vy: ['vy', 'bergen'], SJ: ['sj', 'sj3000', 'night', 'ic'], Inlandsbanan: ['inland'], 'SJ Nord': ['dovre', 'nordland', 'roros', 'rauma'], 'Go-Ahead': ['sorlandet'], Snälltåget: ['snall'], Hurtigruten: ['hurtigruten'], 'Fjord Line': ['fjordline'], 'Destination Gotland': ['gotland'], 'Rederi AB Göta Kanal': ['juno'] }
 /** A train of another company that goes on from a change on the way. */
 const ALSO: Record<string, string[]> = { jamtland: ['norrtag'] }
 test('every train and ship on a journey belongs to the company that runs it', async () => {

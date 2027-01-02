@@ -7,7 +7,7 @@ import { journey } from '@/locations/norway/buskerud/kongsberg/ways'
 import { manners, type Mover } from '../../manners'
 import { show } from '../../shared'
 import { cyclist } from '../../skane/malmo/models'
-import { bus, train } from '../../vehicles'
+import { bus, train, turns } from '../../vehicles'
 import { G, R, ways, wet } from './land'
 import { WHITE, sail } from './models'
 import { busy, local, swing } from './stage'
@@ -36,7 +36,7 @@ function traffic({ kit, root, every }: Env) {
 }
 /** The end of the line. Whoever comes in has to go out backwards. */
 function trains({ kit, root, every }: Env) {
-  const line = ways.way('stan'), way = journey(line.dots), GAP = 0.47, sets = [{ s: train(kit, root, 'krosa', 2, { to: ['Kalmar', 'Linköping'] }), n: 2, from: 0 }, { s: train(kit, root, 'oresund', 3), n: 3, from: 45 }], ALL = 90, IN = 14, REST = 14
+  const line = ways.way('stan'), way = journey(line.dots), GAP = 0.47, sets = [{ s: train(kit, root, 'krosa', 2, { to: ['Kalmar', 'Linköping'] }), n: 2, from: 0 }, { s: turns(kit, root, every, 3, [['ic', 'kust'], 'oresund']), n: 3, from: 45 }], ALL = 90, IN = 14, REST = 14
   every((t) => sets.forEach(({ s: set, n, from }) => { const k = (t + from + 16) % ALL, l = way.long - n * GAP - 0.12, u = k < IN ? 1 - (1 - k / IN) ** 2 : k < IN + REST ? 1 : k < IN * 2 + REST ? 1 - ((k - IN - REST) / IN) ** 2 : 0, on = k < IN * 2 + REST; set.forEach((c, i) => { way.put(c, u * l + GAP / 2 + (n - 1 - i) * GAP, 0, 0.022, 0.13); show(c, on ? Math.min(1, Math.max(0, (u * l + (n - 1 - i) * GAP) * 6)) : 0) }) }))
 }
 

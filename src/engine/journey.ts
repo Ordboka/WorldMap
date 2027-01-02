@@ -44,7 +44,7 @@ export function rails({ stops }: Voyage, locate: Locate, height: (x: number, z: 
 }
 
 /** How far a spot is from the route, up to `reach`, and how high the route is there. */
-function nearest(route: Route, reach: number) {
+export function nearest(route: Route, reach: number) {
   const near = new Map<string, T.Vector3[]>(), cell = (v: number) => Math.floor(v / reach)
   for (const leg of route) for (const v of leg.getSpacedPoints(Math.ceil(leg.getLength() / 0.04))) { const key = `${cell(v.x)},${cell(v.z)}`; if (!near.has(key)) near.set(key, []); near.get(key)!.push(v) }
   return (x: number, z: number) => {
@@ -157,7 +157,7 @@ export class Journey {
     this.root.userData.live = true
     world.root.traverse((o) => { if (o.userData.cloud) this.clouds.push({ g: o, size: o.userData.cloud, much: 1 }); if (voyage.kind === 'train' ? o.userData.train : o.userData.voyage?.split(' ').includes(voyage.id)) this.double.push(o) })
     // The chart: a line of dots, and in every port the thing it is known for. A train has its rails.
-    if (!this.train && far < 2) for (const [i, leg] of this.legs.entries()) for (let k = 0.5; k < this.long[i] / 0.2; k++) { const v = leg.getPointAt((k * 0.2) / this.long[i]); if (!kit.land.inside(v.x, v.z, 0.1)) continue; kit.disk(this.root, '#fff6dc', 0.02, 0.012, v.x, 0.004, v.z, 0.02, 8) }
+    if (!this.train && far < 2) for (const [i, leg] of this.legs.entries()) for (let k = 0.5; k < this.long[i] / 0.2; k++) { const v = leg.getPointAt((k * 0.2) / this.long[i]); if (!kit.land.inside(v.x, v.z, 0.1)) continue; kit.disk(this.root, '#fff6dc', 0.02, 0.012, v.x, v.y + 0.004, v.z, 0.02, 8) }
     const away = distance(this.legs)
     if (!this.grand) this.nodes.forEach((port, i) => { if (port && this.nodes.indexOf(port) === i) this.signs.push({ port, at: this.along(this.starts[i]).add(new T.Vector3(0, names, 0)) }) })
     else voyage.stops.forEach((s, i) => {

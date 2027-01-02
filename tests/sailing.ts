@@ -62,7 +62,7 @@ function ride({ place, voyage }: (typeof journeys)[number]) {
     journey.root.visible = false
     journey.hide(true)
     world.root.updateMatrixWorld(true)
-    const { scenery } = parts(world), down = new T.Vector3(0, -1, 0), { size } = journey, mouths = world.charts.get(voyage.id)?.lane.dark ?? [], sky = !train && size > 3 ? Math.min(0.3 * size, new T.Box3().setFromObject(journey.ship).max.y + 0.03) : 20, top = (x: number, z: number) => sky - scenery.reach(new T.Ray(new T.Vector3(x, sky, z), down), 0, 40) // in a town she goes under the bridges
+    const { scenery } = parts(world), down = new T.Vector3(0, -1, 0), { size } = journey, mouths = world.charts.get(voyage.id)?.lane.dark ?? [], canal = (world.routes.get(voyage.id)?.[0].points[0].y ?? 0) > 0, sky = !train && (size > 3 || canal) ? Math.min(0.3 * size, new T.Box3().setFromObject(journey.ship).max.y + 0.03) : 20, top = (x: number, z: number) => sky - scenery.reach(new T.Ray(new T.Vector3(x, sky, z), down), 0, 40) // in a town and on a canal she goes under the bridges
     const aground: string[] = []
     let calls = 0, gone: Onward | undefined
     journey.onArrive = () => calls++

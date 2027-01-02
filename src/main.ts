@@ -168,7 +168,7 @@ function present(place: Place, { world, def }: ReturnType<typeof raise>, journey
 const ready = new Map<string, ReturnType<typeof raise>>()
 const clear = (but: string[] = []) => { for (const [path, { world }] of ready) if (!but.includes(path)) { world.dispose(); ready.delete(path) } }
 async function scout() {
-  const journey = stage.world!.journey!, maps = journey.ahead.filter((path) => path !== here!.path), still = () => stage.world!.journey === journey && !journey.sailing
+  const journey = stage.world!.journey!, maps = journey.ahead.filter((path) => path && path !== here!.path), still = () => stage.world!.journey === journey && !journey.sailing
   clear(maps)
   const all = maps.map((path) => ({ path, load: fetched(places.get(path)!).catch(() => null) })) // if it fails, it is tried again when we come to it
   for (const { path, load } of all) {
