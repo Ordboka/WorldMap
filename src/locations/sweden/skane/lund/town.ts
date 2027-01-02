@@ -1,5 +1,6 @@
 // The city around the finds: an old town with more students than houses, a park for each mood, brick laboratories up the slope, and wheat where it all stops.
 import * as T from 'three'
+import { carries } from '@/core/voyage'
 import { TAU, dice } from '@/engine/ease'
 import type { P2 } from '@/engine/kit'
 import type { World3D } from '@/engine/world'
@@ -39,7 +40,7 @@ export function town({ kit, root, every }: Env) {
   STOPS.forEach((q, i) => { for (const s of [-1, 1]) { const g = kit.group(root, q.x - q.dz * s * 0.315, 0, q.z + q.dx * s * 0.315); g.rotation.y = Math.atan2(-q.dz, q.dx) + (s < 0 ? Math.PI : 0); kit.box(g, '#c6c1b6', 0.74, 0.034, 0.11); kit.box(g, '#f3efe2', 0.74, 0.004, 0.016, 0, 0.034, -0.042); kit.box(g, kit.glass('#cfe6ea', 0.5), 0.26, 0.13, 0.008, 0.1, 0.034, 0.04); kit.box(g, '#3f454d', 0.3, 0.01, 0.08, 0.1, 0.165, 0.015); for (const x of [-0.03, 0.23]) kit.box(g, '#3f454d', 0.008, 0.13, 0.008, x, 0.034, 0.04); if (s > 0) busSign(kit, g, 'skane', [q.name, '1'], 0.2, -0.26, 0.034, 0.03) } void i })
 
   // ---------- everybody knows these ----------
-  put(university(kit, root), UNI, 0.45); put(kingsHouse(kit, root), [-0.05, -0.4], 0.62, 0.82); put(borgen(kit, root), [0.25, -1.5], 0.3, 0.86); put(library(kit, root), [-0.78, -4.87], 0.35); put(spire(kit, root), [-3.12, -4.25], 0.6, 0.95); put(convent(kit, root), [-3.85, 4.55], 0.35, 0.95); put(station(kit, root), [-5.4, 0.4], -1.02 + Math.PI); put(hospital(kit, root), [-2.1, -6.96], 0.16, 0.92); put(gateway(kit, root), [-0.4, -9.95], 0.3, 0.95); put(glasshouse(kit, root), [4.3, -3.8], -0.35); put(spallation(kit, root), [4.7, -15.0], 0.12)
+  put(university(kit, root), UNI, 0.45); put(kingsHouse(kit, root), [-0.05, -0.4], 0.62, 0.82); put(borgen(kit, root), [0.25, -1.5], 0.3, 0.86); put(library(kit, root), [-0.78, -4.87], 0.35); put(spire(kit, root), [-3.12, -4.25], 0.6, 0.95); put(convent(kit, root), [-3.85, 4.55], 0.35, 0.95); put(carries(station(kit, root), 'karlskrona'), [-5.4, 0.4], -1.02 + Math.PI); put(hospital(kit, root), [-2.1, -6.96], 0.16, 0.92); put(gateway(kit, root), [-0.4, -9.95], 0.3, 0.95); put(glasshouse(kit, root), [4.3, -3.8], -0.35); put(spallation(kit, root), [4.7, -15.0], 0.12)
   // The hill of rune stones, which were a birthday present to the university.
   { const g = kit.group(root, -1.0, 0, -1.95); kit.ball(g, '#86b954', 0.34, 0, 0, 0, 0.14); for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU + 0.3, q = runestone(kit, g, 0.2 + 0.05 * dice(i, 2), i); q.position.set(Math.cos(a) * 0.23, 0.07, Math.sin(a) * 0.23); q.rotation.y = 0.2 * (dice(i, 5) - 0.5) } }
   // The pond in Stadsparken, and the one in the botanical garden, with their ducks.

@@ -1,5 +1,6 @@
 // The town around the finds: straight streets with far too much sky in them, the small wooden houses that were there for the people who built it all, the navy's yellow barracks, bare trees, and boats that never have to wait for spring.
 import * as T from 'three'
+import { carries } from '@/core/voyage'
 import { TAU, dice, ramp } from '@/engine/ease'
 import type { Kit, P2 } from '@/engine/kit'
 import type { World3D } from '@/engine/world'
@@ -31,7 +32,7 @@ const CABINS = ['#9b3a2c', '#f0d893', '#a8432f', '#f4efe2', '#e3b85c', '#93362a'
 export function town({ kit, root, every }: Env, ground: Ground) {
   pave(kit, root, ways, ground).traverse((o) => { const m = o as T.Mesh, c = m.isMesh && `#${(m.material as T.MeshStandardMaterial).color.getHexString()}`; if (c && FROST[c]) m.material = kit.paint(FROST[c]) }); bridges(kit, root)
   const put = <O extends T.Object3D>(o: O, [x, z]: P2, turn = 0, size = 1, y = G) => { o.position.set(x, y, z); o.rotation.y = turn; o.scale.setScalar(size); return o }
-  put(station(kit, root), [-0.95, -7.52], 0, 0.8); put(fan(kit, root), [-6.75, -0.45], 0, 1, 0); put(shed(kit, root), [-2.75, 5.0], Math.PI / 2, 0.8)
+  put(carries(station(kit, root), 'karlskrona'), [-0.95, -7.52], 0, 0.8); put(fan(kit, root), [-6.75, -0.45], 0, 1, 0); put(shed(kit, root), [-2.75, 5.0], Math.PI / 2, 0.8)
   put(tower(kit, root), [8.05, -5.1], 0, 1, ground(8.05, -5.1) - 0.03); put(castle(kit, root), [-5.1, 17.3], 0.3, 0.9, ground(-5.1, 17.3) - 0.03)
   // The water castle on the hill of the town: when it came, in 1863, nobody had to buy water from a boat any more.
   { const g = put(kit.group(root), [2.62, -3.05]); kit.disk(g, '#b8735a', 0.2, 0.5, 0, 0, 0, 0.19, 12); for (let i = 0; i < 12; i++) kit.box(kit.group(g, Math.sin((i / 12) * TAU) * 0.2, 0.5, Math.cos((i / 12) * TAU) * 0.2), '#b8735a', 0.05, 0.05, 0.05).rotation.y = (i / 12) * TAU; kit.disk(g, SNOW, 0.17, 0.02, 0, 0.5, 0, 0.17, 16); for (let i = 0; i < 6; i++) kit.box(kit.group(g, Math.sin(i * 1.05) * 0.193, 0.22, Math.cos(i * 1.05) * 0.193), kit.windowOff, 0.05, 0.12, 0.02).rotation.y = i * 1.05 }
@@ -86,7 +87,7 @@ function traffic({ kit, root, every }: Env) {
     if (big) { g = kit.live(root); bus(kit, g, 'blekinge', { len: 0.42, h: 0.15, w: 0.1, y: 0.03, to: what.slice(4) }) } else g = kit.car(root, what)
     return { on: g, size: big ? [0.23, 0.052] : [0.12, 0.036], place(t) { const s = (((t + from) % ROUND) + ROUND) % ROUND * speed; g.visible = s < way.long; if (g.visible) { way.put(g, s, wide ? 0.085 : big ? 0.056 : 0.052, 0.004, axle); g.scale.setScalar(Math.max(0.001, size * ramp(Math.min(s, way.long - s), 0.05, 0.4))) } } } })
   // The end of the line. One train comes in, rests against the buffers and goes out the way it came, and only then the next.
-  const way = journey(ways.way('rail').dots), GAP = 0.47, sets = [{ s: train(kit, root, 'krosa', 2, { to: ['Karlskrona', 'Emmaboda'] }), v: 1.3 }, { s: train(kit, root, 'oresund', 3), v: 1.4 }]
+  const way = journey(ways.way('rail').dots), GAP = 0.47, sets = [{ s: train(kit, root, 'krosa', 2, { to: ['Karlskrona', 'Emmaboda'] }), v: 1.3 }, { s: train(kit, root, 'oresund', 3).map((g) => carries(g, 'karlskrona')), v: 1.4 }]
   const REST = 9, trip = (n: number, v: number) => (way.long - n * GAP) / v, half = 2 * Math.max(...sets.map(({ s, v }) => trip(s.length, v))) + REST + 6
   sets.forEach(({ s: set, v }, j) => { const n = set.length, long = way.long - n * GAP - 0.1, T0 = long / v; movers.unshift({ on: set, size: [0.26, 0.07], first: true, place(t) { const k = (((t + 12 - j * half) % (half * 2)) + half * 2) % (half * 2), out = k > T0 + REST, u = out ? Math.max(0, 1 - (k - T0 - REST) / T0) : Math.min(1, k / T0), s = long * Math.sin((u * Math.PI) / 2); set.forEach((c, i) => { way.put(c, s + GAP / 2 + (n - 1 - i) * GAP, 0, 0.022, 0.13); c.visible = u > 0.003 }) } }) })
   every(manners(movers))

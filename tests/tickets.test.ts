@@ -37,11 +37,12 @@ describe('tickets', () => {
     const longer = { ...night, stops: [...night.stops.slice(0, 1), { ...night.stops[1], port: 'Boden' }, ...night.stops.slice(1)] }
     expect(travelled(progress, longer).every(Boolean)).toBe(true)
   })
-  test('they survive the cookies, and all of them fit in one', () => {
+  test('they survive the cookies, and all of them fit in two', () => {
     const progress = new Progress(store())
     for (const { voyage } of journeys()) voyage.stops.slice(1).forEach((_, i) => punch(progress, voyage, i + 1))
     const jar = encode(progress.all())
-    expect([...jar.keys()]).toEqual([`wb_${JOURNEYS.slice(0, -1)}`])
+    const name = `wb_${JOURNEYS.slice(0, -1)}`
+    expect([...jar.keys()]).toEqual([name, `${name}.2`])
     expect(decode([...jar].map(([k, v]) => `${k}=${v}`).join('; '))).toEqual(progress.all())
   })
 })

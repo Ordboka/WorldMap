@@ -21,7 +21,7 @@ export default defineScene(place, {
     const land = ground(), { at, floor } = land
     kit.island(root, { r: land.rim, ...OVAL, top: kit.water('#1a7596', '#5cbcc6'), soil: '#d8cdb2', rock: '#b3a98f' })
     const lines = dress(kit, root, land, { tint: june, lake: ['#3a9aa8', '#a5e0d8'], road: '#8a867e' })
-    waters('gotland', { lane: fairway(seaways.gotland, { height: land.height, size: 2.6 }), size: 2.6, far: 1.4 })
+    waters('gotland', { lane: fairway(seaways.gotland, { height: land.height, size: 2.6 }), size: 2.6, far: 1.4 }); waters('oskarshamn', { lane: fairway(seaways.oskarshamn, { height: land.height, size: 2.6 }), size: 2.6, far: 1.4 })
     locate(land.locate); beyond(land)
 
     // ---------- the shallows: white limestone under clear water ----------
@@ -60,7 +60,7 @@ export default defineScene(place, {
     for (let k = 0, n = 0; k < 400 && n < 46; k++) { const x = lerp(-7, 9, dice(k, 21)), z = lerp(-11, 14, dice(k, 22)); if (!land.free(x, z, 0.12)) continue; n++; const blue = dice(k, 5) > 0.55; for (let i = 0; i < 9; i++) { const u = x + 0.26 * Math.cos(i * 2.4) * Math.sqrt(i / 9), v = z + 0.2 * Math.sin(i * 2.4) * Math.sqrt(i / 9); if (!land.free(u, v, 0.02)) continue; const y = floor(u, v); if (blue) kit.ball(root, i % 3 ? '#4f63c8' : '#7a6fd0', 0.017, u, y + 0.03, v, 0.045); else kit.ball(root, i % 4 ? '#e2382c' : '#ef5a3c', 0.026, u, y + 0.022, v, 0.018) } }
 
     // ---------- traffic: no railway here, only roads and boats ----------
-    const cars = ['#c8402f', '#f0ead8', '#3f78b5', '#e2a93a', '#4f8a5a', '#2f3440'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.35); return g }), ship = carries(liner(kit, root, 1.7), 'gotland'), sound2 = yellowFerry(kit, root, 0.5), yacht = [0, 1, 2, 3].map((i) => { const b = kit.live(root); kit.boat(b, 0, 0, { len: 0.42, color: '#fbfaf5', cabin: '' }); kit.rod(b, '#8a6a4c', [0.02, 0.05, 0], [0.02, 0.55, 0], 0.01); kit.cut(b, i === 2 ? '#c8402f' : '#ffffff', [[0.03, 0.1], [0.03, 0.54], [0.2, 0.1]], 0.008); kit.cut(b, '#f7f2e4', [[0.01, 0.12], [0.01, 0.5], [-0.17, 0.12]], 0.008); return b })
+    const cars = ['#c8402f', '#f0ead8', '#3f78b5', '#e2a93a', '#4f8a5a', '#2f3440'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.35); return g }), ship = carries(liner(kit, root, 1.7), 'gotland', 'oskarshamn'), sound2 = yellowFerry(kit, root, 0.5), yacht = [0, 1, 2, 3].map((i) => { const b = kit.live(root); kit.boat(b, 0, 0, { len: 0.42, color: '#fbfaf5', cabin: '' }); kit.rod(b, '#8a6a4c', [0.02, 0.05, 0], [0.02, 0.55, 0], 0.01); kit.cut(b, i === 2 ? '#c8402f' : '#ffffff', [[0.03, 0.1], [0.03, 0.54], [0.2, 0.1]], 0.008); kit.cut(b, '#f7f2e4', [[0.01, 0.12], [0.01, 0.5], [-0.17, 0.12]], 0.008); return b })
     const p = (a: number, b: number) => { const [x, z] = at(a, b); return new T.Vector3(x, 0, z) }, visby = land.spot('visby'), course = new T.CatmullRomCurve3([new T.Vector3(visby.x - 1.95, 0, visby.z + 0.75), new T.Vector3(visby.x - 2.3, 0, visby.z - 0.6), p(57.85, 18.0), p(58.02, 18.12)]), F = [[57.8715, 19.071], [57.882, 19.088]].map(([a, b]) => p(a, b)), way = new T.Vector3()
     const gulls = Array.from({ length: 6 }, (_, i) => kit.gull(root, 0, 0, 0, 0.55, i % 2 ? '#ffffff' : '#e8ecec')), clouds = [[-8, 6.6, -10, 1.2], [10, 6.2, -4, 1], [-7, 6, 12, 0.9]].map(([x, y, z, s]) => kit.cloud(root, x, y, z, s)), roads = [lines.r140, lines.r142, lines.r148]
     every((t) => {

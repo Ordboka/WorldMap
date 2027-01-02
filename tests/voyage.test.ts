@@ -42,7 +42,7 @@ test.each([['tram', 2], ['metro', 1]] as const)('a %s belongs to its country and
 test('a train that does not call here takes you to the nearest stop', () => {
   const from = (path: string, ...ids: string[]) => departures(places.get(path)!, ids).map(({ voyage, stop }) => `${voyage.stops[stop].port} to ${voyage.to}`)
   expect(from('norway/oslo/gronland', 'dovre', 'roros')[0]).toBe('Oslo to Trondheim')
-  expect(from('sweden/skane/lund', 'gothenburg', 'malmo')).toEqual(['Malmö to Oslo', 'Malmö to Stockholm'])
+  expect(from('sweden/skane/lund', 'gothenburg', 'malmo')).toEqual(['Malmö to Oslo', 'Malmö to Stockholm', 'Malmö to Karlskrona'])
   // A stop in the place itself comes first, and then all that leaves from there.
   expect(from('norway/buskerud/drammen', 'dovre', 'sorland')[0]).toBe('Drammen to Stavanger')
   expect(from('sweden/vasternorrland/sundsvall', 'malmo', 'night')).toEqual(['Sundsvall to Narvik', 'Sundsvall to Stockholm'])
@@ -55,7 +55,7 @@ test('only the trains that really run a journey take you on it', async () => {
   expect(await trains('sweden/vasternorrland')).toEqual(['night: night', 'norrtag: none', 'sj3000: none'])
 }, 30_000)
 /** Whose trains they are. `npm run operators` asks the real timetables whether `by` in voyages.ts is right, and this makes sure that the train on the map belongs to that company. */
-const FLEET: Record<string, string[]> = { Vy: ['vy', 'bergen'], SJ: ['sj', 'sj3000', 'night', 'ic'], Inlandsbanan: ['inland'], 'SJ Nord': ['dovre', 'nordland', 'roros', 'rauma'], 'Go-Ahead': ['sorlandet'], Snälltåget: ['snall'], Hurtigruten: ['hurtigruten'], 'Fjord Line': ['fjordline'], 'Destination Gotland': ['gotland'], 'Rederi AB Göta Kanal': ['juno'] }
+const FLEET: Record<string, string[]> = { Vy: ['vy', 'bergen'], SJ: ['sj', 'sj3000', 'night', 'ic'], Inlandsbanan: ['inland'], 'SJ Nord': ['dovre', 'nordland', 'roros', 'rauma'], 'Go-Ahead': ['sorlandet'], Snälltåget: ['snall'], Hurtigruten: ['hurtigruten'], 'Fjord Line': ['fjordline'], 'Destination Gotland': ['gotland'], 'Rederi AB Göta Kanal': ['juno'], Öresundståg: ['oresund'], 'Gripsholms-Mariefreds Ångfartygs AB': ['mariefred'] }
 /** A train of another company that goes on from a change on the way. */
 const ALSO: Record<string, string[]> = { jamtland: ['norrtag'] }
 test('every train and ship on a journey belongs to the company that runs it', async () => {

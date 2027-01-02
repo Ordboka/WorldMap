@@ -16,7 +16,7 @@ import { BLUE, YELLOW, doll, limb, show } from './shared'
 import data from './terrain.json'
 import { LEVEL, bridged, dug, fairway, juno, water as canal } from './canal'
 import { liner } from './gotland/models'
-import { dalaTrain, inlandTrain, kustTrain, malmoTrain, merakerTrain, sleeper, snallTrain, stockholmTrain, westTrain } from './vehicles'
+import { coastTrain, dalaTrain, inlandTrain, kustTrain, malmoTrain, merakerTrain, sleeper, snallTrain, stockholmTrain, westTrain } from './vehicles'
 import voyages from './voyages'
 import water from './water.json'
 
@@ -142,13 +142,13 @@ export default defineScene(place, {
     // ---------- life ----------
     // Each train keeps to its own part of the rails that several lines share.
     const lay = layer(kit, root, ground), railways = Object.fromEntries(voyages.filter((v) => v.kind === 'train').map((v) => [v.id, lay(ways[v.id])])), wagons = (n: number, draw: typeof malmoTrain, id: string) => Array.from({ length: n }, (_, i) => { const g = kit.live(root); draw(kit, g, i); return carries(g, id) })
-    const trains = ([['gothenburg', wagons(4, malmoTrain, 'gothenburg'), 0.05, 0.9, 0.02, 0.3], ['stockholm', wagons(4, stockholmTrain, 'stockholm'), 0.05, 0.68, 0.021, 0.55], ['malmo', wagons(4, snallTrain, 'malmo'), 0.3, 0.86, 0.022, 0.1], ['night', wagons(5, sleeper, 'night'), 0.05, 0.95, 0.011, 0.35], ['jamtland', wagons(2, merakerTrain, 'jamtland'), 0.08, 0.92, 0.04, 0.2], ['west', wagons(5, westTrain, 'west'), 0.52, 0.9, 0.03, 0.8], ['dala', wagons(5, dalaTrain, 'dala'), 0.4, 0.85, 0.034, 0.4], ['kust', wagons(4, kustTrain, 'kust'), 0.2, 0.5, 0.06, 0.25], ['inland', wagons(1, inlandTrain, 'inland'), 0.03, 0.9, 0.008, 0.1]] as const)
-    const ferry = liner(kit, root, 0.62); carries(ferry, 'gotland'); const steamer = juno(kit, root, 0.5)
-    const boats = ([[ferry, ways.gotland, 0.12, 0], [steamer, [new T.CatmullRomCurve3(waterway.flatMap((l, i) => l.points.slice(+(i > 0))), false, 'centripetal')], 0.035, 1.5]] as const)
+    const trains = ([['gothenburg', wagons(4, malmoTrain, 'gothenburg'), 0.05, 0.9, 0.02, 0.3], ['stockholm', wagons(4, stockholmTrain, 'stockholm'), 0.05, 0.68, 0.021, 0.55], ['malmo', wagons(4, snallTrain, 'malmo'), 0.3, 0.86, 0.022, 0.1], ['night', wagons(5, sleeper, 'night'), 0.05, 0.95, 0.011, 0.35], ['jamtland', wagons(2, merakerTrain, 'jamtland'), 0.08, 0.92, 0.04, 0.2], ['west', wagons(5, westTrain, 'west'), 0.52, 0.9, 0.03, 0.8], ['dala', wagons(5, dalaTrain, 'dala'), 0.4, 0.85, 0.034, 0.4], ['kust', wagons(4, kustTrain, 'kust'), 0.2, 0.5, 0.06, 0.25], ['karlskrona', wagons(3, coastTrain, 'karlskrona'), 0.48, 0.92, 0.05, 0.3], ['inland', wagons(1, inlandTrain, 'inland'), 0.03, 0.9, 0.008, 0.1]] as const)
+    const ferry = liner(kit, root, 0.62); carries(ferry, 'gotland'); const night = liner(kit, root, 0.62); carries(night, 'oskarshamn'); const steamer = juno(kit, root, 0.5)
+    const boats = ([[ferry, ways.gotland, 0.12, 0, 0.08, 1], [night, ways.oskarshamn, 0.1, 2, 0.05, 0.6], [steamer, [new T.CatmullRomCurve3(waterway.flatMap((l, i) => l.points.slice(+(i > 0))), false, 'centripetal')], 0.035, 1.5, 0.08, 1]] as const)
     const gulls = [0, 1].map((i) => kit.gull(ferry, 0, 0.5, 0, 0.5 + i * 0.1)), clouds = [[-7.5, 5.6, -14, 1], [7.5, 5.4, 4, 0.9], [-13, 5.2, 6, 0.8]].map(([x, y, z, k]) => kit.cloud(root, x, y, z, k))
     every((t) => {
       for (const [id, cars, from, to, pace, start] of trains) drive(cars, railways[id], shuttle(from, to, t * pace + start))
-      for (const [g, [way], pace, start] of boats) { const w = t * pace + start, k = 0.54 - 0.46 * Math.cos(w), d = way.getTangentAt(k).multiplyScalar(Math.sin(w) < 0 ? -1 : 1); g.position.copy(way.getPointAt(k)); g.rotation.y = Math.atan2(-d.z, d.x) }
+      for (const [g, [way], pace, start, from, to] of boats) { const w = t * pace + start, k = (from + to) / 2 - ((to - from) / 2) * Math.cos(w), d = way.getTangentAt(k).multiplyScalar(Math.sin(w) < 0 ? -1 : 1); g.position.copy(way.getPointAt(k)); g.rotation.y = Math.atan2(-d.z, d.x) }
       gulls.forEach((g, i) => { const a = t * 0.9 + i * 2.6; g.position.set(Math.cos(a) * 0.45, 0.5 + 0.08 * Math.sin(t + i), Math.sin(a) * 0.32); g.rotation.y = -a - Math.PI / 2; g.flap(t * 9 + i) })
       clouds.forEach((c, i) => { c.position.x += 0.0012 * Math.sin(t * 0.05 + i) })
     })

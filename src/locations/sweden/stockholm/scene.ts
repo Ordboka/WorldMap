@@ -2,7 +2,7 @@ import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { carries } from '@/core/voyage'
 import { TAU, dice, lerp } from '@/engine/ease'
-import { fairway } from '@/engine/lane'
+import { fairway, round } from '@/engine/lane'
 import { dress, journey, run, shuttle, type Line } from '../land'
 import { home } from '../shared'
 import { liner } from '../gotland/models'
@@ -14,6 +14,7 @@ import { city, skerry, smoke, steamer, summerhouse, yacht } from './models'
 import { secrets } from './secrets'
 import { sights } from './sights'
 import seaways from './seaways.json'
+import { mariefred, steaming } from '../mariefred'
 import * as ships from '../../norway/ships'
 
 /** Where boats go round, by real places. Every one of these keeps clear of the land. */
@@ -33,7 +34,7 @@ export default defineScene(place, {
     const land = ground(), sea = (x: number, z: number) => land.height(x, z) < -0.02 && land.inside(x, z)
     kit.island(root, { r: land.rim, top: kit.water('#2a7aa6', '#8ccfdd'), soil: '#2c6d92', rock: '#69707c' })
     const lines = dress(kit, root, land, { tint: august, step: 0.15, sea: ['#2a7aa6', '#8ccfdd'] })
-    waters('stockholm', journey(land, [[lines.south, [58.98, 16.7], [59.265, 18]]], [[59.265, 18, 'Stockholm']])); for (const id of ['malmo', 'west']) waters(id, journey(land, [[lines.south]], [[59.265, 18, 'Stockholm']])); waters('gotland', { lane: fairway(seaways.gotland), size: 2.4, far: 1.4 }); for (const id of ['night', 'dala']) waters(id, journey(land, [[lines.north]], [[59.385, 17.985, 'Stockholm']]))
+    waters('stockholm', journey(land, [[lines.south, [58.98, 16.7], [59.265, 18]]], [[59.265, 18, 'Stockholm']])); for (const id of ['malmo', 'west']) waters(id, journey(land, [[lines.south]], [[59.265, 18, 'Stockholm']])); const trip = fairway(seaways.mariefred, { height: land.height, size: 1.5 }); waters('mariefred', { lane: trip, size: 1.5, far: 1.2, across: true }); waters('gotland', { lane: fairway(seaways.gotland), size: 2.4, far: 1.4 }); for (const id of ['night', 'dala']) waters(id, journey(land, [[lines.north]], [[59.385, 17.985, 'Stockholm']]))
     locate(land.locate); beyond(land)
     city(kit, root, { norr: land.spot('norrmalm'), soder: land.spot('soder') })
 
@@ -41,6 +42,7 @@ export default defineScene(place, {
     const hall = land.spot('sigtuna'), mine = land.spot('ytterby') // nobody builds in front of these two
     for (const h of land.homes) if (h.y > 0.04 && land.clear(h.x, h.z) > 0.38 && Math.hypot(h.x - hall.x, h.z - hall.z - 0.85) > 0.7 && Math.hypot(h.x - mine.x + 0.6, h.z - mine.z - 0.65) > 0.65) kit.box(home(kit, root, h.i % 7 === 3 ? 'ochre' : h.i % 7 === 5 ? 'town' : h.i % 9 === 4 ? 'shed' : 'falu', h.x, h.z, { y: h.y - 0.02, turn: h.turn, i: h.i }), '#a59a90', 0.23, 0.14, 0.32, 0, -0.14, 0)
     const course = new T.CatmullRomCurve3(COURSE.map(([a, b]) => land.locate(a, b).setY(0))).getSpacedPoints(60); course.forEach((v) => land.keep(v.x, v.z, 0.16))
+    trip.legs.forEach((l) => l.getSpacedPoints(40).forEach((v) => land.keep(v.x, v.z, 0.5))) // no jetties in the way of the steamer, and no trees in front of her
     const quay = land.locate(...CITY); land.keep(quay.x + 1.1, quay.z + 0.85, 0.6) // where the boats lie in the evening, and are to be seen
     const busy = [land.spot('birka'), land.spot('boats')], cottages: [number, number][] = [], clear = (x: number, z: number) => land.lakes.every((l) => !(x > l.x0 && x < l.x1 && z > l.z0 && z < l.z1))
     for (let i = 0; i < 9000 && cottages.length < 62; i++) {
@@ -76,7 +78,7 @@ export default defineScene(place, {
 
     // ---------- and at sea ----------
     const yachts = [['north', 0], ['north', 0.52], ['south', 0.2], ['south', 0.65], ['far', 0.1], ['far', 0.35], ['far', 0.62], ['far', 0.86], ['strait', 0.3], ['strait', 0.8]].map(([k, off], i) => ({ g: yacht(kit, root, 0.5 + 0.12 * (i % 3), ['#ffffff', '#24466e', '#f4efe2', '#8a2f2a'][i % 4]), lane: lanes[k as string], off: off as number }))
-    const white = steamer(kit, root, 0.95), puff = smoke(kit, white, white.funnel), quick = kit.live(root); waxholmBoat(kit, quick, 0.62)
+    const white = steamer(kit, root, 0.95), puff = smoke(kit, white, white.funnel), quick = kit.live(root), maja = mariefred(kit, root, 0.5), reek = steaming(kit, maja, 0.5), sails = round(maja, trip, { size: 1.5, speed: 0.3, wait: 8 }); waxholmBoat(kit, quick, 0.62)
     const big = ships.liner(kit, kit.live(root), 'viking', 1.7), visby = carries(liner(kit, root, 1.5), 'gotland')
     /** The red ship from Kapellskär to Finland, seven storeys high. */
     const gulls = Array.from({ length: 9 }, (_, i) => ({ b: kit.gull(root, 0, 0, 0, 0.5), at: land.locate([59.47, 59.1, 60.05][i % 3], [19.0, 18.75, 18.95][i % 3]), i })), clouds = [[-9, 6.6, -12, 1.2], [10, 6.2, -11, 1], [16, 5.8, 2, 0.9]].map(([x, y, z, s]) => kit.cloud(root, x, y, z, s))
@@ -87,7 +89,7 @@ export default defineScene(place, {
       ride(arlanda, lines.north, t + 6, 0.75, [0, lines.north.way.long * 0.45]); shuttle(north, lines.north, t + 9, 0.6, [lines.north.way.long * 0.47 + 0.3, lines.north.way.long - 0.3]); shuttle(south, lines.south, t, 0.8, [0.3, lines.south.way.long - 0.3]); ride(nynas, lines.nynas, t + 3, 0.5); ride(roslag, lines.roslag, t + 9, 0.45)
       buses.forEach(({ g, k }, i) => shuttle([g], lines[k], t + i * 7, 0.42, undefined, 0.48, 0.03)); cars.forEach((g, i) => { const l = lines[['e4', 'e20', 'e18', 'e4', 'r76'][i]]; shuttle([g], l, t + i * 9 + 5, 0.55, undefined, 0.48, 0.03) })
       yachts.forEach(({ g, lane, off }, i) => sail(g, lane, off + t * 0.008, 0.1 + 0.05 * Math.sin(t * 0.8 + i)))
-      sail(white, lanes.south, 0.42 + t * 0.008); puff(t); sail(quick, lanes.north, 0.26 + t * 0.008); sail(big, lanes.finland, t * 0.018); sail(visby, lanes.south, 0.92 + t * 0.008)
+      sail(white, lanes.south, 0.42 + t * 0.008); puff(t); sails(t + 30); reek(t); sail(quick, lanes.north, 0.26 + t * 0.008); sail(big, lanes.finland, t * 0.018); sail(visby, lanes.south, 0.92 + t * 0.008)
       gulls.forEach(({ b, at, i }) => { const a = t * 0.4 + Math.floor(i / 3) * 2.1; b.position.set(at.x + Math.cos(a) * (0.8 + i * 0.07), 1.1 + 0.15 * Math.sin(t * 0.7 + i) + i * 0.05, at.z + Math.sin(a) * 0.7); b.rotation.y = -a - Math.PI / 2; b.flap(t * 7 + i) }); clouds.forEach((q, i) => { q.position.x += 0.0012 * Math.sin(t * 0.05 + i) })
     })
 

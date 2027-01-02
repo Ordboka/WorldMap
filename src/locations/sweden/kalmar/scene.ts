@@ -1,13 +1,17 @@
 import * as T from 'three'
 import { defineScene } from '@/core/types'
+import { carries } from '@/core/voyage'
 import { dice, lerp } from '@/engine/ease'
 import { clock } from '@/engine/kit'
+import { fairway, round } from '@/engine/lane'
+import { liner } from '../gotland/models'
 import { dress, journey, shuttle, type Line } from '../land'
 import { home } from '../shared'
 import { train, turns } from '../vehicles'
 import { FACE, ISLE, YAW, alvar, farmed, ground, october, oland } from './ground'
 import place from './location'
 import { church, lighthouse, mill, oak, pine, pumpkin, ruin, tourboat, wall } from './models'
+import seaways from './seaways.json'
 import { secrets } from './secrets'
 import { sights } from './sights'
 
@@ -21,6 +25,7 @@ export default defineScene(place, {
     kit.island(root, { ...ISLE, top: kit.water('#2f6d93', '#94c6cc'), soil: '#8a6248', rock: '#77706c' })
     const lines = dress(kit, root, land, { tint: october, step: 0.2, sea: ['#2f6d93', '#94c6cc'] })
     locate(land.locate); beyond(land); waters('kust', journey(land, [[lines.kustkust, [56.85, 14.8], [56.675, 16.35]]], [[56.675, 16.35, 'Kalmar']]))
+    const crossing = fairway(seaways.oskarshamn, { height: land.height, size: 2.2 }), wake = crossing.legs[0].getSpacedPoints(90); waters('oskarshamn', { lane: crossing, size: 2.2, far: 1.4 })
 
     // Nothing tall between a find and the camera, which is in the south-east.
     for (const k of ['kalmar', 'mills', 'fort', 'birds', 'stone', 'thermo', 'carver', 'wels'] as const) { const s = land.spot(k); for (const n of [0.55, 1.3]) for (const w of [-0.7, 0, 0.7]) land.keep(s.x + front[0] * (s.r + n) + front[1] * w, s.z + front[1] * (s.r + n) - front[0] * w, 0.5) }
@@ -61,7 +66,7 @@ export default defineScene(place, {
     const isle = land.spot('stone'), quay = land.locate(57.262, 16.53), path = new T.CatmullRomCurve3([new T.Vector3(quay.x, 0, quay.z), new T.Vector3(lerp(quay.x, isle.x, 0.4), 0, quay.z - 0.75), new T.Vector3(isle.x - 0.4, 0, isle.z - 1.35)]), lane = path.getPoints(24)
 
     // ---------- the coast of a thousand rocks ----------
-    for (let i = 0; i < 230; i++) { const lat = 57.0 + 0.98 * dice(i, 1), lon = 16.48 + (lat > 57.5 ? 0.38 : 0.12) * dice(i, 2) + (lat - 57) * 0.12, [x, z] = land.at(lat, lon); if (land.height(x, z) > 0 || !land.inside(x, z) || Math.hypot(x - land.spot('stone').x, z - land.spot('stone').z) < 1.7 || oland(x, z) || lane.some((p) => Math.hypot(p.x - x, p.z - z) < 0.36) || Math.abs(Math.hypot(x - 3.38, z - 1.35) - 0.4) < 0.28 /* a yacht goes round here */) continue; const r = 0.05 + 0.11 * dice(i, 3) ** 2; kit.ball(root, ['#a9958a', '#9c8f86', '#b8a294'][i % 3], r, x, -0.005, z, 0.035 + r * 0.2, r * (0.6 + 0.4 * dice(i, 4))); if (r > 0.11) (i % 2 ? pine : oak)(kit, root, x, z, 0.03, 0.17, i) }
+    for (let i = 0; i < 230; i++) { const lat = 57.0 + 0.98 * dice(i, 1), lon = 16.48 + (lat > 57.5 ? 0.38 : 0.12) * dice(i, 2) + (lat - 57) * 0.12, [x, z] = land.at(lat, lon); if (land.height(x, z) > 0 || !land.inside(x, z) || Math.hypot(x - land.spot('stone').x, z - land.spot('stone').z) < 1.7 || oland(x, z) || lane.some((p) => Math.hypot(p.x - x, p.z - z) < 0.36) || wake.some((p) => Math.hypot(p.x - x, p.z - z) < 0.62) || Math.abs(Math.hypot(x - 3.38, z - 1.35) - 0.4) < 0.28 /* a yacht goes round here */) continue; const r = 0.05 + 0.11 * dice(i, 3) ** 2; kit.ball(root, ['#a9958a', '#9c8f86', '#b8a294'][i % 3], r, x, -0.005, z, 0.035 + r * 0.2, r * (0.6 + 0.4 * dice(i, 4))); if (r > 0.11) (i % 2 ? pine : oak)(kit, root, x, z, 0.03, 0.17, i) }
 
     // ---------- pine and spruce, copper oaks where people live, juniper on the plain ----------
     land.plant(1150, (x, z, metres, i) => {
@@ -77,7 +82,7 @@ export default defineScene(place, {
     const coast = train(kit, root, 'krosa', 2, { to: ['Linköping', 'Kalmar'] }), west = turns(kit, root, every, 3, ['oresund', ['ic', 'kust']]), north = train(kit, root, 'krosa', 2, { to: ['Linköping', 'Västervik'] })
     // The narrow track to Västervik still has its red railbuses.
     const railbus = kit.live(root); kit.box(railbus, '#b5382c', 0.36, 0.1, 0.12, 0, 0.03, 0); kit.box(railbus, '#f0e3c0', 0.365, 0.05, 0.124, 0, 0.09, 0); kit.box(railbus, '#33405a', 0.37, 0.03, 0.128, 0, 0.1, 0); kit.box(railbus, '#8d8f94', 0.35, 0.02, 0.11, 0, 0.14, 0)
-    const ferry = tourboat(kit, root, '#f7f6f0', '#2f5f8a', 0.5), yachts = Array.from({ length: 7 }, (_, i) => { const b = kit.boat(root, 0, 0, { len: 0.27, color: '#f7f5ee', cabin: '' }); kit.rod(b, '#8a6a4c', [0.02, 0, 0], [0.02, 0.38, 0], 0.007); kit.cut(b, i % 3 ? '#ffffff' : '#e8792b', [[0, 0.06], [-0.12, 0.06], [0, 0.36]], 0.008); kit.cut(b, '#ffffff', [[0.03, 0.06], [0.12, 0.05], [0.03, 0.3]], 0.008); return b })
+    const gotland = carries(liner(kit, root, 0.56), 'oskarshamn'), over = round(gotland, crossing, { size: 2.2, speed: 0.4, wait: 16 }), ferry = tourboat(kit, root, '#f7f6f0', '#2f5f8a', 0.5), yachts = Array.from({ length: 7 }, (_, i) => { const b = kit.boat(root, 0, 0, { len: 0.27, color: '#f7f5ee', cabin: '' }); kit.rod(b, '#8a6a4c', [0.02, 0, 0], [0.02, 0.38, 0], 0.007); kit.cut(b, i % 3 ? '#ffffff' : '#e8792b', [[0, 0.06], [-0.12, 0.06], [0, 0.36]], 0.008); kit.cut(b, '#ffffff', [[0.03, 0.06], [0.12, 0.05], [0.03, 0.3]], 0.008); return b })
     const cranes = Array.from({ length: 13 }, () => kit.gull(root, 0, 0, 0, 0.55, '#a9aeb3')), gulls = Array.from({ length: 5 }, () => kit.gull(root, 0, 0, 0, 0.48)), clouds = [[-9, 6.8, -12, 1.2], [4, 7, -17, 1.1], [-14, 6.4, 3, 0.9]].map(([x, y, z, s]) => kit.cloud(root, x, y, z, s, '#fff3e6'))
     // Only after dark, and nobody will confirm it.
     const witches = [0, 1, 2].map((i) => { const w = kit.live(root); kit.rod(w, '#8a6a4c', [-0.16, 0, 0], [0.17, 0.02, 0], 0.01); kit.cone(w, '#c9a26e', 0.045, 0.12, -0.15, 0, 0, 7).rotation.z = Math.PI / 2; kit.cone(w, ['#7a3f6f', '#3f5f8a', '#8a3f35'][i], 0.06, 0.15, 0, 0.01, 0, 9); kit.ball(w, '#f0c09a', 0.034, 0.012, 0.18, 0); kit.ball(w, ['#c9503f', '#e9c04a', '#5f9a6a'][i], 0.037, 0, 0.187, 0); kit.halo(w, '#ffd9a0', 0.5, 0, 0.1, 0, { strength: 0.5 }); w.visible = false; return w })
@@ -85,7 +90,7 @@ export default defineScene(place, {
       shuttle(coast, lines.stanga, t + 6, 0.6, [0.5, lines.stanga.way.long - 0.8]); shuttle(west, lines.kustkust, t + 2, 0.65, [1.3, lines.kustkust.way.long - 1.3]); shuttle(north, lines.tjust, t + 9, 0.55, [0.8, lines.tjust.way.long - 0.8]); shuttle([railbus], lines.narrow, t + 4, 0.4, [0.5, lines.narrow.way.long - 0.5])
       drive(cars[0], lines.e22, t, 0.55); drive(cars[1], lines.e22, t + lines.e22.way.long, 0.5); drive(cars[2], lines.r136, t + 5, 0.45); drive(cars[3], lines.r136, t + lines.r136.way.long, 0.4); drive(cars[4], lines.r47, t + 3, 0.45); drive(cars[5], lines.r47, t + lines.r47.way.long + 9, 0.4); drive(cars[6], lines.bridge, t, 0.32); drive(cars[7], lines.bridge, t + 5, 0.3)
       { const k = (t * 0.045) % 2, back = k > 1, f = Math.min(1, (back ? 2 - k : k) * 1.08), p = path.getPointAt(f), d = path.getTangentAt(Math.min(0.999, f)); ferry.position.set(p.x, 0.008 * Math.sin(t * 2), p.z); ferry.rotation.y = Math.atan2(-d.z, d.x) }
-      yachts.forEach((b, i) => { const [lat, lon, r] = [[56.42, 16.26, 0.35], [56.86, 16.48, 0.3], [57.05, 16.62, 0.4], [57.5, 16.88, 0.6], [57.7, 17.0, 0.7], [56.75, 16.95, 0.6], [57.1, 17.25, 0.6]][i], c = land.locate(lat, lon), a = t * 0.08 + i * 2; b.position.set(c.x + Math.cos(a) * r, 0.005 * Math.sin(t * 2 + i), c.z + Math.sin(a) * r); b.rotation.set(0.1, -a - Math.PI / 2, 0, 'YXZ') })
+      over(t + 60); yachts.forEach((b, i) => { const [lat, lon, r] = [[56.42, 16.26, 0.35], [56.86, 16.48, 0.3], [57.05, 16.62, 0.4], [57.5, 16.88, 0.6], [57.7, 17.0, 0.7], [56.75, 16.95, 0.6], [57.1, 17.25, 0.6]][i], c = land.locate(lat, lon), a = t * 0.08 + i * 2; b.position.set(c.x + Math.cos(a) * r, 0.005 * Math.sin(t * 2 + i), c.z + Math.sin(a) * r); b.rotation.set(0.1, -a - Math.PI / 2, 0, 'YXZ') })
       // The cranes leave in a V, all day long.
       { const a = land.locate(57.9, 16.7), b = land.locate(56.0, 16.55), k = (t * 0.022 + 0.42) % 1; cranes.forEach((o, i) => { const n = Math.ceil(i / 2), s = i % 2 ? 1 : -1; o.visible = k > 0.02 && k < 0.98; o.position.set(lerp(a.x, b.x, k) + s * n * 0.24, 2.7 + 0.05 * Math.sin(t + i), lerp(a.z, b.z, k) - n * 0.27); o.rotation.y = -Math.PI / 2; o.flap(t * 5 + n) }) }
       gulls.forEach((b, i) => { const c = land.locate(i % 2 ? 57.3 : 56.7, i % 2 ? 16.62 : 16.42), a = t * 0.33 + i * 1.3; b.position.set(c.x + Math.cos(a) * 0.8, 1.2 + 0.2 * Math.sin(t * 0.6 + i), c.z + Math.sin(a) * 0.7); b.rotation.y = -a - Math.PI / 2; b.flap(t * 7 + i) })

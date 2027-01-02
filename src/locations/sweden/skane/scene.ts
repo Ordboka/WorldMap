@@ -1,7 +1,8 @@
 import * as T from 'three'
 import { defineScene } from '@/core/types'
+import { carries } from '@/core/voyage'
 import { TAU, dice, lerp } from '@/engine/ease'
-import { dress, journey, nearest, run, shuttle, type Line } from '../land'
+import { dress, halt, journey, nearest, run, shuttle, type Line } from '../land'
 import { home } from '../shared'
 import { bus, train, turns } from '../vehicles'
 import { ground, may, wooded } from './ground'
@@ -20,7 +21,7 @@ export default defineScene(place, {
     const land = ground()
     kit.island(root, { r: land.rim, top: kit.water('#2f86ac', '#86cfd8'), soil: '#8a5a42', rock: '#77706c' })
     const lines = dress(kit, root, land, { tint: may, step: 0.2, abroad: [['DANMARK', 55.84, 12.33, 0.75, 72]] })
-    waters('malmo', journey(land, [[lines.stam, [56.72, 14.25], [55.59, 12.99]]], [[55.59, 12.99, 'Malmö']])); waters('gothenburg', journey(land, [[lines.vastkust, [56.66, 12.86], [55.73, 13.14]], [lines.stam, [55.71, 13.13], [55.59, 12.99]]], [[55.59, 12.99, 'Malmö']]))
+    waters('malmo', journey(land, [[lines.stam, [56.72, 14.25], [55.59, 12.99]]], [[55.59, 12.99, 'Malmö']])); waters('gothenburg', journey(land, [[lines.vastkust, [56.66, 12.86], [55.73, 13.14]], [lines.stam, [55.71, 13.13], [55.59, 12.99]]], [[55.59, 12.99, 'Malmö']])); waters('karlskrona', journey(land, [[lines.stam, [55.59, 12.99], [56.16, 13.77]], [lines.tvar, [56.15, 13.74], [56.17, 14.8]]], [[55.59, 12.99, 'Malmö'], [55.71, 13.13, 'Lund'], [56.05, 14.13, 'Kristianstad']])); halt(kit, root, land, lines.tvar, [56.05, 14.13], 'karlskrona', 'KRISTIANSTAD')
     locate(land.locate); beyond(land)
 
     // The camera looks in from the south, so nothing tall grows there.
@@ -62,7 +63,7 @@ export default defineScene(place, {
     { const d = nearest(over.way, land.locate(55.577, 12.85)); for (const e of [-0.42, 0.42]) { const q = over.way.at(d + e), y = over.y(d + e), g = kit.group(root, q.x, 0, q.z); g.rotation.y = Math.atan2(-q.dz, q.dx); for (const v of [-0.16, 0.16]) { kit.box(g, '#dfe3e2', 0.05, 1.05, 0.045, 0, -0.03, v); for (const f of [-1, 1]) for (let i = 1; i < 5; i++) kit.rod(g, '#eef1f0', [0, 0.36 + i * 0.16, v], [f * i * 0.1, y - 0.01, v * 0.86], 0.005) } kit.box(g, '#dfe3e2', 0.05, 0.05, 0.34, 0, y - 0.12, 0) } }
 
     // ---------- trains and buses in their colours, ferries, sails, and the wind that never stops ----------
-    const express = turns(kit, root, every, 4, ['snall', 'sj']), danish = train(kit, root, 'oresund', 3), coast = turns(kit, root, every, 3, [['vy', 'gothenburg'], 'paga'], { to: { paga: ['Helsingborg', 'Malmö'] } }), cross = train(kit, root, 'paga', 2, { to: ['Kristianstad', 'Helsingborg'] }), south = train(kit, root, 'paga', 3, { to: ['Simrishamn', 'Malmö'] }), split = nearest(over.way, land.locate(55.55, 13.06))
+    const express = turns(kit, root, every, 4, ['snall', 'sj']), danish = train(kit, root, 'oresund', 3).map((g) => carries(g, 'karlskrona')), coast = turns(kit, root, every, 3, [['vy', 'gothenburg'], 'paga'], { to: { paga: ['Helsingborg', 'Malmö'] } }), cross = train(kit, root, 'paga', 2, { to: ['Kristianstad', 'Helsingborg'] }), south = train(kit, root, 'paga', 3, { to: ['Simrishamn', 'Malmö'] }), split = nearest(over.way, land.locate(55.55, 13.06))
     const small = (o: T.Object3D, k: number) => { o.scale.setScalar(k); return o }, cars = ['#c8402f', '#f0ead8', '#3f78b5', '#e2a93a', '#4f8a5a', '#2f3440'].map((c) => small(kit.car(root, c), 0.42)), buses = ([['5 Ödåkra', '5 Helsingborg C'], ['SkE 1 Kristianstad', 'SkE 1 Malmö'], ['SkE 4 Brösarp', 'SkE 4 Ystad']] as [string, string][]).map((to) => { const g = kit.live(root); bus(kit, g, 'skane', { len: 0.4, h: 0.13, w: 0.1, y: 0.03, to }); return g })
     const bornholm = ships.liner(kit, kit.live(root), 'bornholm', 0.72), yachts = Array.from({ length: 7 }, (_, i) => { const b = kit.boat(root, 0, 0, { len: 0.26, color: '#f7f5ee', cabin: '' }); kit.rod(b, '#8a6a4c', [0.02, 0, 0], [0.02, 0.36, 0], 0.007); kit.cut(b, i % 3 ? '#ffffff' : '#e0705a', [[0, 0.06], [-0.12, 0.06], [0, 0.34]], 0.008); kit.cut(b, '#ffffff', [[0.03, 0.06], [0.12, 0.05], [0.03, 0.3]], 0.008); return b })
     // Lillgrund, the wind farm south of the bridge.

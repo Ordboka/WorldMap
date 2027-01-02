@@ -1,15 +1,18 @@
 import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, dice, lerp } from '@/engine/ease'
+import { fairway, round } from '@/engine/lane'
+import { mariefred, steaming } from '../mariefred'
 import { dress, halt, journey, nearest, shuttle, type Line } from '../land'
 import { home } from '../shared'
-import { skerry, smoke, steamer, yacht } from '../stockholm/models'
+import { skerry, smoke, yacht } from '../stockholm/models'
 import { train, turns } from '../vehicles'
 import { ground, may, wooded } from './ground'
 import place from './location'
 import { birch, blossom, cathedral, church, keep, lilac, manor, oak, steamTrain } from './models'
 import { secrets } from './secrets'
 import { sights } from './sights'
+import seaways from './seaways.json'
 
 /** Manors that are really there: where, the colour of the walls, and how big. */
 const MANORS: [lat: number, lon: number, wall: string, size: number][] = [
@@ -27,6 +30,7 @@ export default defineScene(place, {
     const lines = dress(kit, root, land, { tint: may, step: 0.2, sea: ['#3a86ae', '#a5d6de'], lake: ['#3a86ae', '#a5d6de'], river: ['#4591b8', '#b0dce2'] })
     halt(kit, root, land, lines.vastra, [58.996, 16.208], ['stockholm', 'malmo', 'west'], 'KATRINEHOLM')
     for (const id of ['stockholm', 'west']) waters(id, journey(land, [[lines.vastra, [59.07, 15.5], [59.24, 17.72]]], [[58.995, 16.2, 'Katrineholm']])); waters('malmo', journey(land, [[lines.vastra, [59.24, 17.72], [58.995, 16.2]]]))
+    const trip = fairway(seaways.mariefred, { height: land.height, size: 1.5 }); waters('mariefred', { lane: trip, size: 1.5, far: 1.2 })
     locate(land.locate); beyond(land)
     // The camera looks in from the south, so nothing tall grows there.
     for (const [k, r] of [['harpsund', 1], ['sundby', 1], ['sigurd', 0.8], ['gripsholm', 1]] as const) { const s = land.spot(k); for (const x of [-0.8, 0, 0.8]) land.keep(s.x + x, s.z + s.r + r * 0.6, r * 0.8) }
@@ -72,14 +76,14 @@ export default defineScene(place, {
     // ---------- trains in their colours, steam at Mariefred, and boats ----------
     const express = turns(kit, root, every, 4, ['snall', ['sj3000', 'stockholm'], ['sj', 'west']]), lake = train(kit, root, 'malar', 4, { to: ['Eskilstuna C', 'Stockholm C'] }), coast = train(kit, root, 'malar', 3, { to: ['Norrköping C', 'Stockholm C'] }), cross = train(kit, root, 'malar', 2, { to: ['Sala', 'Norrköping C'] }), steam = steamTrain(kit, root), puff = smoke(kit, steam[0], [0.1, 0.22, 0], 4)
     const cars = ['#c8402f', '#f0ead8', '#3f78b5', '#e2a93a', '#4f8a5a', '#2f3440', '#dfe3e6', '#8f3b34', '#5f7f8f', '#d9d2c0'].map((c) => { const o = kit.car(root, c); o.scale.setScalar(0.42); return o })
-    const maja = steamer(kit, root, 0.72), reek = smoke(kit, maja, maja.funnel, 3), mlane = new T.CatmullRomCurve3([[59.335, 17.42], [59.36, 17.55], [59.33, 17.68], [59.3, 17.55]].map(([a, b]) => land.locate(a, b).setY(0)), true), yachts = Array.from({ length: 6 }, (_, i) => yacht(kit, root, 0.42, ['#ffffff', '#24466e', '#f4efe2'][i % 3]))
+    const maja = mariefred(kit, root, 0.5), reek = steaming(kit, maja, 0.5), sails = round(maja, trip, { size: 1.5, speed: 0.3, wait: 14 }), yachts = Array.from({ length: 6 }, (_, i) => yacht(kit, root, 0.42, ['#ffffff', '#24466e', '#f4efe2'][i % 3]))
     const sail = (o: T.Object3D, c: T.CatmullRomCurve3, k: number, lean = 0) => { const u = ((k % 1) + 1) % 1, p = c.getPointAt(u), d = c.getTangentAt(u); o.position.set(p.x, 0.02, p.z); o.rotation.set(lean, Math.atan2(-d.z, d.x), 0, 'YXZ') }
     const gulls = Array.from({ length: 5 }, (_, i) => kit.gull(root, 0, 0, 0, 0.45, i ? '#ffffff' : '#eef0f0')), swallows = Array.from({ length: 6 }, (_, i) => kit.gull(root, 0, 0, 0, 0.26, i % 2 ? '#2f3a5a' : '#3a4568')), clouds = [[-12, 6.6, -9, 1.1], [6, 6.9, -14, 1.2], [15, 6, 1, 0.9]].map(([x, y, z, s]) => kit.cloud(root, x, y, z, s, '#fff6f0'))
     const drive = (o: T.Object3D, l: Line, t: number, v: number) => shuttle([o], l, t, v, [l === lines.r55 ? 1.3 : 0.4, l.way.long - 0.4], 0.48, 0.05), [gx, gz] = land.at(58.7, 17.25), h0 = land.spot('harpsund'); void nearest
     every((t) => {
       shuttle(express, lines.vastra, t + 9, 0.8); shuttle(lake, lines.svealand, t + 4, 0.65); shuttle(coast, lines.nykoping, t + 14, 0.65); shuttle(cross, lines.tgoj, t, 0.55); shuttle(steam, lines.steam, t + 2, 0.22, [0.2, lines.steam.way.long - 0.2], 0.33); puff(t, 0.5)
       ;[lines.e4, lines.e20, lines.r55, lines.r52, lines.r53].forEach((l, i) => { drive(cars[i * 2], l, t + i * 9, 0.55); drive(cars[i * 2 + 1], l, t + i * 9 + l.way.long * 1.8, 0.5) })
-      sail(maja, mlane, 0.1 + t * 0.014); reek(t); yachts.forEach((o, i) => sail(o, lane, i / 6 + t * 0.006, 0.1 + 0.04 * Math.sin(t * 0.8 + i)))
+      sails(t + 60); reek(t); yachts.forEach((o, i) => sail(o, lane, i / 6 + t * 0.006, 0.1 + 0.04 * Math.sin(t * 0.8 + i)))
       cows.forEach(({ g, y, i }) => { const j = i % 4 === 0 ? Math.max(0, Math.sin(t * 3.2 + i)) * (Math.sin(t * 0.35 + i) > 0.55 ? 1 : 0) : 0; g.position.y = y + 0.08 * j; g.rotation.z = 0.3 * j * Math.cos(t * 3.2 + i) })
       gulls.forEach((b, i) => { const a = t * 0.33 + i * 1.2; b.position.set(gx + Math.cos(a) * (0.9 + i * 0.1), 1.2 + 0.2 * Math.sin(t * 0.6 + i), gz + Math.sin(a) * 0.8); b.rotation.y = -a - Math.PI / 2; b.flap(t * 7 + i) })
       swallows.forEach((b, i) => { const a = t * 0.9 + i * 1.05; b.position.set(h0.x + 2.4 + Math.cos(a) * (0.8 + 0.12 * i), 1.0 + 0.25 * Math.sin(t * 1.3 + i * 2), h0.z + 1.6 + Math.sin(a) * 0.7); b.rotation.y = -a - Math.PI / 2; b.flap(t * 15 + i) }); clouds.forEach((q, i) => { q.position.x += 0.0012 * Math.sin(t * 0.05 + i) })

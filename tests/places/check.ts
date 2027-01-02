@@ -18,8 +18,8 @@ const FILES = 8
 
 /** What the trains of each journey look like (the names in vehicles.ts). To Östersund you change trains on the border. */
 /** The ship of every journey over the sea, from LINERS in norway/ships.ts. */
-export const SHIPS: Record<string, string> = { coast: 'hurtigruten', fjord: 'fjordline', gotland: 'gotland', juno: 'juno' }
-export const TRAINS: Record<string, string[]> = { bergen: ['bergen'], nordland: ['nordland'], dovre: ['dovre'], roros: ['roros'], rauma: ['rauma'], sorland: ['sorlandet'], gothenburg: ['vy'], stockholm: ['sj3000'], malmo: ['snall'], night: ['night'], jamtland: ['roros', 'norrtag'], west: ['sj'], dala: ['ic'], kust: ['ic'], inland: ['inland'] }
+export const SHIPS: Record<string, string> = { coast: 'hurtigruten', fjord: 'fjordline', gotland: 'gotland', juno: 'juno', oskarshamn: 'gotland', mariefred: 'mariefred' }
+export const TRAINS: Record<string, string[]> = { bergen: ['bergen'], nordland: ['nordland'], dovre: ['dovre'], roros: ['roros'], rauma: ['rauma'], sorland: ['sorlandet'], gothenburg: ['vy'], stockholm: ['sj3000'], malmo: ['snall'], night: ['night'], jamtland: ['roros', 'norrtag'], west: ['sj'], dala: ['ic'], kust: ['ic'], inland: ['inland'], karlskrona: ['oresund'] }
 
 let notes = 0
 const sound = new Proxy({}, { get: () => () => void notes++ }) as Sound

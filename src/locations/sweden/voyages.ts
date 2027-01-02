@@ -186,4 +186,53 @@ const juno = defineVoyage({
   ],
 })
 
-export default [gothenburg, stockholm, malmo, night, jamtland, gotland, west, dala, kust, inland, juno]
+const karlskrona = defineVoyage({
+  id: 'karlskrona', kind: 'train',
+  by: 'Öresundståg',
+  name: 'The Blekinge Coast Line', own: 'Blekinge kustbana',
+  from: 'Malmö', to: 'Karlskrona',
+  // Train 1044 there, and 1077 back, which goes on over the bridge to Copenhagen. Tuesday 12 January 2027, like the others from there.
+  source: 'https://transitous.org',
+  vessel: () => import('./vehicles').then((m) => m.coastTrain), cars: 3, gap: 0.3,
+  stops: [
+    { port: 'Malmö', place: 'skane/malmo', at: [55.62, 13.06], leave: at(1, 10, 27), back: { arrive: at(1, 13, 33) } },
+    { port: 'Lund', place: 'skane/lund', at: [55.83, 13.32], arrive: at(1, 10, 39), leave: at(1, 10, 41), back: { arrive: at(1, 13, 19), leave: at(1, 13, 21) }, over: [['sweden/skane', 1]] },
+    // https://sv.wikipedia.org/wiki/Kristianstads_centralstation
+    { port: 'Kristianstad', place: 'skane', at: [56.2, 14.3], arrive: at(1, 11, 33), leave: at(1, 11, 40), back: { arrive: at(1, 12, 20), leave: at(1, 12, 25) }, note: 'The train turns round here, so whoever sat facing forwards now rides backwards.', via: [[56.17, 13.85]], over: [['sweden/skane', 1]] },
+    { port: 'Karlshamn', place: 'blekinge', at: [56.34, 14.66], arrive: at(1, 12, 21), back: { arrive: at(1, 11, 36) }, over: [['sweden/skane', 0.35], ['sweden/blekinge', 1]] },
+    { port: 'Karlskrona', place: 'blekinge/karlskrona', at: [56.38, 15.69], arrive: at(1, 13, 12), back: { leave: at(1, 10, 48) }, via: [[56.5, 14.74], [56.57, 15.17], [56.52, 15.56]], over: [['sweden/blekinge', 1]] },
+  ],
+})
+
+// The evening boat of Fridays and Sundays in the winter. On other days she is not there until after midnight.
+const oskarshamn = defineVoyage({
+  id: 'oskarshamn', kind: 'ship',
+  by: 'Destination Gotland',
+  name: 'The ferry from Småland',
+  from: 'Oskarshamn', to: 'Visby',
+  source: 'https://farjor.avgangstavle.com/oskarshamn-visby/',
+  vessel: () => import('./gotland/models').then((m) => (kit, g) => void m.liner(kit, g, 0.56)),
+  stops: [
+    { port: 'Oskarshamn', place: 'kalmar', at: [57.37, 17.0], leave: at(1, 20, 10), back: { arrive: at(1, 19, 15) } },
+    { port: 'Visby', place: 'gotland/visby', at: [57.7, 18.02], arrive: at(1, 23, 5), back: { leave: at(1, 16, 20) }, via: [[57.5, 17.4]], over: [['sweden/kalmar', 0.35], ['sweden/gotland', 1]] },
+  ],
+})
+
+// Her summer of 2026, from June to the beginning of August. The times of 2027 are not out yet.
+const mariefred = defineVoyage({
+  id: 'mariefred', kind: 'ship',
+  by: 'Gripsholms-Mariefreds Ångfartygs AB',
+  name: 'The steamer to Mariefred',
+  from: 'Stockholm', to: 'Mariefred',
+  source: 'https://mariefred.info/turlista-priser/',
+  vessel: () => import('./mariefred').then((m) => m.vessel),
+  stops: [
+    { port: 'Stockholm', place: 'stockholm/stockholm', at: [59.326, 18.05], leave: at(1, 10), back: { arrive: at(1, 20) }, note: 'S/S Mariefred has sailed this way since 1903. She only does it in the summer, and here she makes an exception.' },
+    // The piers are where OpenStreetMap has them.
+    { port: 'Sandviken', place: 'stockholm', at: [59.273, 17.513], arrive: at(1, 11, 50), back: { arrive: at(1, 17, 50) }, over: [['sweden/stockholm', 1]] },
+    { port: 'Enhörna-Ekensberg', place: 'stockholm', at: [59.308, 17.408], arrive: at(1, 12, 25), back: { arrive: at(1, 17, 30) }, over: [['sweden/stockholm', 1]] },
+    { port: 'Mariefred', place: 'sodermanland', at: [59.2575, 17.227], arrive: at(1, 13, 30), back: { leave: at(1, 16, 30) }, note: 'The castle is right beside the pier.', over: [['sweden/stockholm', 0.35], ['sweden/sodermanland', 1]] },
+  ],
+})
+
+export default [gothenburg, stockholm, malmo, night, jamtland, gotland, west, dala, kust, inland, juno, karlskrona, oskarshamn, mariefred]

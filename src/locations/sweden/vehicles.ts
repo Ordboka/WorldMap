@@ -146,4 +146,4 @@ export function waxholmBoat(kit: Kit, g: T.Object3D, len: number) {
 
 const small = (name: Rail, n: number) => (kit: Kit, g: T.Object3D, i: number) => void wagon(kit, g, name, i, n, { len: 0.28, h: 0.13, w: 0.12, y: 0.03 })
 /** What can be boarded, small enough for the map of the country. Vy runs the trains from Oslo, and SJ Nord the ones from Trondheim. */
-export const malmoTrain = multiple('vy', 4, ['RE20 Malmö C', 'RE20 Oslo S']), stockholmTrain = multiple('sj3000', 4), merakerTrain = multiple('roros', 2), snallTrain = small('snall', 4), sleeper = small('night', 5), westTrain = small('sj', 5), dalaTrain = small('ic', 5), kustTrain = small('ic', 4), inlandTrain = small('inland', 1)
+export const malmoTrain = multiple('vy', 4, ['RE20 Malmö C', 'RE20 Oslo S']), stockholmTrain = multiple('sj3000', 4), merakerTrain = multiple('roros', 2), snallTrain = small('snall', 4), sleeper = small('night', 5), westTrain = small('sj', 5), dalaTrain = small('ic', 5), kustTrain = small('ic', 4), inlandTrain = small('inland', 1), coastTrain = small('oresund', 3)

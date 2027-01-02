@@ -9,6 +9,8 @@ import water from './water.json'
 const PER_KM = 0.225
 /** A round pool, `r` units wide, for boats around something. */
 const pool = (lat: number, lon: number, r: number, wide = 1): Coord[] => Array.from({ length: 18 }, (_, i) => [lat + (r * Math.sin(i * 0.349)) / PER_KM / 110.57, lon + (r * wide * Math.cos(i * 0.349)) / PER_KM / 56.6])
+/** A narrow water, 0.44 units from shore to shore. */
+const sound = (...way: Coord[]): Coord[] => { const side = (s: number) => way.map(([a, b], i): Coord => { const [c, d] = way[Math.max(0, i - 1)], [e, f] = way[Math.min(way.length - 1, i + 1)], x = (f - d) * 56.6, y = (e - c) * 110.57, l = Math.hypot(x, y); return [a + (s * 0.22 * x) / l / PER_KM / 110.57, b - (s * 0.22 * y) / l / PER_KM / 56.6] }); return [...side(1), ...side(-1).reverse()] }
 /** The centre of the city, on its islands: much bigger than on a real map, or nobody would see that it stands in water. */
 export const CITY: Coord = [59.325, 18.07]
 /** From the bar on Utö to Sandhamn: over land and through the water, as four friends went in 2002. */
@@ -23,6 +25,8 @@ const plan = {
   },
   dig: [
     [[59.342, 17.97], [59.347, 18.08], [59.35, 18.2], [59.36, 18.3], [59.33, 18.3], [59.301, 18.19], [59.289, 18.08], [59.294, 17.97]],
+    // The narrow sounds south of Ekerö, where the steamers go from the city to the big lake. The map is too coarse to have them.
+    sound([59.3143, 17.9722], [59.2894, 17.9251], [59.2701, 17.8662], [59.2608, 17.8308], [59.26, 17.7876]), sound([59.262, 17.756], [59.2661, 17.701], [59.2801, 17.662], [59.2902, 17.615]),
     pool(59.42, 18.4, 0.95, 1.15), pool(59.33, 17.55, 1.25), pool(59.47, 18.93, 1.15, 1.2), pool(59.287, 18.93, 0.75),
   ],
   routes: [
