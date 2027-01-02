@@ -1,14 +1,13 @@
-// What the celebrations of the county share: a clear view, people with arms, a name on the real ground, and the county itself, whose fields, trees and houses can make room for it.
+// What the celebration of the county needs: a clear view, people with arms, a name on the real ground, and the county itself, whose fields, trees and houses can make room for it.
 import * as T from 'three'
 import { paint } from '@/engine/bake'
 import type { Kit, P2 } from '@/engine/kit'
 import type { Stagehand } from '@/engine/party'
 import { V, away } from '@/engine/stagecraft'
-import { arc, dots, spell, type Stroke } from '@/engine/letters'
+import { arc, spell } from '@/engine/letters'
 import { doll, limb, type Dress } from '@/locations/norway/more-romsdal/parts'
 import { ground } from './ground'
 
-const NAME = 'ÖREBRO'
 /** What to turn the camera by to look from `yaw`: 0 is the south, 90 the east. The map opens at -6. */
 export const from = (yaw: number) => yaw + 6
 export const floor = (x: number, z: number) => Math.max(0.05, ground().floor(x, z))
@@ -17,26 +16,20 @@ export function quiet({ root, target }: Stagehand, x0: number, x1: number, z0: n
   const stay = ['rods', 'hill', 'horses', 'loka'].map(target)
   for (const o of root.parent?.children ?? []) if (o !== root && o.userData.live && !stay.includes(o)) away(root, o, () => { const { x, y, z } = o.position; return y > 3 || 'flap' in o || 'set' in o || (x > x0 && x < x1 && z > z0 && z < z1) })
 }
-/** Points of the strokes in the order they are written, each with how far the pen is then. */
-export const along = (strokes: Stroke[], starts: number[], gap: number) => strokes.flatMap((s, i) => dots([s], gap).map((d, k, all) => ({ ...d, at: starts[i] + ((k + 0.5) / all.length) * s.long })))
 /** Somebody with arms: `arms[0]` is on the left as we see it. */
 export function folk(kit: Kit, p: T.Object3D, coat: string, look: Dress = {}, size = 0.62) { const g = doll(kit, p, coat, look), arms = [-1, 1].map((s) => limb(kit, g, coat, s, 0.17, look.skin)); g.scale.setScalar(size); return Object.assign(g, { arms }) }
-/** Three short lines, as in a comic: this is where the noise comes from. Turn it to the audience and scale it. */
-export function squeak(kit: Kit, p: T.Object3D, color = '#e8402c') { const g = kit.live(p); for (const a of [-0.6, 0, 0.6]) kit.rod(g, kit.lit(color), [Math.sin(a) * 0.09, Math.cos(a) * 0.09, 0], [Math.sin(a) * 0.2, Math.cos(a) * 0.2, 0], 0.012); return g }
-/** The dots of the Ö a little higher, so that they do not grow together with it when they are made of something thick. */
-const DOTTED: NonNullable<Parameters<typeof spell>[2]> = { Ö: [0.76, (p) => [arc(p(), 0.38, 0.5, 0.38, 0.5, -90, 270), ...[0.17, 0.59].map((x) => p([x - 0.03, 1.27], [x + 0.03, 1.27]))]] }
-/** The same with dots long enough for somebody to walk along. */
-export const BARS: typeof DOTTED = { Ö: [0.76, (p) => [...DOTTED.Ö[1](p).slice(0, 1), ...[0.17, 0.59].map((x) => p([x - 0.07, 1.24], [x + 0.07, 1.24]))]] }
+/** The dots of the Ö a little higher and wider, so that they do not grow together with it when they are made of something thick. */
+const BARS: NonNullable<Parameters<typeof spell>[2]> = { Ö: [0.76, (p) => [arc(p(), 0.38, 0.5, 0.38, 0.5, -90, 270), ...[0.17, 0.59].map((x) => p([x - 0.07, 1.24], [x + 0.07, 1.24]))]] }
 
 /** How far a spot is from these points. Further than `cell` away does not count. */
-export function reach(points: P2[], cell = 0.8) {
+function reach(points: P2[], cell = 0.8) {
   const grid = new Map<number, P2[]>(), key = (x: number, z: number) => Math.floor(x / cell) * 1000 + Math.floor(z / cell)
   for (const d of points) { const k = key(...d), l = grid.get(k); if (l) l.push(d); else grid.set(k, [d]) }
   return (x: number, z: number) => { let far = cell; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const d of grid.get(key(x + a * cell, z + b * cell)) ?? []) far = Math.min(far, Math.hypot(d[0] - x, d[1] - z)); return far }
 }
 /** The name on the real ground, stretched `deep` times away from the audience because they see it at a slant. `at` is [x, z] of the middle. */
-export function nameOn(stage: Stagehand, { at, wide, deep = 1.2, own = DOTTED, word = NAME, over = floor }: { at: P2; wide: number; deep?: number; own?: typeof DOTTED; word?: string; over?: typeof floor }) {
-  const { strokes, wide: letters } = spell(word, stage, own), size = wide / letters, put = (x: number, y: number, z = 0, out = V()) => { out.set(at[0] + x * size, 0, at[1] - y * size * deep); return out.setY(over(out.x, out.z) + z * size) }
+export function nameOn(stage: Stagehand, { at, wide, deep = 1.2, word }: { at: P2; wide: number; deep?: number; word: string }) {
+  const { strokes, wide: letters } = spell(word, stage, BARS), size = wide / letters, put = (x: number, y: number, z = 0, out = V()) => { out.set(at[0] + x * size, 0, at[1] - y * size * deep); return out.setY(floor(out.x, out.z) + z * size) }
   /** Spots `gap` apart on the map along the strokes, in the order they are written: `at` goes from 0 to 1. */
   const row = (gap: number, some = strokes) => { const all = some.flatMap((s) => { const n = Math.ceil(s.long / 0.01), line = Array.from({ length: n + 1 }, (_, k) => { const a = s.at(k / n); return put(a.x, a.y) }), run = [0]; line.forEach((p, k) => { if (k) run.push(run[k - 1] + Math.hypot(p.x - line[k - 1].x, p.z - line[k - 1].z)) }); const m = Math.max(1, Math.round(run[n] / gap)); return Array.from({ length: m }, (_, i) => { const k = run.findIndex((d) => d >= ((i + 0.5) / m) * run[n]), a = line[Math.max(0, k - 3)], b = line[Math.min(n, k + 3)]; return { p: line[k], turn: Math.atan2(a.z - b.z, b.x - a.x), letter: s.letter } }) }); return all.map((d, i) => ({ ...d, i, at: (i + 0.5) / all.length })) }
   return { strokes, size, wide: letters, put, row, near: reach(strokes.flatMap((s) => { const n = Math.ceil(s.long / 0.04); return Array.from({ length: n + 1 }, (_, k): P2 => { const a = s.at(k / n), p = put(a.x, a.y); return [p.x, p.z] }) })) }

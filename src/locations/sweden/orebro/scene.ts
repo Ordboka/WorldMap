@@ -21,8 +21,8 @@ export default defineScene(place, {
   build({ kit, root, sound, sparks, secret, act, every, locate, beyond, waters }) {
     const land = ground()
     kit.island(root, { ...ISLE, top: '#aeb5a2', soil: '#8a6248', rock: '#77706c' })
-    // No bus stop where a celebration writes its last letter.
-    land.bar(0.2, 0.3, 0.05); land.bar(0.2, 1, 0.05)
+    // No bus stop where the celebration writes its name.
+    { const s = land.spot('orebro'); for (const p of land.way('e20').pts) if (p.x < s.x - 1 && Math.abs(p.z - s.z) < 1.4) land.bar(p.x, p.z, 0.05) }
     const lines = dress(kit, root, land, { tint: april, lake: ['#2f6f9c', '#9fd0de'], river: ['#3a7fa6', '#a4d6e2'], road: '#5d5e66' })
     waters('west', journey(land, [[lines.stambanan]]))
     halt(kit, root, land, lines.stambanan, [59.066, 15.11], 'stockholm', 'HALLSBERG')
